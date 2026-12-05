@@ -151,7 +151,12 @@
         </div>
 
         <div id="manualOrderCard" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-          <div class="text-sm font-extrabold text-slate-900">新增電話／LINE 人工訂單</div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-extrabold text-slate-900">新增電話／LINE 人工訂單（接機 +$100・夜間 +$150・接機夜間合計 +$250）</div>
+            <span id="mOrderCnyHint" class="hidden text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300">
+              2027春節期間（02/02–02/12）：5人座 +$400／9人座 +$600
+            </span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div>
               <label class="block font-bold mb-1">用車日期</label>
@@ -169,9 +174,9 @@
               <label class="block font-bold mb-1">服務與機場</label>
               <select id="mOrderService" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2">
                 <option value="送機|桃園國際機場 (TPE)">送機｜桃園機場</option>
-                <option value="接機|桃園國際機場 (TPE)">接機｜桃園機場</option>
+                <option value="接機|桃園國際機場 (TPE)">接機｜桃園機場 (+$100)</option>
                 <option value="送機|台北松山機場 (TSA)">送機｜松山機場</option>
-                <option value="接機|台北松山機場 (TSA)">接機｜松山機場</option>
+                <option value="接機|台北松山機場 (TSA)">接機｜松山機場 (+$100)</option>
               </select>
             </div>
             <div>
@@ -248,12 +253,20 @@
           <div>
             <div class="text-sm font-black text-emerald-950">Firebase 雲端資料庫已內建綁定（youxia-airport-shuttle）</div>
             <p class="text-xs text-emerald-800 mt-0.5">
-              客戶前台（index.html）與此管理後台（admin.html）共用同一個雲端資料庫，修改車資或收到新訂單皆會自動同步。
+              客戶前台（index.html）與此管理後台（admin.html）共用同一個雲端資料庫，修改車資後請按「儲存所有費率與加價設定」即可同步。
             </p>
           </div>
           <button type="button" id="pushLocalToCloudBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0 transition">
             將本機現有資料推送至雲端
           </button>
+        </div>
+
+        <!-- 2027春節自動加價公告規則說明 -->
+        <div class="rounded-2xl bg-rose-50/80 border border-rose-200 p-4 space-y-1">
+          <div class="text-sm font-black text-rose-900">2027年春節機場接送自動加價規則（已啟用）</div>
+          <p class="text-xs text-rose-800 font-semibold">
+            📅 加價期間：2027/02/02 ～ 2027/02/12 ｜ 💰 加價金額：5人座每趟自動加收 NT$ 400、9人座每趟自動加收 NT$ 600。
+          </p>
         </div>
 
         <!-- 品牌 Logo 自訂 -->
@@ -278,8 +291,21 @@
 
         <!-- 加價規則設定 -->
         <div class="space-y-3">
-          <h3 class="text-base font-black text-slate-900">加價規則費率設定（NTD）</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-black text-slate-900">平日加價規則費率設定（NTD）</h3>
+            <span class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
+              基本車資＋接機費 (+$100)＋夜間費 (+$150) → 接機夜間合計 +$250
+            </span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <label class="block font-bold text-slate-700 mb-1">接機服務加價</label>
+              <input type="number" id="cfgPickupFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <label class="block font-bold text-slate-700 mb-1">夜間時段加價</label>
+              <input type="number" id="cfgNightFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+            </div>
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
               <label class="block font-bold text-slate-700 mb-1">第 2 張起安全座椅</label>
               <input type="number" id="cfgExtraSeatFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
@@ -295,10 +321,6 @@
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
               <label class="block font-bold text-slate-700 mb-1">機場舉牌接機費</label>
               <input type="number" id="cfgPlacardFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
-            </div>
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <label class="block font-bold text-slate-700 mb-1">夜間時段加價</label>
-              <input type="number" id="cfgNightFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
             </div>
           </div>
         </div>
@@ -394,7 +416,7 @@
   <!-- ==================== 獨立後台應用程式邏輯 ==================== -->
   <script>
     const appId = typeof __app_id !== "undefined" ? __app_id : "youxia-airport-shuttle";
-    const LOCAL_CONFIG_KEY = "youxia_local_config_v1";
+    const LOCAL_CONFIG_KEY = "youxia_local_config_v2";
     const LOCAL_ORDERS_KEY = "youxia_local_orders_v1";
     const LOCAL_LOGO_KEY = "youxia_local_logo_v1";
 
@@ -409,6 +431,13 @@
       measurementId: "G-RJZXW490YY"
     };
 
+    const CNY_2027_START = "2027-02-02";
+    const CNY_2027_END = "2027-02-12";
+    function isCny2027Period(dateStr) {
+      if (!dateStr || typeof dateStr !== "string") return false;
+      return dateStr >= CNY_2027_START && dateStr <= CNY_2027_END;
+    }
+
     let db = null;
     let auth = null;
     let currentUser = null;
@@ -419,34 +448,35 @@
 
     const DEFAULT_CONFIG = {
       surcharges: {
+        pickupFee: 100,
+        nightFee: 150,
         extraSeatFee: 200,
         sameStopFee: 150,
         crossStopFee: 300,
-        placardFee: 200,
-        nightFee: 200
+        placardFee: 200
       },
       rates: {
         "桃園市": [
           { district: "大園區", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
           { district: "蘆竹區", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
-          { district: "桃園區", tpe5: 800, tpe9: 1150, tsa5: 1000, tsa9: 1500 },
-          { district: "龜山區", tpe5: 800, tpe9: 1150, tsa5: 1000, tsa9: 1500 },
-          { district: "中壢區", tpe5: 800, tpe9: 1200, tsa5: 1200, tsa9: 1650 },
-          { district: "平鎮區", tpe5: 800, tpe9: 1200, tsa5: 1200, tsa9: 1650 },
-          { district: "八德區", tpe5: 800, tpe9: 1200, tsa5: 1200, tsa9: 1650 },
-          { district: "觀音區", tpe5: 800, tpe9: 1200, tsa5: 1400, tsa9: 1900 },
-          { district: "新屋區", tpe5: 800, tpe9: 1200, tsa5: 1400, tsa9: 1900 },
-          { district: "楊梅區", tpe5: 950, tpe9: 1250, tsa5: 1400, tsa9: 1850 },
-          { district: "龍潭區", tpe5: 1000, tpe9: 1350, tsa5: 1600, tsa9: 2050 },
-          { district: "大溪區", tpe5: 1000, tpe9: 1350, tsa5: 1600, tsa9: 2050 }
+          { district: "桃園區", tpe5: 800, tpe9: 1200, tsa5: 1000, tsa9: 1500 },
+          { district: "龜山區", tpe5: 800, tpe9: 1200, tsa5: 1000, tsa9: 1500 },
+          { district: "中壢區", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
+          { district: "平鎮區", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
+          { district: "八德區", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
+          { district: "觀音區", tpe5: 900, tpe9: 1250, tsa5: 1400, tsa9: 1900 },
+          { district: "新屋區", tpe5: 900, tpe9: 1250, tsa5: 1400, tsa9: 1900 },
+          { district: "楊梅區", tpe5: 950, tpe9: 1300, tsa5: 1400, tsa9: 1900 },
+          { district: "龍潭區", tpe5: 1000, tpe9: 1400, tsa5: 1500, tsa9: 2000 },
+          { district: "大溪區", tpe5: 1000, tpe9: 1400, tsa5: 1500, tsa9: 2000 }
         ],
         "新竹縣市": [
-          { district: "湖口鄉", tpe5: 1100, tpe9: 1600, tsa5: 1750, tsa9: 2100 },
-          { district: "新豐鄉", tpe5: 1100, tpe9: 1600, tsa5: 1750, tsa9: 2100 },
+          { district: "湖口鄉", tpe5: 1100, tpe9: 1600, tsa5: 1650, tsa9: 2100 },
+          { district: "新豐鄉", tpe5: 1100, tpe9: 1600, tsa5: 1650, tsa9: 2100 },
           { district: "竹北市", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
           { district: "新埔鎮", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
-          { district: "新竹市東區", tpe5: 1300, tpe9: 1700, tsa5: 1800, tsa9: 2250 },
-          { district: "新竹市北區", tpe5: 1300, tpe9: 1700, tsa5: 1800, tsa9: 2250 },
+          { district: "新竹市東區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250 },
+          { district: "新竹市北區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250 },
           { district: "新竹市香山區", tpe5: 1300, tpe9: 1700, tsa5: 1800, tsa9: 2250 },
           { district: "芎林鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
           { district: "竹東鎮", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
@@ -485,12 +515,20 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
+    function normalizeConfig(cfg) {
+      const base = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      if (!cfg || typeof cfg !== "object") return base;
+      const sur = Object.assign({}, base.surcharges, cfg.surcharges || {});
+      if (typeof sur.pickupFee !== "number") sur.pickupFee = 100;
+      return { surcharges: sur, rates: cfg.rates || base.rates };
+    }
+
     function loadLocalConfig() {
       try {
         const raw = localStorage.getItem(LOCAL_CONFIG_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.rates && parsed.surcharges) return parsed;
+          if (parsed && parsed.rates && parsed.surcharges) return normalizeConfig(parsed);
         }
       } catch (_) {}
       return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
@@ -663,7 +701,7 @@
           try {
             const remoteCfg = JSON.parse(snap.data().payload);
             if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
-              appConfig = remoteCfg;
+              appConfig = normalizeConfig(remoteCfg);
               saveLocalConfig();
               if (state.adminLoggedIn && state.adminTab === "rates") renderAdminRatesEditor();
             }
@@ -714,7 +752,7 @@
         if (cfgSnap.exists() && cfgSnap.data().payload) {
           const remoteCfg = JSON.parse(cfgSnap.data().payload);
           if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
-            appConfig = remoteCfg;
+            appConfig = normalizeConfig(remoteCfg);
             saveLocalConfig();
             if (state.adminLoggedIn && state.adminTab === "rates") renderAdminRatesEditor();
           }
@@ -767,6 +805,9 @@
     // ==================== 時間選單與登入控制 ====================
     const mOrderHourSelect = document.getElementById("mOrderHourSelect");
     const mOrderMinuteSelect = document.getElementById("mOrderMinuteSelect");
+    const mOrderDateInput = document.getElementById("mOrderDate");
+    const mOrderCnyHint = document.getElementById("mOrderCnyHint");
+
     const hoursHtml = Array.from({ length: 24 }, (_, i) => {
       const val = String(i).padStart(2, "0");
       return `<option value="${val}">${val} 時</option>`;
@@ -779,7 +820,13 @@
     mOrderMinuteSelect.innerHTML = minsHtml;
     mOrderHourSelect.value = "09";
     mOrderMinuteSelect.value = "00";
-    document.getElementById("mOrderDate").value = getDateOffset(0);
+    mOrderDateInput.value = getDateOffset(0);
+
+    function checkManualOrderCnyHint() {
+      if (!mOrderCnyHint) return;
+      mOrderCnyHint.classList.toggle("hidden", !isCny2027Period(mOrderDateInput.value));
+    }
+    mOrderDateInput.addEventListener("change", checkManualOrderCnyHint);
 
     function syncManualOrderTime24h() {
       document.getElementById("mOrderTime").value = `${mOrderHourSelect.value || "09"}:${mOrderMinuteSelect.value || "00"}`;
@@ -870,6 +917,7 @@
           <td class="py-3 px-3">
             <div class="font-extrabold text-slate-900">${o.date} ${o.time}</div>
             <div class="text-[11px] text-slate-500 font-mono">${o.id}</div>
+            ${isCny2027Period(o.date) ? `<span class="inline-block mt-0.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">2027春節</span>` : ""}
           </td>
           <td class="py-3 px-3">
             <div class="font-bold text-slate-900">${o.customerName}</div>
@@ -968,6 +1016,7 @@
     const manualOrderCard = document.getElementById("manualOrderCard");
     document.getElementById("openManualOrderBtn").addEventListener("click", () => {
       manualOrderCard.classList.toggle("hidden");
+      checkManualOrderCnyHint();
     });
     document.getElementById("cancelManualOrderBtn").addEventListener("click", () => {
       manualOrderCard.classList.add("hidden");
@@ -1022,11 +1071,12 @@
 
     function renderAdminRatesEditor() {
       const sur = appConfig.surcharges || DEFAULT_CONFIG.surcharges;
-      document.getElementById("cfgExtraSeatFee").value = sur.extraSeatFee;
-      document.getElementById("cfgSameStopFee").value = sur.sameStopFee;
-      document.getElementById("cfgCrossStopFee").value = sur.crossStopFee;
-      document.getElementById("cfgPlacardFee").value = sur.placardFee;
-      document.getElementById("cfgNightFee").value = sur.nightFee;
+      document.getElementById("cfgPickupFee").value = sur.pickupFee ?? 100;
+      document.getElementById("cfgNightFee").value = sur.nightFee ?? 150;
+      document.getElementById("cfgExtraSeatFee").value = sur.extraSeatFee ?? 200;
+      document.getElementById("cfgSameStopFee").value = sur.sameStopFee ?? 150;
+      document.getElementById("cfgCrossStopFee").value = sur.crossStopFee ?? 300;
+      document.getElementById("cfgPlacardFee").value = sur.placardFee ?? 200;
 
       const city = document.getElementById("adminRateCitySelect").value || "桃園市";
       const list = appConfig.rates[city] || [];
@@ -1046,11 +1096,12 @@
 
     document.getElementById("saveAllRatesBtn").addEventListener("click", async () => {
       appConfig.surcharges = {
+        pickupFee: Number(document.getElementById("cfgPickupFee").value || 0),
+        nightFee: Number(document.getElementById("cfgNightFee").value || 0),
         extraSeatFee: Number(document.getElementById("cfgExtraSeatFee").value || 0),
         sameStopFee: Number(document.getElementById("cfgSameStopFee").value || 0),
         crossStopFee: Number(document.getElementById("cfgCrossStopFee").value || 0),
-        placardFee: Number(document.getElementById("cfgPlacardFee").value || 0),
-        nightFee: Number(document.getElementById("cfgNightFee").value || 0)
+        placardFee: Number(document.getElementById("cfgPlacardFee").value || 0)
       };
 
       const city = document.getElementById("adminRateCitySelect").value || "桃園市";
@@ -1067,11 +1118,11 @@
     });
 
     document.getElementById("resetDefaultRatesBtn").addEventListener("click", () => {
-      openConfirmModal("還原系統預設價目", "確定要將所有區域車資與加價費率還原為系統預設值嗎？", async () => {
+      openConfirmModal("還原系統預設價目", "確定要將所有區域車資與加價費率（含最新桃竹車資、接機 +$100、夜間 +$150）還原為系統預設值嗎？", async () => {
         appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         await saveConfig();
         renderAdminRatesEditor();
-        showToast("已還原為系統預設價目表", "success");
+        showToast("已還原為最新系統預設價目表並同步雲端", "success");
       });
     });
 
@@ -1084,7 +1135,7 @@
       for (const ord of ordersList) {
         await saveOrderToCloud(ord);
       }
-      showToast(`已將本機 ${ordersList.length} 筆訂單與車資設定推送至雲端！`, "success");
+      showToast(`已將本機 ${ordersList.length} 筆訂單與最新車資設定推送至雲端！`, "success");
     });
 
     document.getElementById("logoUploadInput").addEventListener("change", (e) => {
@@ -1126,7 +1177,7 @@
         try {
           const parsed = JSON.parse(String(reader.result || "{}"));
           if (parsed && parsed.rates && parsed.surcharges) {
-            appConfig = parsed;
+            appConfig = normalizeConfig(parsed);
             await saveConfig();
             renderAdminRatesEditor();
             showToast("已匯入車資設定並同步至雲端！", "success");
@@ -1167,7 +1218,7 @@
         try {
           const parsed = JSON.parse(String(reader.result || "{}"));
           if (parsed && parsed.config && Array.isArray(parsed.orders)) {
-            appConfig = parsed.config;
+            appConfig = normalizeConfig(parsed.config);
             ordersList = parsed.orders;
             await saveConfig();
             for (const ord of ordersList) {

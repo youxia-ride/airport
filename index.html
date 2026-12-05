@@ -79,7 +79,7 @@
   <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
 
     <!-- ==================== 前台視圖：客戶線上預約與車資表 ==================== -->
-    <div id="clientView" class="space-y-8">
+    <div id="clientView" class="space-y-6">
 
       <!-- 品牌特色橫幅 -->
       <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-700/60">
@@ -116,6 +116,26 @@
         </div>
       </section>
 
+      <!-- 2027年春節機場接送加價公告橫幅 -->
+      <section class="bg-gradient-to-r from-rose-50 via-amber-50 to-rose-50 border-2 border-rose-300/90 rounded-3xl p-4 sm:p-5 shadow-xs">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black tracking-wide">重要公告</span>
+              <h2 class="text-base sm:text-lg font-black text-rose-900">2027年春節機場接送加價公告</h2>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-800 font-bold flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
+              <span>📅 加價期間：<span class="text-rose-700 font-black">2027/02/02 ～ 2027/02/12</span></span>
+              <span>💰 加價金額：<span class="text-rose-700 font-black">5人座每趟加收 400 元，9人座每趟加收 600 元</span></span>
+            </div>
+            <p class="text-xs text-slate-600 font-medium">春節期間車輛調度有限，建議旅客提早預約（選擇上述日期區間時，系統將自動帶入春節加價金額）。</p>
+          </div>
+          <button type="button" id="applyCnyDemoDateBtn" class="shrink-0 self-start md:self-center px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition">
+            預約 2027 春節檔期 →
+          </button>
+        </div>
+      </section>
+
       <!-- 核心雙欄：左側預約表單 + 右側即時試算與 LINE 詢價 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -139,10 +159,10 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label for="serviceTypeSelect" class="block text-xs font-bold text-slate-700 mb-1">服務類型 *</label>
+                  <label for="serviceTypeSelect" class="block text-xs font-bold text-slate-700 mb-1">服務類型 *（接機 +$100）</label>
                   <select id="serviceTypeSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none">
                     <option value="送機">送機（住家／指定地點 → 機場）</option>
-                    <option value="接機">接機（機場 → 住家／指定地點）</option>
+                    <option value="接機">接機（機場 → 住家／指定地點 +$100）</option>
                   </select>
                 </div>
 
@@ -267,8 +287,12 @@
                     <span class="text-xs sm:text-sm font-bold text-slate-800">舉牌接機服務 (+<span id="labelPlacardFee">NT$ 200</span>)</span>
                   </label>
                   <div id="nightSurchargeInfo" class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                    <span class="text-xs sm:text-sm font-bold text-slate-800">夜間加價 23:00–06:00 (+<span id="labelNightFee">NT$ 200</span>)</span>
+                    <span class="text-xs sm:text-sm font-bold text-slate-800">夜間加價 23:00–06:00 (+<span id="labelNightFee">NT$ 150</span>)</span>
                     <span id="nightSurchargeStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0">依時間自動判斷</span>
+                  </div>
+                  <div id="cnySurchargeInfo" class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                    <span class="text-xs sm:text-sm font-bold text-slate-800">2027春節加價 02/02–02/12</span>
+                    <span id="cnySurchargeStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0">依日期自動判斷</span>
                   </div>
                 </div>
               </div>
@@ -288,12 +312,12 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label for="rideDateInput" class="block text-xs font-bold text-slate-700 mb-1">用車日期 *</label>
+                  <label for="rideDateInput" class="block text-xs font-bold text-slate-700 mb-1">用車日期 *（2027/02/02–02/12 自動計春節加價）</label>
                   <input type="date" id="rideDateInput" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-amber-500 outline-none" />
                 </div>
 
                 <div>
-                  <label for="rideHourSelect" class="block text-xs font-bold text-slate-700 mb-1">上車時間*（23:00–06:00 自動計夜間加價）</label>
+                  <label for="rideHourSelect" class="block text-xs font-bold text-slate-700 mb-1">上車時間*（23:00–06:00 自動計夜間 +$150）</label>
                   <div class="grid grid-cols-2 gap-2">
                     <select id="rideHourSelect" aria-label="小時（24小時制）" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold focus:border-amber-500 outline-none"></select>
                     <select id="rideMinuteSelect" aria-label="分鐘" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold focus:border-amber-500 outline-none"></select>
@@ -370,7 +394,7 @@
             </div>
 
             <div class="space-y-2.5 text-sm mb-5">
-              <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">費用試算明細</div>
+              <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">費用試算明細（基本車資＋接機費＋夜間費）</div>
               <div id="quoteBreakdownList" class="space-y-2 text-slate-700 bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80"></div>
             </div>
 
@@ -411,8 +435,8 @@
       <section id="rateTableSection" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg sm:text-xl font-black text-slate-900">桃園・新竹・苗栗 各區域機場接送車資表</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">點擊任一區域列即可自動帶入上方預約試算器</p>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900">桃園・新竹・苗栗 各區域機場接送車資表（單趟送機基本車資）</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">點擊任一區域列即可自動帶入上方預約試算器（接機 +$100、夜間 +$150、接機夜間合計 +$250）</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
@@ -439,7 +463,11 @@
           </table>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 text-xs">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="font-extrabold text-slate-800 mb-1">接機與夜間加價規則</div>
+            <p class="text-slate-600 leading-relaxed">接機加收 <span id="rulePickup" class="font-bold text-amber-700">NT$ 100</span>、夜間 (23:00–06:00) 加收 <span id="ruleNight" class="font-bold text-amber-700">NT$ 150</span>（接機夜間合計 <span class="font-bold text-amber-700">+NT$ 250</span>）。</p>
+          </div>
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
             <div class="font-extrabold text-slate-800 mb-1">兒童安全座椅／增高墊</div>
             <p class="text-slate-600 leading-relaxed">第 1 張免費提供，第 2 張起每張加收 <span id="ruleExtraSeat" class="font-bold text-amber-700">NT$ 200</span>。</p>
@@ -449,349 +477,12 @@
             <p class="text-slate-600 leading-relaxed">同行政區加點 <span id="ruleSameStop" class="font-bold text-amber-700">NT$ 150</span>／點，跨行政區 <span id="ruleCrossStop" class="font-bold text-amber-700">NT$ 300</span>／點。</p>
           </div>
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-            <div class="font-extrabold text-slate-800 mb-1">夜間時段加價</div>
-            <p class="text-slate-600 leading-relaxed">上車時間於 23:00–06:00 期間，單趟加收 <span id="ruleNight" class="font-bold text-amber-700">NT$ 200</span>。</p>
-          </div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
             <div class="font-extrabold text-slate-800 mb-1">舉牌接機服務</div>
             <p class="text-slate-600 leading-relaxed">專人於入境大廳舉牌迎賓，單趟加收 <span id="rulePlacard" class="font-bold text-amber-700">NT$ 200</span>。</p>
           </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ==================== 後台視圖：管理訂單、車資與每日營收 ==================== -->
-    <div id="adminView" class="hidden space-y-6">
-
-      <section id="adminLoginBox" class="max-w-md mx-auto my-8 bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200">
-        <div class="text-center space-y-1.5 mb-6">
-          <div class="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 mx-auto flex items-center justify-center font-black text-lg">YX</div>
-          <h2 class="text-xl font-black text-slate-900">遊俠營運管理後台</h2>
-          <p class="text-xs text-slate-500">請輸入管理員密碼以管理訂單、車資與每日營收</p>
-        </div>
-
-        <form id="adminLoginForm" class="space-y-4">
-          <div>
-            <label for="adminPwdInput" class="block text-xs font-bold text-slate-700 mb-1">管理員密碼</label>
-            <input type="password" id="adminPwdInput" autocomplete="off" placeholder="請輸入管理員密碼" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-center tracking-widest focus:border-amber-500 outline-none" />
-            <p id="adminPwdError" class="hidden text-xs font-bold text-rose-600 mt-1.5 text-center">密碼錯誤，請重新輸入。</p>
-          </div>
-          <div class="flex justify-center pt-1">
-            <button type="submit" class="px-8 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-sm transition">
-              登入後台
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <section id="adminDashboardBox" class="hidden space-y-6">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-xl font-black text-slate-900">遊俠親子機場接送｜營運管理中心</h2>
-            <p class="text-xs text-slate-500 mt-0.5">管理線上預約訂單、修改桃竹苗區域車資費率、設定雲端同步與檢視每日營收</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" id="adminLogoutBtn" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-extrabold transition">
-              鎖定登出
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-            <div class="text-xs font-bold text-slate-500">今日預估／已收營收</div>
-            <div id="kpiTodayRev" class="text-2xl font-black text-emerald-600 mt-1">NT$ 0</div>
-          </div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-            <div class="text-xs font-bold text-slate-500">待確認新預約單</div>
-            <div id="kpiPendingOrders" class="text-2xl font-black text-amber-600 mt-1">0 筆</div>
-          </div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-            <div class="text-xs font-bold text-slate-500">總訂單數</div>
-            <div id="kpiTotalOrders" class="text-2xl font-black text-slate-900 mt-1">0 筆</div>
-          </div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-            <div class="text-xs font-bold text-slate-500">累計有效總營收</div>
-            <div id="kpiAllRev" class="text-2xl font-black text-slate-900 mt-1">NT$ 0</div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button type="button" data-admin-tab="orders" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-xs transition">
-            訂單管理
-          </button>
-          <button type="button" data-admin-tab="rates" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
-            車資費率・雲端同步與品牌 Logo
-          </button>
-          <button type="button" data-admin-tab="revenue" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
-            每日營收報表
-          </button>
-        </div>
-
-        <!-- 分頁 1：訂單管理 -->
-        <div id="adminTabOrders" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" data-status-filter="ALL" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">全部訂單</button>
-              <button type="button" data-status-filter="待確認" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">待確認</button>
-              <button type="button" data-status-filter="已派車" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">已派車</button>
-              <button type="button" data-status-filter="已完成" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">已完成</button>
-              <button type="button" data-status-filter="已取消" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">已取消</button>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="text" id="adminOrderSearch" placeholder="搜尋姓名、電話、地址或單號..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs sm:text-sm outline-none focus:border-amber-500" />
-              <button type="button" id="openManualOrderBtn" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shrink-0 transition">
-                + 手動建單
-              </button>
-            </div>
-          </div>
-
-          <div id="manualOrderCard" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-            <div class="text-sm font-extrabold text-slate-900">新增電話／LINE 人工訂單</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div>
-                <label class="block font-bold mb-1">用車日期</label>
-                <input type="date" id="mOrderDate" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">時間（24小時制）</label>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <select id="mOrderHourSelect" aria-label="手動建單小時" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 font-bold"></select>
-                  <select id="mOrderMinuteSelect" aria-label="手動建單分鐘" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 font-bold"></select>
-                </div>
-                <input type="hidden" id="mOrderTime" value="09:00" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">服務與機場</label>
-                <select id="mOrderService" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2">
-                  <option value="送機|桃園國際機場 (TPE)">送機｜桃園機場</option>
-                  <option value="接機|桃園國際機場 (TPE)">接機｜桃園機場</option>
-                  <option value="送機|台北松山機場 (TSA)">送機｜松山機場</option>
-                  <option value="接機|台北松山機場 (TSA)">接機｜松山機場</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold mb-1">客戶姓名</label>
-                <input type="text" id="mOrderName" placeholder="例如：陳先生" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">聯絡電話</label>
-                <input type="tel" id="mOrderPhone" placeholder="0912-345-678" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">車型</label>
-                <select id="mOrderCar" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2">
-                  <option value="五人座">五人座</option>
-                  <option value="九人座" selected>九人座</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold mb-1">縣市區域</label>
-                <input type="text" id="mOrderDistrict" placeholder="例如：新竹縣市 竹北市" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">車資金額 (NT$)</label>
-                <input type="number" id="mOrderAmount" value="1700" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">收款方式</label>
-                <select id="mOrderPayment" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2">
-                  <option value="現金">現金</option>
-                  <option value="刷卡">刷卡</option>
-                  <option value="轉帳">轉帳</option>
-                  <option value="LINE Pay">LINE Pay</option>
-                </select>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block font-bold mb-1">詳細地址</label>
-                <input type="text" id="mOrderAddress" placeholder="完整接送地址" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">備註（座椅／航班）</label>
-                <input type="text" id="mOrderMeta" placeholder="例如：安全座椅1張、BR198" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
-              </div>
-            </div>
-            <div class="flex justify-end gap-2 pt-1">
-              <button type="button" id="cancelManualOrderBtn" class="px-3.5 py-1.5 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">取消</button>
-              <button type="button" id="saveManualOrderBtn" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">儲存訂單</button>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto rounded-2xl border border-slate-200">
-            <table class="w-full text-left border-collapse min-w-[820px] text-xs sm:text-sm">
-              <thead>
-                <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold border-b border-slate-200">
-                  <th class="py-3 px-3">用車時間／單號</th>
-                  <th class="py-3 px-3">客戶聯絡資訊</th>
-                  <th class="py-3 px-3">接送路線與車型</th>
-                  <th class="py-3 px-3">地址與加購備註</th>
-                  <th class="py-3 px-3">金額／收款</th>
-                  <th class="py-3 px-3">訂單狀態</th>
-                  <th class="py-3 px-3 text-right">操作</th>
-                </tr>
-              </thead>
-              <tbody id="adminOrdersTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 分頁 2：車資費率、雲端同步設定與品牌 Logo 管理 -->
-        <div id="adminTabRates" class="hidden bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
-
-          <!-- GitHub / 跨裝置 Firebase 雲端即時連線設定 -->
-          <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <div class="text-sm font-black text-slate-900">GitHub 全站共用雲端同步設定（Firebase Firestore）</div>
-                <p class="text-xs text-slate-600 mt-0.5">
-                  直接從 Firebase 網頁複製整段 <code class="bg-white px-1 rounded border">firebaseConfig</code> 程式碼貼上即可（系統會自動解析格式，免手動加引號），連線後按「發佈全站共用雲端設定」即可讓所有客戶免設定同步下單。
-                </p>
-              </div>
-              <span id="cloudConfigStatusTag" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 shrink-0">未設定外部雲端</span>
-            </div>
-
-            <textarea id="customFirebaseConfigInput" rows="4" placeholder='直接整段貼上 Firebase 複製的設定碼即可（例如 const firebaseConfig = { apiKey: "...", ... };）' class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-mono focus:border-amber-500 outline-none"></textarea>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="connectCustomCloudBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
-                1. 儲存並啟動雲端即時連線
-              </button>
-              <button type="button" id="publishSharedCloudBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">
-                2. 發佈全站共用雲端設定（讓第三方客戶免設定同步）
-              </button>
-              <button type="button" id="pushLocalToCloudBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                3. 將本機現有訂單與車資推送至雲端
-              </button>
-              <button type="button" id="clearCustomCloudBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
-                清除雲端設定
-              </button>
-            </div>
-          </div>
-
-          <!-- 品牌 Logo 自訂 -->
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <img id="adminLogoPreview" alt="自訂 Logo 預覽" class="h-12 w-auto rounded-lg bg-white border border-slate-200 p-1 empty:hidden" />
-              <div>
-                <div class="text-sm font-extrabold text-slate-900">網站頂部品牌 Logo 設定</div>
-                <p class="text-xs text-slate-500">可上傳自訂圖片（小於 800KB）同步顯示於所有裝置，或還原預設「遊俠 Youxia」標誌</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                上傳新 Logo
-                <input type="file" id="logoUploadInput" accept="image/*" class="hidden" />
-              </label>
-              <button type="button" id="resetLogoBtn" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
-                還原預設標誌
-              </button>
-            </div>
-          </div>
-
-          <!-- 加價規則設定 -->
-          <div class="space-y-3">
-            <h3 class="text-base font-black text-slate-900">加價規則費率設定（NTD）</h3>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <label class="block font-bold text-slate-700 mb-1">第 2 張起安全座椅</label>
-                <input type="number" id="cfgExtraSeatFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
-              </div>
-              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <label class="block font-bold text-slate-700 mb-1">同行政區增停點</label>
-                <input type="number" id="cfgSameStopFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
-              </div>
-              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <label class="block font-bold text-slate-700 mb-1">跨行政區增停點</label>
-                <input type="number" id="cfgCrossStopFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
-              </div>
-              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <label class="block font-bold text-slate-700 mb-1">機場舉牌接機費</label>
-                <input type="number" id="cfgPlacardFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
-              </div>
-              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <label class="block font-bold text-slate-700 mb-1">夜間時段加價</label>
-                <input type="number" id="cfgNightFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
-              </div>
-            </div>
-          </div>
-
-          <!-- 區域車資編輯 -->
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2">
-                <label for="adminRateCitySelect" class="text-sm font-black text-slate-900">編輯區域車資：</label>
-                <select id="adminRateCitySelect" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold">
-                  <option value="桃園市">桃園市</option>
-                  <option value="新竹縣市">新竹縣市</option>
-                  <option value="苗栗縣">苗栗縣</option>
-                </select>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="saveAllRatesBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
-                  儲存所有費率與加價設定
-                </button>
-                <button type="button" id="resetDefaultRatesBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                  還原系統預設價目
-                </button>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto rounded-2xl border border-slate-200">
-              <table class="w-full text-left border-collapse min-w-[620px] text-xs sm:text-sm">
-                <thead>
-                  <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold border-b border-slate-200">
-                    <th class="py-3 px-3">接送行政區</th>
-                    <th class="py-3 px-3 text-center">桃機 五人座</th>
-                    <th class="py-3 px-3 text-center">桃機 九人座</th>
-                    <th class="py-3 px-3 text-center">松機 五人座</th>
-                    <th class="py-3 px-3 text-center">松機 九人座</th>
-                  </tr>
-                </thead>
-                <tbody id="adminRateTableBody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 pt-2">
-              <button type="button" id="exportJsonBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">匯出車資 JSON 備份</button>
-              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
-                匯入車資 JSON 備份
-                <input type="file" id="importJsonInput" accept=".json" class="hidden" />
-              </label>
-              <button type="button" id="exportFullCloudBackupBtn" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold">匯出全站完整備份（可存至雲端硬碟）</button>
-              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold">
-                從雲端硬碟備份檔還原
-                <input type="file" id="importFullCloudBackupInput" accept=".json" class="hidden" />
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <!-- 分頁 3：每日營收報表 -->
-        <div id="adminTabRevenue" class="hidden bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="text-base font-black text-slate-900">每日營收與趟次統計報表</h3>
-              <p class="text-xs text-slate-500">自動彙整所有「待確認、已派車、已完成」有效訂單（已排除「已取消」訂單）</p>
-            </div>
-            <button type="button" id="exportRevenueCsvBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
-              匯出營收報表 (CSV)
-            </button>
-          </div>
-
-          <div class="overflow-x-auto rounded-2xl border border-slate-200">
-            <table class="w-full text-left border-collapse min-w-[600px] text-xs sm:text-sm">
-              <thead>
-                <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold border-b border-slate-200">
-                  <th class="py-3 px-4">用車日期</th>
-                  <th class="py-3 px-4 text-center">有效趟次</th>
-                  <th class="py-3 px-4 text-center">五人座趟次</th>
-                  <th class="py-3 px-4 text-center">九人座趟次</th>
-                  <th class="py-3 px-4 text-center">已完工實收</th>
-                  <th class="py-3 px-4 text-right">當日總營收</th>
-                </tr>
-              </thead>
-              <tbody id="adminRevenueTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
+          <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-3.5">
+            <div class="font-extrabold text-rose-900 mb-1">2027春節期間加價</div>
+            <p class="text-rose-800 leading-relaxed">2027/02/02–02/12 期間，五人座加收 <span class="font-bold">NT$ 400</span>、九人座加收 <span class="font-bold">NT$ 600</span>。</p>
           </div>
         </div>
       </section>
@@ -817,11 +508,10 @@
   <!-- ==================== 應用程式完整邏輯 ==================== -->
   <script>
     const appId = typeof __app_id !== "undefined" ? __app_id : "youxia-airport-shuttle";
-    const LOCAL_CONFIG_KEY = "youxia_local_config_v1";
+    const LOCAL_CONFIG_KEY = "youxia_local_config_v2";
     const LOCAL_ORDERS_KEY = "youxia_local_orders_v1";
     const LOCAL_LOGO_KEY = "youxia_local_logo_v1";
-    const CUSTOM_FIREBASE_CFG_KEY = "youxia_custom_firebase_cfg_v1";
-    // 已內建您的專屬 Firebase 全站共用雲端資料庫設定，上傳 GitHub 後所有裝置與客戶皆可自動即時同步：
+
     const EMBEDDED_SITE_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAhYPb0fYBVXWzp4TvRXzEoblrOptNKHn4",
       authDomain: "youxia-airport-shuttle.firebaseapp.com",
@@ -833,6 +523,17 @@
       measurementId: "G-RJZXW490YY"
     };
 
+    // 2027年春節機場接送加價設定（2027/02/02 ~ 2027/02/12）
+    const CNY_2027_START = "2027-02-02";
+    const CNY_2027_END = "2027-02-12";
+    const CNY_2027_FEE_5 = 400;
+    const CNY_2027_FEE_9 = 600;
+
+    function isCny2027Period(dateStr) {
+      if (!dateStr || typeof dateStr !== "string") return false;
+      return dateStr >= CNY_2027_START && dateStr <= CNY_2027_END;
+    }
+
     let db = null;
     let auth = null;
     let currentUser = null;
@@ -840,29 +541,6 @@
     let fsOps = null;
     let activeUnsubscribers = [];
     let keepAliveTimer = null;
-
-    function parseFlexibleFirebaseConfig(rawText) {
-      if (!rawText || typeof rawText !== "string") return null;
-      const trimmed = rawText.trim();
-      try {
-        const direct = JSON.parse(trimmed);
-        if (direct && direct.projectId && direct.apiKey) return direct;
-      } catch (_) {}
-
-      const extracted = {};
-      const keys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId", "measurementId"];
-      keys.forEach((k) => {
-        const regex = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
-        const match = trimmed.match(regex);
-        if (match && match[1]) {
-          extracted[k] = match[1].trim();
-        }
-      });
-      if (extracted.projectId && extracted.apiKey) {
-        return extracted;
-      }
-      return null;
-    }
 
     function updateSyncBadge(statusText, isOnline) {
       const badge = document.getElementById("cloudSyncBadge");
@@ -878,36 +556,60 @@
 
     const DEFAULT_CONFIG = {
       surcharges: {
+        pickupFee: 100,
+        nightFee: 150,
         extraSeatFee: 200,
         sameStopFee: 150,
         crossStopFee: 300,
-        placardFee: 200,
-        nightFee: 200
+        placardFee: 200
       },
       rates: {
         "桃園市": [
-          { district: "大園區、蘆竹區", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
-          { district: "桃園區、龜山區", tpe5: 800, tpe9: 1150, tsa5: 1000, tsa9: 1500 },
-          { district: "中壢區、平鎮區、八德區", tpe5: 800, tpe9: 1200, tsa5: 1200, tsa9: 1650 },
-          { district: "觀音區、新屋區", tpe5: 800, tpe9: 1200, tsa5: 1400, tsa9: 1900 },
-          { district: "楊梅區", tpe5: 950, tpe9: 1250, tsa5: 1400, tsa9: 1850 },
-          { district: "龍潭區、大溪區", tpe5: 1000, tpe9: 1350, tsa5: 1600, tsa9: 2050 }
+          { district: "大園區", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
+          { district: "蘆竹區", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
+          { district: "桃園區", tpe5: 800, tpe9: 1200, tsa5: 1000, tsa9: 1500 },
+          { district: "龜山區", tpe5: 800, tpe9: 1200, tsa5: 1000, tsa9: 1500 },
+          { district: "中壢區", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
+          { district: "平鎮區", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
+          { district: "八德區", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
+          { district: "觀音區", tpe5: 900, tpe9: 1250, tsa5: 1400, tsa9: 1900 },
+          { district: "新屋區", tpe5: 900, tpe9: 1250, tsa5: 1400, tsa9: 1900 },
+          { district: "楊梅區", tpe5: 950, tpe9: 1300, tsa5: 1400, tsa9: 1900 },
+          { district: "龍潭區", tpe5: 1000, tpe9: 1400, tsa5: 1500, tsa9: 2000 },
+          { district: "大溪區", tpe5: 1000, tpe9: 1400, tsa5: 1500, tsa9: 2000 }
         ],
         "新竹縣市": [
-          { district: "湖口鄉、新豐鄉", tpe5: 1100, tpe9: 1600, tsa5: 1750, tsa9: 2100 },
-          { district: "竹北市、新埔鎮", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
-          { district: "新竹市（東區、北區、香山區）", tpe5: 1300, tpe9: 1700, tsa5: 1800, tsa9: 2250 },
-          { district: "芎林鄉、竹東鎮、寶山鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
+          { district: "湖口鄉", tpe5: 1100, tpe9: 1600, tsa5: 1650, tsa9: 2100 },
+          { district: "新豐鄉", tpe5: 1100, tpe9: 1600, tsa5: 1650, tsa9: 2100 },
+          { district: "竹北市", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
+          { district: "新埔鎮", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
+          { district: "新竹市東區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250 },
+          { district: "新竹市北區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250 },
+          { district: "新竹市香山區", tpe5: 1300, tpe9: 1700, tsa5: 1800, tsa9: 2250 },
+          { district: "芎林鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
+          { district: "竹東鎮", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
+          { district: "寶山鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
           { district: "關西鎮", tpe5: 1250, tpe9: 1750, tsa5: 1700, tsa9: 2200 }
         ],
         "苗栗縣": [
-          { district: "竹南鎮、頭份市", tpe5: 1450, tpe9: 1950, tsa5: 2050, tsa9: 2550 },
-          { district: "造橋鄉、後龍鎮", tpe5: 1600, tpe9: 2100, tsa5: 2200, tsa9: 2700 },
-          { district: "苗栗市、頭屋鄉、公館鄉", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
-          { district: "三灣鄉、南庄鄉（市區）", tpe5: 1750, tpe9: 2250, tsa5: 2350, tsa9: 2850 },
-          { district: "銅鑼鄉、西湖鄉、通霄鎮", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
-          { district: "三義鄉、苑裡鎮、大湖鄉", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
-          { district: "獅潭鄉、卓蘭鎮、泰安鄉（溫泉區）", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 }
+          { district: "竹南鎮", tpe5: 1450, tpe9: 1950, tsa5: 2050, tsa9: 2550 },
+          { district: "頭份市", tpe5: 1450, tpe9: 1950, tsa5: 2050, tsa9: 2550 },
+          { district: "造橋鄉", tpe5: 1600, tpe9: 2100, tsa5: 2200, tsa9: 2700 },
+          { district: "後龍鎮", tpe5: 1600, tpe9: 2100, tsa5: 2200, tsa9: 2700 },
+          { district: "苗栗市", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
+          { district: "頭屋鄉", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
+          { district: "公館鄉", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
+          { district: "三灣鄉", tpe5: 1750, tpe9: 2250, tsa5: 2350, tsa9: 2850 },
+          { district: "南庄鄉（市區）", tpe5: 1750, tpe9: 2250, tsa5: 2350, tsa9: 2850 },
+          { district: "銅鑼鄉", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
+          { district: "西湖鄉", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
+          { district: "通霄鎮", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
+          { district: "三義鄉", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
+          { district: "苑裡鎮", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
+          { district: "大湖鄉", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
+          { district: "獅潭鄉", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 },
+          { district: "卓蘭鎮", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 },
+          { district: "泰安鄉（溫泉區）", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 }
         ]
       }
     };
@@ -921,6 +623,15 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
+    function normalizeConfig(cfg) {
+      const base = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      if (!cfg || typeof cfg !== "object") return base;
+      const sur = Object.assign({}, base.surcharges, cfg.surcharges || {});
+      if (typeof sur.pickupFee !== "number") sur.pickupFee = 100;
+      const rates = expandIndependentDistricts(cfg.rates || base.rates).rates;
+      return { surcharges: sur, rates };
+    }
+
     function saveLocalConfig() {
       try { localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(appConfig)); } catch (_) {}
     }
@@ -930,7 +641,7 @@
         const raw = localStorage.getItem(LOCAL_CONFIG_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.rates && parsed.surcharges) return parsed;
+          if (parsed && parsed.rates && parsed.surcharges) return normalizeConfig(parsed);
         }
       } catch (_) {}
       return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
@@ -968,288 +679,6 @@
       try { savedLogo = localStorage.getItem(LOCAL_LOGO_KEY) || ""; } catch (_) {}
       applyBrandLogo(savedLogo || null);
     }
-
-    let appConfig = loadLocalConfig();
-    let ordersList = loadLocalOrders();
-
-    let state = {
-      infantSeats: 1,
-      boosterSeats: 0,
-      sameStops: 0,
-      crossStops: 0,
-      publicCity: "桃園市"
-    };
-
-    function showToast(message, type = "info") {
-      const container = document.getElementById("toastContainer");
-      if (!container) return;
-      const el = document.createElement("div");
-      const colors = {
-        success: "bg-emerald-600 text-white",
-        error: "bg-rose-600 text-white",
-        info: "bg-slate-900 text-white"
-      };
-      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold transition-all duration-300 pointer-events-auto`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
-    }
-
-    function formatCurrency(val) {
-      return "NT$ " + Number(val || 0).toLocaleString("zh-TW");
-    }
-
-    function copyToClipboard(text) {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand("copy");
-        document.body.removeChild(ta);
-        return ok;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    async function saveConfig() {
-      saveLocalConfig();
-      if (!cloudReady || !currentUser || !db || !fsOps) return;
-      try {
-        const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
-        await fsOps.setDoc(configRef, {
-          payload: JSON.stringify(appConfig),
-          updatedAt: Date.now()
-        });
-      } catch (err) {
-        console.error("儲存車資設定至雲端失敗:", err);
-      }
-    }
-
-    async function saveOrderToCloud(orderObj) {
-      saveLocalOrders();
-      if (!cloudReady || !currentUser || !db || !fsOps || !orderObj || !orderObj.id) return;
-      try {
-        const orderRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderObj.id);
-        await fsOps.setDoc(orderRef, Object.assign({}, orderObj, { updatedAt: Date.now() }));
-      } catch (err) {
-        console.error("儲存訂單至雲端失敗:", err);
-      }
-    }
-
-    function cleanupCloudListeners() {
-      activeUnsubscribers.forEach((unsub) => {
-        try { if (typeof unsub === "function") unsub(); } catch (_) {}
-      });
-      activeUnsubscribers = [];
-    }
-
-    function startCloudListeners() {
-      if (!db || !currentUser || !fsOps) return;
-      cleanupCloudListeners();
-
-      const handlePermError = (err) => {
-        if (err && err.code === "permission-denied") {
-          cleanupCloudListeners();
-          cloudReady = false;
-          updateSyncBadge("需開啟 Firestore 規則（目前用本機）", false);
-        } else {
-          console.warn("雲端監聽中斷:", err);
-        }
-      };
-
-      const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
-      const unsubConfig = fsOps.onSnapshot(configRef, { includeMetadataChanges: false }, (snap) => {
-        if (snap.exists() && snap.data().payload) {
-          try {
-            const remoteCfg = JSON.parse(snap.data().payload);
-            if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
-              remoteCfg.rates = expandIndependentDistricts(remoteCfg.rates).rates;
-              appConfig = remoteCfg;
-              saveLocalConfig();
-              const prevCity = citySelect.value || "新竹縣市";
-              const prevDistIdx = districtSelect.value || "0";
-              initClientSelectors();
-              if (appConfig.rates[prevCity]) {
-                citySelect.value = prevCity;
-                populateDistricts(prevCity);
-                if (districtSelect.options[Number(prevDistIdx)]) {
-                  districtSelect.value = prevDistIdx;
-                }
-              }
-              updateCalculator();
-              renderPublicRateTable();
-            }
-          } catch (e) {
-            console.error("解析雲端車資設定失敗:", e);
-          }
-        }
-      }, handlePermError);
-      activeUnsubscribers.push(unsubConfig);
-
-      const logoRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
-      const unsubLogo = fsOps.onSnapshot(logoRef, (snap) => {
-        if (snap.exists()) {
-          const data = snap.data().logoData || "";
-          try { localStorage.setItem(LOCAL_LOGO_KEY, data); } catch (_) {}
-          applyBrandLogo(data || null);
-        }
-      }, handlePermError);
-      activeUnsubscribers.push(unsubLogo);
-    }
-
-    async function forcePullAndKeepAlive(showNotify = false) {
-      if (!cloudReady || !currentUser || !db || !fsOps) {
-        if (showNotify) showToast("目前為本機快取模式", "info");
-        return;
-      }
-      try {
-        updateSyncBadge("高速同步更新中...", true);
-        const cfgSnap = await fsOps.getDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config"));
-        if (cfgSnap.exists() && cfgSnap.data().payload) {
-          const remoteCfg = JSON.parse(cfgSnap.data().payload);
-          if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
-            remoteCfg.rates = expandIndependentDistricts(remoteCfg.rates).rates;
-            appConfig = remoteCfg;
-            saveLocalConfig();
-            const prevCity = citySelect.value || "新竹縣市";
-            const prevDistIdx = districtSelect.value || "0";
-            initClientSelectors();
-            if (appConfig.rates[prevCity]) {
-              citySelect.value = prevCity;
-              populateDistricts(prevCity);
-              if (districtSelect.options[Number(prevDistIdx)]) {
-                districtSelect.value = prevDistIdx;
-              }
-            }
-            updateCalculator();
-            renderPublicRateTable();
-          }
-        }
-        const nowTime = new Date().toTimeString().slice(0, 5);
-        updateSyncBadge(`雲端即時保持連線 (${nowTime})`, true);
-        if (showNotify) showToast("已更新最新雲端車資表！", "success");
-      } catch (e) {
-        startCloudListeners();
-      }
-    }
-
-    function startKeepAliveEngine() {
-      if (keepAliveTimer) clearInterval(keepAliveTimer);
-      keepAliveTimer = setInterval(() => {
-        if (document.visibilityState === "visible" && cloudReady) {
-          forcePullAndKeepAlive(false);
-        }
-      }, 20000);
-
-      const badgeBtn = document.getElementById("cloudSyncBadge");
-      if (badgeBtn) {
-        badgeBtn.addEventListener("click", () => {
-          if (cloudReady) {
-            startCloudListeners();
-            forcePullAndKeepAlive(true);
-          } else {
-            showToast("目前為本機快取模式", "info");
-          }
-        });
-      }
-    }
-
-    function getResolvedFirebaseConfig() {
-      if (typeof __firebase_config !== "undefined" && __firebase_config) {
-        try { return JSON.parse(__firebase_config); } catch (_) {}
-      }
-      if (EMBEDDED_SITE_FIREBASE_CONFIG && EMBEDDED_SITE_FIREBASE_CONFIG.projectId) {
-        return EMBEDDED_SITE_FIREBASE_CONFIG;
-      }
-      return null;
-    }
-
-    async function initCloudSync() {
-      startKeepAliveEngine();
-      try {
-        const firebaseConfig = getResolvedFirebaseConfig();
-        if (!firebaseConfig) {
-          updateSyncBadge("本機快取模式", false);
-          return;
-        }
-        const [appMod, authMod, fsMod] = await Promise.all([
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
-        ]);
-        fsOps = fsMod;
-        const app = appMod.initializeApp(firebaseConfig, "youxia-client-" + Date.now());
-        db = fsMod.getFirestore(app);
-        auth = authMod.getAuth(app);
-        const cred = await authMod.signInAnonymously(auth);
-        currentUser = cred.user;
-
-        if (currentUser) {
-          cloudReady = true;
-          updateSyncBadge("雲端即時保持連線", true);
-          startCloudListeners();
-        }
-      } catch (err) {
-        console.error("雲端初始化失敗:", err);
-        updateSyncBadge("本機快取模式", false);
-      }
-    }
-
-    // ==================== 前台：表單元件與即時試算 ====================
-    const serviceTypeSelect = document.getElementById("serviceTypeSelect");
-    const airportSelect = document.getElementById("airportSelect");
-    const citySelect = document.getElementById("citySelect");
-    const districtSelect = document.getElementById("districtSelect");
-    const placardCheck = document.getElementById("placardCheck");
-    const rideDateInput = document.getElementById("rideDateInput");
-    const rideTimeInput = document.getElementById("rideTimeInput");
-    const rideHourSelect = document.getElementById("rideHourSelect");
-    const rideMinuteSelect = document.getElementById("rideMinuteSelect");
-
-    function isNightTime24h() {
-      const hh = Number((rideHourSelect && rideHourSelect.value) || (rideTimeInput && rideTimeInput.value.split(":")[0]) || 8);
-      return hh >= 23 || hh < 6;
-    }
-
-    function init24HourTimeSelectors() {
-      const hoursHtml = Array.from({ length: 24 }, (_, i) => {
-        const val = String(i).padStart(2, "0");
-        return `<option value="${val}">${val} 時</option>`;
-      }).join("");
-      const minsHtml = Array.from({ length: 12 }, (_, i) => {
-        const val = String(i * 5).padStart(2, "0");
-        return `<option value="${val}">${val} 分</option>`;
-      }).join("");
-
-      if (rideHourSelect && rideMinuteSelect) {
-        rideHourSelect.innerHTML = hoursHtml;
-        rideMinuteSelect.innerHTML = minsHtml;
-        rideHourSelect.value = "08";
-        rideMinuteSelect.value = "00";
-        if (rideTimeInput) rideTimeInput.value = "08:00";
-      }
-    }
-
-    init24HourTimeSelectors();
-    if (rideDateInput) rideDateInput.value = getDateOffset(1);
-
-    function syncRideTime24h() {
-      const hh = rideHourSelect.value || "08";
-      const mm = rideMinuteSelect.value || "00";
-      rideTimeInput.value = `${hh}:${mm}`;
-      updateCalculator();
-    }
-
-    if (rideHourSelect) rideHourSelect.addEventListener("change", syncRideTime24h);
-    if (rideMinuteSelect) rideMinuteSelect.addEventListener("change", syncRideTime24h);
 
     const SPLIT_DISTRICT_MAP = {
       "大園區、蘆竹區": ["大園區", "蘆竹區"],
@@ -1311,7 +740,270 @@
       return { rates: result, changed };
     }
 
-    appConfig.rates = expandIndependentDistricts(appConfig.rates).rates;
+    let appConfig = loadLocalConfig();
+    let ordersList = loadLocalOrders();
+
+    let state = {
+      infantSeats: 1,
+      boosterSeats: 0,
+      sameStops: 0,
+      crossStops: 0,
+      publicCity: "桃園市"
+    };
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const el = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        info: "bg-slate-900 text-white"
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold transition-all duration-300 pointer-events-auto`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function formatCurrency(val) {
+      return "NT$ " + Number(val || 0).toLocaleString("zh-TW");
+    }
+
+    function copyToClipboard(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function saveOrderToCloud(orderObj) {
+      saveLocalOrders();
+      if (!cloudReady || !currentUser || !db || !fsOps || !orderObj || !orderObj.id) return;
+      try {
+        const orderRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderObj.id);
+        await fsOps.setDoc(orderRef, Object.assign({}, orderObj, { updatedAt: Date.now() }));
+      } catch (err) {
+        console.error("儲存訂單至雲端失敗:", err);
+      }
+    }
+
+    function cleanupCloudListeners() {
+      activeUnsubscribers.forEach((unsub) => {
+        try { if (typeof unsub === "function") unsub(); } catch (_) {}
+      });
+      activeUnsubscribers = [];
+    }
+
+    function startCloudListeners() {
+      if (!db || !currentUser || !fsOps) return;
+      cleanupCloudListeners();
+
+      const handlePermError = (err) => {
+        if (err && err.code === "permission-denied") {
+          cleanupCloudListeners();
+          cloudReady = false;
+          updateSyncBadge("需開啟 Firestore 規則（目前用本機）", false);
+        } else {
+          console.warn("雲端監聽中斷:", err);
+        }
+      };
+
+      const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
+      const unsubConfig = fsOps.onSnapshot(configRef, { includeMetadataChanges: false }, (snap) => {
+        if (snap.exists() && snap.data().payload) {
+          try {
+            const remoteCfg = JSON.parse(snap.data().payload);
+            if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
+              appConfig = normalizeConfig(remoteCfg);
+              saveLocalConfig();
+              const prevCity = citySelect.value || "新竹縣市";
+              const prevDistIdx = districtSelect.value || "0";
+              initClientSelectors();
+              if (appConfig.rates[prevCity]) {
+                citySelect.value = prevCity;
+                populateDistricts(prevCity);
+                if (districtSelect.options[Number(prevDistIdx)]) {
+                  districtSelect.value = prevDistIdx;
+                }
+              }
+              updateCalculator();
+              renderPublicRateTable();
+            }
+          } catch (e) {
+            console.error("解析雲端車資設定失敗:", e);
+          }
+        }
+      }, handlePermError);
+      activeUnsubscribers.push(unsubConfig);
+
+      const logoRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
+      const unsubLogo = fsOps.onSnapshot(logoRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data().logoData || "";
+          try { localStorage.setItem(LOCAL_LOGO_KEY, data); } catch (_) {}
+          applyBrandLogo(data || null);
+        }
+      }, handlePermError);
+      activeUnsubscribers.push(unsubLogo);
+    }
+
+    async function forcePullAndKeepAlive(showNotify = false) {
+      if (!cloudReady || !currentUser || !db || !fsOps) {
+        if (showNotify) showToast("目前為本機快取模式", "info");
+        return;
+      }
+      try {
+        updateSyncBadge("高速同步更新中...", true);
+        const cfgSnap = await fsOps.getDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config"));
+        if (cfgSnap.exists() && cfgSnap.data().payload) {
+          const remoteCfg = JSON.parse(cfgSnap.data().payload);
+          if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
+            appConfig = normalizeConfig(remoteCfg);
+            saveLocalConfig();
+            const prevCity = citySelect.value || "新竹縣市";
+            const prevDistIdx = districtSelect.value || "0";
+            initClientSelectors();
+            if (appConfig.rates[prevCity]) {
+              citySelect.value = prevCity;
+              populateDistricts(prevCity);
+              if (districtSelect.options[Number(prevDistIdx)]) {
+                districtSelect.value = prevDistIdx;
+              }
+            }
+            updateCalculator();
+            renderPublicRateTable();
+          }
+        }
+        const nowTime = new Date().toTimeString().slice(0, 5);
+        updateSyncBadge(`雲端即時保持連線 (${nowTime})`, true);
+        if (showNotify) showToast("已更新最新雲端車資表！", "success");
+      } catch (e) {
+        startCloudListeners();
+      }
+    }
+
+    function startKeepAliveEngine() {
+      if (keepAliveTimer) clearInterval(keepAliveTimer);
+      keepAliveTimer = setInterval(() => {
+        if (document.visibilityState === "visible" && cloudReady) {
+          forcePullAndKeepAlive(false);
+        }
+      }, 20000);
+
+      const badgeBtn = document.getElementById("cloudSyncBadge");
+      if (badgeBtn) {
+        badgeBtn.addEventListener("click", () => {
+          if (cloudReady) {
+            startCloudListeners();
+            forcePullAndKeepAlive(true);
+          } else {
+            showToast("目前為本機快取模式", "info");
+          }
+        });
+      }
+    }
+
+    async function initCloudSync() {
+      startKeepAliveEngine();
+      try {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+        fsOps = fsMod;
+        const app = appMod.initializeApp(EMBEDDED_SITE_FIREBASE_CONFIG, "youxia-client-" + Date.now());
+        db = fsMod.getFirestore(app);
+        auth = authMod.getAuth(app);
+        const cred = await authMod.signInAnonymously(auth);
+        currentUser = cred.user;
+
+        if (currentUser) {
+          cloudReady = true;
+          updateSyncBadge("雲端即時保持連線", true);
+          startCloudListeners();
+        }
+      } catch (err) {
+        console.error("雲端初始化失敗:", err);
+        updateSyncBadge("本機快取模式", false);
+      }
+    }
+
+    // ==================== 前台：表單元件與即時試算 ====================
+    const serviceTypeSelect = document.getElementById("serviceTypeSelect");
+    const airportSelect = document.getElementById("airportSelect");
+    const citySelect = document.getElementById("citySelect");
+    const districtSelect = document.getElementById("districtSelect");
+    const placardCheck = document.getElementById("placardCheck");
+    const rideDateInput = document.getElementById("rideDateInput");
+    const rideTimeInput = document.getElementById("rideTimeInput");
+    const rideHourSelect = document.getElementById("rideHourSelect");
+    const rideMinuteSelect = document.getElementById("rideMinuteSelect");
+
+    function isNightTime24h() {
+      const hh = Number((rideHourSelect && rideHourSelect.value) || (rideTimeInput && rideTimeInput.value.split(":")[0]) || 8);
+      return hh >= 23 || hh < 6;
+    }
+
+    function init24HourTimeSelectors() {
+      const hoursHtml = Array.from({ length: 24 }, (_, i) => {
+        const val = String(i).padStart(2, "0");
+        return `<option value="${val}">${val} 時</option>`;
+      }).join("");
+      const minsHtml = Array.from({ length: 12 }, (_, i) => {
+        const val = String(i * 5).padStart(2, "0");
+        return `<option value="${val}">${val} 分</option>`;
+      }).join("");
+
+      if (rideHourSelect && rideMinuteSelect) {
+        rideHourSelect.innerHTML = hoursHtml;
+        rideMinuteSelect.innerHTML = minsHtml;
+        rideHourSelect.value = "08";
+        rideMinuteSelect.value = "00";
+        if (rideTimeInput) rideTimeInput.value = "08:00";
+      }
+    }
+
+    init24HourTimeSelectors();
+    if (rideDateInput) {
+      rideDateInput.value = getDateOffset(1);
+      rideDateInput.addEventListener("change", updateCalculator);
+      rideDateInput.addEventListener("input", updateCalculator);
+    }
+
+    const applyCnyBtn = document.getElementById("applyCnyDemoDateBtn");
+    if (applyCnyBtn && rideDateInput) {
+      applyCnyBtn.addEventListener("click", () => {
+        rideDateInput.value = CNY_2027_START;
+        updateCalculator();
+        rideDateInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        showToast("已將用車日期切換至 2027/02/02（春節加價期間）", "info");
+      });
+    }
+
+    function syncRideTime24h() {
+      const hh = rideHourSelect.value || "08";
+      const mm = rideMinuteSelect.value || "00";
+      rideTimeInput.value = `${hh}:${mm}`;
+      updateCalculator();
+    }
+
+    if (rideHourSelect) rideHourSelect.addEventListener("change", syncRideTime24h);
+    if (rideMinuteSelect) rideMinuteSelect.addEventListener("change", syncRideTime24h);
 
     function populateDistricts(city) {
       const list = appConfig.rates[city] || [];
@@ -1355,21 +1047,27 @@
       const baseFare = carType === "五人座" ? price5 : price9;
 
       const sur = appConfig.surcharges || DEFAULT_CONFIG.surcharges;
+      const pickupFee = serviceType === "接機" ? Number(sur.pickupFee ?? 100) : 0;
+      const nightChecked = isNightTime24h();
+      const nightFee = nightChecked ? Number(sur.nightFee ?? 150) : 0;
+
       const totalSeats = state.infantSeats + state.boosterSeats;
       const paidSeats = Math.max(0, totalSeats - 1);
-      const seatFee = paidSeats * Number(sur.extraSeatFee || 200);
+      const seatFee = paidSeats * Number(sur.extraSeatFee ?? 200);
 
       const sameStopCount = Number(state.sameStops || 0);
       const crossStopCount = Number(state.crossStops || 0);
       const totalStops = sameStopCount + crossStopCount;
-      const sameStopFee = sameStopCount * Number(sur.sameStopFee || 150);
-      const crossStopFee = crossStopCount * Number(sur.crossStopFee || 300);
+      const sameStopFee = sameStopCount * Number(sur.sameStopFee ?? 150);
+      const crossStopFee = crossStopCount * Number(sur.crossStopFee ?? 300);
       const stopFee = sameStopFee + crossStopFee;
-      const placardFee = placardCheck.checked ? Number(sur.placardFee || 200) : 0;
-      const nightChecked = isNightTime24h();
-      const nightFee = nightChecked ? Number(sur.nightFee || 200) : 0;
+      const placardFee = placardCheck.checked ? Number(sur.placardFee ?? 200) : 0;
 
-      const total = baseFare + seatFee + stopFee + placardFee + nightFee;
+      const selectedDate = rideDateInput ? rideDateInput.value : "";
+      const cnyActive = isCny2027Period(selectedDate);
+      const cnyFee = cnyActive ? (carType === "五人座" ? CNY_2027_FEE_5 : CNY_2027_FEE_9) : 0;
+
+      const total = baseFare + pickupFee + nightFee + seatFee + stopFee + placardFee + cnyFee;
 
       return {
         city,
@@ -1381,6 +1079,7 @@
         price5,
         price9,
         baseFare,
+        pickupFee,
         infantSeats: state.infantSeats,
         boosterSeats: state.boosterSeats,
         totalSeats,
@@ -1396,12 +1095,23 @@
         placardFee,
         nightChecked,
         nightFee,
+        cnyActive,
+        cnyFee,
         total
       };
     }
 
     function buildAddonSummary(q) {
       const parts = [];
+      if (q.pickupFee > 0 && q.nightFee > 0) {
+        parts.push(`接機夜間加價 (接機+$${q.pickupFee}、夜間+$${q.nightFee}，合計 +$${q.pickupFee + q.nightFee})`);
+      } else {
+        if (q.pickupFee > 0) parts.push(`接機加價 (+$${q.pickupFee})`);
+        if (q.nightChecked) parts.push(`夜間加價 (+$${q.nightFee})`);
+      }
+      if (q.cnyActive) {
+        parts.push(`2027春節加價 (${q.carType} +$${q.cnyFee})`);
+      }
       if (q.infantSeats > 0) parts.push(`嬰幼座椅 ${q.infantSeats} 張`);
       if (q.boosterSeats > 0) parts.push(`增高墊 ${q.boosterSeats} 張`);
       if (q.totalSeats > 0) {
@@ -1422,9 +1132,6 @@
       }
       if (q.placardChecked) {
         parts.push(`舉牌接機 (+$${q.placardFee})${q.placardText ? "[" + q.placardText + "]" : ""}`);
-      }
-      if (q.nightChecked) {
-        parts.push(`夜間加價 (+$${q.nightFee})`);
       }
       return parts.join("、") || "無額外加購";
     }
@@ -1454,29 +1161,46 @@
 
       document.getElementById("car5BadgePrice").textContent = formatCurrency(q.price5);
       document.getElementById("car9BadgePrice").textContent = formatCurrency(q.price9);
-      document.getElementById("hintExtraSeatFee").textContent = formatCurrency(sur.extraSeatFee);
-      document.getElementById("labelSameStopFee").textContent = formatCurrency(sur.sameStopFee);
-      document.getElementById("labelCrossStopFee").textContent = formatCurrency(sur.crossStopFee);
-      document.getElementById("labelPlacardFee").textContent = formatCurrency(sur.placardFee);
-      document.getElementById("labelNightFee").textContent = formatCurrency(sur.nightFee);
+      document.getElementById("hintExtraSeatFee").textContent = formatCurrency(sur.extraSeatFee ?? 200);
+      document.getElementById("labelSameStopFee").textContent = formatCurrency(sur.sameStopFee ?? 150);
+      document.getElementById("labelCrossStopFee").textContent = formatCurrency(sur.crossStopFee ?? 300);
+      document.getElementById("labelPlacardFee").textContent = formatCurrency(sur.placardFee ?? 200);
+      document.getElementById("labelNightFee").textContent = formatCurrency(sur.nightFee ?? 150);
+
       const nightBox = document.getElementById("nightSurchargeInfo");
       const nightBadge = document.getElementById("nightSurchargeStatusBadge");
       if (nightBox && nightBadge) {
         if (q.nightChecked) {
           nightBox.className = "flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/80 px-3 py-2";
           nightBadge.className = "text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 shrink-0";
-          nightBadge.textContent = "已自動帶入";
+          nightBadge.textContent = `已帶入 +${formatCurrency(q.nightFee)}`;
         } else {
           nightBox.className = "flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2";
           nightBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0";
           nightBadge.textContent = "非夜間時段";
         }
       }
-      document.getElementById("ruleExtraSeat").textContent = formatCurrency(sur.extraSeatFee);
-      document.getElementById("ruleSameStop").textContent = formatCurrency(sur.sameStopFee);
-      document.getElementById("ruleCrossStop").textContent = formatCurrency(sur.crossStopFee);
-      document.getElementById("ruleNight").textContent = formatCurrency(sur.nightFee);
-      document.getElementById("rulePlacard").textContent = formatCurrency(sur.placardFee);
+
+      const cnyBox = document.getElementById("cnySurchargeInfo");
+      const cnyBadge = document.getElementById("cnySurchargeStatusBadge");
+      if (cnyBox && cnyBadge) {
+        if (q.cnyActive) {
+          cnyBox.className = "flex items-center justify-between gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2";
+          cnyBadge.className = "text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-600 text-white shrink-0";
+          cnyBadge.textContent = `已帶入 +${formatCurrency(q.cnyFee)}`;
+        } else {
+          cnyBox.className = "flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2";
+          cnyBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0";
+          cnyBadge.textContent = "非春節期間";
+        }
+      }
+
+      document.getElementById("rulePickup").textContent = formatCurrency(sur.pickupFee ?? 100);
+      document.getElementById("ruleExtraSeat").textContent = formatCurrency(sur.extraSeatFee ?? 200);
+      document.getElementById("ruleSameStop").textContent = formatCurrency(sur.sameStopFee ?? 150);
+      document.getElementById("ruleCrossStop").textContent = formatCurrency(sur.crossStopFee ?? 300);
+      document.getElementById("ruleNight").textContent = formatCurrency(sur.nightFee ?? 150);
+      document.getElementById("rulePlacard").textContent = formatCurrency(sur.placardFee ?? 200);
 
       document.getElementById("summaryCarBadge").textContent = q.carType === "五人座" ? "舒適五人座" : "商務九人座";
       document.getElementById("quoteTotalDisplay").textContent = formatCurrency(q.total);
@@ -1485,6 +1209,18 @@
       const rows = [
         `<div class="flex justify-between"><span>基本車資（${q.city} ${q.district}・${q.carType}）</span><span class="font-bold">${formatCurrency(q.baseFare)}</span></div>`
       ];
+      if (q.pickupFee > 0) {
+        rows.push(`<div class="flex justify-between"><span>接機服務費（含航班追蹤與等候）</span><span class="font-bold text-amber-700">+${formatCurrency(q.pickupFee)}</span></div>`);
+      }
+      if (q.nightFee > 0) {
+        rows.push(`<div class="flex justify-between"><span>夜間時段加價（23:00–06:00）</span><span class="font-bold text-amber-700">+${formatCurrency(q.nightFee)}</span></div>`);
+      }
+      if (q.pickupFee > 0 && q.nightFee > 0) {
+        rows.push(`<div class="flex justify-between text-xs text-amber-800 bg-amber-100/70 rounded-lg px-2 py-1"><span>└ 接機＋夜間加價合計</span><span class="font-extrabold">+${formatCurrency(q.pickupFee + q.nightFee)}</span></div>`);
+      }
+      if (q.cnyFee > 0) {
+        rows.push(`<div class="flex justify-between text-rose-700 font-bold"><span>2027春節期間加價（02/02–02/12・${q.carType}）</span><span>+${formatCurrency(q.cnyFee)}</span></div>`);
+      }
       if (q.totalSeats > 0) {
         rows.push(`<div class="flex justify-between"><span>兒童座椅／增高墊（共 ${q.totalSeats} 張，首張免費）</span><span class="font-bold text-emerald-700">${q.seatFee === 0 ? "免費" : "+" + formatCurrency(q.seatFee)}</span></div>`);
       }
@@ -1496,9 +1232,6 @@
       }
       if (q.placardFee > 0) {
         rows.push(`<div class="flex justify-between"><span>機場舉牌接機服務</span><span class="font-bold text-amber-700">+${formatCurrency(q.placardFee)}</span></div>`);
-      }
-      if (q.nightFee > 0) {
-        rows.push(`<div class="flex justify-between"><span>夜間時段加價（23:00–06:00）</span><span class="font-bold text-amber-700">+${formatCurrency(q.nightFee)}</span></div>`);
       }
       document.getElementById("quoteBreakdownList").innerHTML = rows.join("");
     }
@@ -1523,10 +1256,11 @@
         `・服務項目：${q.serviceType}｜${q.airportText}`,
         `・接送區域：${q.city} ${q.district}`,
         `・預約車型：${q.carType}`,
-        `・用車時間：${rideDate} ${rideTime}（24H制）`,
+        `・用車時間：${rideDate} ${rideTime}（24H制）${q.cnyActive ? "【2027春節期間】" : ""}`,
         `・航班編號：${flightNo}`,
         `・人數行李：${paxCount} 人｜行李：${luggage}`,
-        `・加購服務：${addons}`,
+        `・基本車資：${formatCurrency(q.baseFare)}`,
+        `・加購／加價明細：${addons}`,
         `・詳細地址：${address}`,
         `・聯絡資訊：${name}（${phone}${idPrefix ? "／身分證前4碼：" + idPrefix : ""}）`,
         `・特殊備註：${notes}`,
@@ -1627,14 +1361,6 @@
       showToast(ok ? "已複製完整行程與車資試算明細！" : "複製失敗，請手動選取複製", ok ? "success" : "error");
     });
 
-    const lineInquiryBtnEl = document.getElementById("lineInquiryBtn");
-    if (lineInquiryBtnEl) {
-      lineInquiryBtnEl.addEventListener("click", () => {
-        copyToClipboard(generateQuoteMessage());
-        showToast("已自動複製明細，正在為您開啟官方 LINE！", "success");
-      });
-    }
-
     document.getElementById("submitOrderBtn").addEventListener("click", async () => {
       const name = document.getElementById("passengerNameInput").value.trim();
       const phone = document.getElementById("passengerPhoneInput").value.trim();
@@ -1692,7 +1418,7 @@
       const successInfo = document.getElementById("bookingSuccessInfo");
       successInfo.innerHTML = `
         <div><strong>預約單號：</strong>${newOrder.id}</div>
-        <div><strong>用車時間：</strong>${newOrder.date} ${newOrder.time}</div>
+        <div><strong>用車時間：</strong>${newOrder.date} ${newOrder.time}${q.cnyActive ? "（2027春節期間）" : ""}</div>
         <div><strong>路線車型：</strong>${newOrder.city} ${newOrder.district}（${newOrder.serviceType}・${newOrder.carType}）</div>
         <div><strong>預估車資：</strong>${formatCurrency(newOrder.amount)}（已複製明細至剪貼簿）</div>
       `;
