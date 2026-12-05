@@ -75,6 +75,137 @@
     </div>
   </div>
 
+  <!-- ==================== 遊俠接送｜服務須知同意彈窗 Modal ==================== -->
+  <div id="serviceTermsModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-black tracking-wide text-amber-400">遊俠接送｜服務須知</h3>
+          <p class="text-xs text-slate-300 mt-0.5">為保障乘客與駕駛雙方權益，請於預約前詳閱以下服務規定</p>
+        </div>
+        <button type="button" id="closeServiceTermsBtn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition" aria-label="關閉">✕</button>
+      </div>
+
+      <div id="serviceTermsScrollBox" class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <!-- 一、等候及超時收費 -->
+        <div class="space-y-2">
+          <h4 class="font-black text-slate-900 text-sm sm:text-base border-l-4 border-amber-500 pl-2.5">一、等候及超時收費</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
+              <div class="font-extrabold text-slate-900">送機服務</div>
+              <ul class="list-disc pl-4 space-y-1 text-xs">
+                <li>免費等候 <strong>15 分鐘</strong>。</li>
+                <li>超過免費時間，每 15 分鐘加收 <strong>新台幣 100 元</strong>，不足 15 分鐘以 15 分鐘計算。</li>
+                <li>最長等候 60 分鐘，超過後得停止服務並協調後續處理。</li>
+              </ul>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
+              <div class="font-extrabold text-slate-900">接機服務</div>
+              <ul class="list-disc pl-4 space-y-1 text-xs">
+                <li>航班實際抵達後，免費等候 <strong>60 分鐘</strong>，包含通關及領取行李時間。</li>
+                <li>超過免費時間，每 30 分鐘加收 <strong>新台幣 100 元</strong>，不足 30 分鐘以 30 分鐘計算。</li>
+                <li>最長等候 120 分鐘，超過後由雙方協調是否繼續服務。</li>
+                <li>航班延誤依航空公司公布的實際抵達時間計算，不因航班延誤額外收取等待費。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 二、取消及修改訂單 -->
+        <div class="space-y-2.5">
+          <h4 class="font-black text-slate-900 text-sm sm:text-base border-l-4 border-amber-500 pl-2.5">二、取消及修改訂單</h4>
+          <p class="text-xs text-slate-600">取消時間以遊俠接送收到乘客取消通知的時間為準，取消費用依下列標準計算：</p>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-800 font-extrabold border-b border-slate-200">
+                  <th class="py-2 px-3">取消時間</th>
+                  <th class="py-2 px-3">取消費用</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr><td class="py-2 px-3 font-medium">預約前 24 小時以上</td><td class="py-2 px-3 font-extrabold text-emerald-700">免費</td></tr>
+                <tr><td class="py-2 px-3 font-medium">預約前 12～24 小時</td><td class="py-2 px-3 font-bold">訂單金額 10%</td></tr>
+                <tr><td class="py-2 px-3 font-medium">預約前 6～12 小時</td><td class="py-2 px-3 font-bold">訂單金額 20%</td></tr>
+                <tr><td class="py-2 px-3 font-medium">預約前 3～6 小時</td><td class="py-2 px-3 font-bold text-amber-700">訂單金額 30%</td></tr>
+                <tr><td class="py-2 px-3 font-medium">預約前 3 小時內</td><td class="py-2 px-3 font-bold text-rose-700">訂單金額 50%</td></tr>
+                <tr><td class="py-2 px-3 font-medium">司機已出發或抵達</td><td class="py-2 px-3 font-bold text-rose-700">依實際已發生且合理的必要成本核算</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1 text-xs">
+            <div class="font-extrabold text-slate-900">訂單修改規定</div>
+            <ul class="list-disc pl-4 space-y-1">
+              <li>預約時間 24 小時前，可免費申請修改一次。</li>
+              <li>預約時間 24 小時內修改，須視司機排班及車輛調度情況確認。</li>
+              <li>修改上下車地點、目的地或機場，將重新計算接送費用。</li>
+              <li>所有訂單修改均須經遊俠接送確認後才生效。</li>
+              <li>因航班延誤而調整接機時間，不收取修改費。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 三、客戶資料錯誤及空車費 -->
+        <div class="space-y-1.5">
+          <h4 class="font-black text-slate-900 text-sm sm:text-base border-l-4 border-rose-500 pl-2.5">三、客戶資料錯誤及空車費</h4>
+          <ol class="list-decimal pl-5 space-y-1 text-xs">
+            <li>客戶預約時，請務必確認接送日期、時間、地點、航班及聯絡電話等資料正確。</li>
+            <li>如因客戶自行填錯日期、時間、地址或其他預約資訊，或因客戶自身疏失導致司機已出發或抵達，卻無法完成接送服務，將收取 <strong>新台幣 800 元空車費</strong>。</li>
+            <li>如因客戶未確認預約日期、記錯接送時間或未依約出現，造成司機空車往返，亦適用上述規定。</li>
+            <li>如屬遊俠接送或司機自身因素造成錯誤或無法履約，不收取空車費。</li>
+            <li>收取空車費前，遊俠接送應提供相關預約及聯繫紀錄，並向客戶說明原因。</li>
+            <li>同一事件不重複收取空車費及取消費。</li>
+          </ol>
+        </div>
+
+        <!-- 四、退款及特殊狀況 -->
+        <div class="space-y-1.5">
+          <h4 class="font-black text-slate-900 text-sm sm:text-base border-l-4 border-amber-500 pl-2.5">四、退款及特殊狀況</h4>
+          <ul class="list-disc pl-5 space-y-1 text-xs">
+            <li><strong>航班取消：</strong>經確認後，可協調免費取消或改期。</li>
+            <li><strong>航班延誤：</strong>依航班實際抵達時間調整接機安排，不收取因航班延誤產生的修改費。</li>
+            <li><strong>天災及不可抗力：</strong>如颱風、重大天災等情況，雙方協調取消、改期或退款。</li>
+            <li><strong>業者無法履約：</strong>因遊俠接送自身因素無法提供服務，已收款項全額退還。</li>
+            <li><strong>退款時間：</strong>原則上於確認退款後 7 個工作日內辦理，實際入帳時間依金融機構作業為準。</li>
+            <li>取消及退款費用以合理且必要的成本為原則，特殊情況得由雙方協調處理。</li>
+          </ul>
+        </div>
+
+        <!-- 五、預約注意事項 -->
+        <div class="space-y-1.5">
+          <h4 class="font-black text-slate-900 text-sm sm:text-base border-l-4 border-amber-500 pl-2.5">五、預約注意事項</h4>
+          <ol class="list-decimal pl-5 space-y-1 text-xs">
+            <li>客戶送出預約後，須經遊俠接送確認才算正式成立。</li>
+            <li>請提供正確的接送日期、時間、航班及聯絡資訊。</li>
+            <li>如需修改或取消訂單，請透過 LINE 或原預約聯絡方式提出。</li>
+            <li>接機費、夜間費及超時等候費依公告規定分別計算。</li>
+          </ol>
+        </div>
+
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center text-xs font-extrabold text-amber-900">
+          遊俠接送 Youxia｜準時、安全、舒適，讓每一趟旅程安心出發。
+        </div>
+      </div>
+
+      <div class="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 space-y-3 shrink-0">
+        <label class="flex items-start gap-2.5 cursor-pointer select-none">
+          <input type="checkbox" id="modalTermsAgreeCheck" class="mt-0.5 w-4 h-4 accent-amber-600 rounded shrink-0" />
+          <span class="text-xs sm:text-sm font-extrabold text-slate-900">
+            我已詳閱並完全同意上述「遊俠接送｜服務須知」（含等候超時、取消修改與空車費規範）
+          </span>
+        </label>
+        <div class="flex items-center justify-end gap-2.5">
+          <button type="button" id="cancelServiceTermsBtn" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs sm:text-sm transition">
+            返回修改
+          </button>
+          <button type="button" id="confirmServiceTermsSubmitBtn" disabled class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-950 font-black text-xs sm:text-sm shadow-xs transition">
+            同意並正式送出預約單
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 主內容區 ==================== -->
   <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
 
@@ -398,11 +529,11 @@
               <div id="quoteBreakdownList" class="space-y-2 text-slate-700 bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80"></div>
             </div>
 
-            <div class="mb-4">
+            <div class="mb-4 space-y-2">
               <label class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50/80 border border-amber-200 cursor-pointer select-none">
                 <input type="checkbox" id="bookingAgreeCheckbox" class="mt-0.5 w-4 h-4 accent-amber-600 rounded shrink-0" />
                 <span class="text-xs font-bold text-slate-800 leading-relaxed">
-                  我瞭解此表單為預約申請，須經客服確認才成立。
+                  我瞭解此表單為預約申請，須經客服確認才成立，並同意<button type="button" id="openServiceTermsLinkBtn" class="text-amber-700 underline hover:text-amber-900 font-black mx-0.5">遊俠接送｜服務須知</button>。
                 </span>
               </label>
             </div>
@@ -466,7 +597,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 text-xs">
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
             <div class="font-extrabold text-slate-800 mb-1">接機與夜間加價規則</div>
-            <p class="text-slate-600 leading-relaxed">接機加收 <span id="rulePickup" class="font-bold text-amber-700">NT$ 100</span>、夜間 (23:00–06:00) 加收 <span id="ruleNight" class="font-bold text-amber-700">NT$ 150</span>（接機夜間合計 <span class="font-bold text-amber-700">+NT$ 250</span>）。</p>
+            <p class="text-slate-600 leading-relaxed">接機加收 <span id="rulePickup" class="font-bold text-amber-700">NT$ 100</span>、夜間 (23:00–06:00) 加收 <span id="ruleNight" class="font-bold text-amber-700">NT$ 150</span>；同時符合享「早出晚歸也是很累的」優惠 <span class="font-bold text-emerald-700">-NT$ 50</span>（實收 +NT$ 200）。</p>
           </div>
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
             <div class="font-extrabold text-slate-800 mb-1">兒童安全座椅／增高墊</div>
@@ -477,8 +608,8 @@
             <p class="text-slate-600 leading-relaxed">同行政區加點 <span id="ruleSameStop" class="font-bold text-amber-700">NT$ 150</span>／點，跨行政區 <span id="ruleCrossStop" class="font-bold text-amber-700">NT$ 300</span>／點。</p>
           </div>
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-            <div class="font-extrabold text-slate-800 mb-1">舉牌接機服務</div>
-            <p class="text-slate-600 leading-relaxed">專人於入境大廳舉牌迎賓，單趟加收 <span id="rulePlacard" class="font-bold text-amber-700">NT$ 200</span>。</p>
+            <div class="font-extrabold text-slate-800 mb-1">舉牌接機與高消費優惠</div>
+            <p class="text-slate-600 leading-relaxed">舉牌接機單趟加收 <span id="rulePlacard" class="font-bold text-amber-700">NT$ 200</span>；單程滿 NT$ 2,000 以上再享「感謝乾爹支持遊俠活下去」優惠 <span class="font-bold text-emerald-700">-NT$ 50</span>。</p>
           </div>
           <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-3.5">
             <div class="font-extrabold text-rose-900 mb-1">2027春節期間加價</div>
@@ -1050,6 +1181,7 @@
       const pickupFee = serviceType === "接機" ? Number(sur.pickupFee ?? 100) : 0;
       const nightChecked = isNightTime24h();
       const nightFee = nightChecked ? Number(sur.nightFee ?? 150) : 0;
+      const earlyLateDiscount = (pickupFee > 0 && nightFee > 0) ? 50 : 0;
 
       const totalSeats = state.infantSeats + state.boosterSeats;
       const paidSeats = Math.max(0, totalSeats - 1);
@@ -1067,7 +1199,9 @@
       const cnyActive = isCny2027Period(selectedDate);
       const cnyFee = cnyActive ? (carType === "五人座" ? CNY_2027_FEE_5 : CNY_2027_FEE_9) : 0;
 
-      const total = baseFare + pickupFee + nightFee + seatFee + stopFee + placardFee + cnyFee;
+      const subtotalBeforeSponsor = baseFare + pickupFee + nightFee - earlyLateDiscount + seatFee + stopFee + placardFee + cnyFee;
+      const sponsorDiscount = subtotalBeforeSponsor >= 2000 ? 50 : 0;
+      const total = subtotalBeforeSponsor - sponsorDiscount;
 
       return {
         city,
@@ -1080,6 +1214,8 @@
         price9,
         baseFare,
         pickupFee,
+        earlyLateDiscount,
+        sponsorDiscount,
         infantSeats: state.infantSeats,
         boosterSeats: state.boosterSeats,
         totalSeats,
@@ -1104,7 +1240,7 @@
     function buildAddonSummary(q) {
       const parts = [];
       if (q.pickupFee > 0 && q.nightFee > 0) {
-        parts.push(`接機夜間加價 (接機+$${q.pickupFee}、夜間+$${q.nightFee}，合計 +$${q.pickupFee + q.nightFee})`);
+        parts.push(`接機夜間加價 (接機+$${q.pickupFee}、夜間+$${q.nightFee}，合計 +$${q.pickupFee + q.nightFee}，早出晚歸也是很累的優惠 -$${q.earlyLateDiscount})`);
       } else {
         if (q.pickupFee > 0) parts.push(`接機加價 (+$${q.pickupFee})`);
         if (q.nightChecked) parts.push(`夜間加價 (+$${q.nightFee})`);
@@ -1132,6 +1268,9 @@
       }
       if (q.placardChecked) {
         parts.push(`舉牌接機 (+$${q.placardFee})${q.placardText ? "[" + q.placardText + "]" : ""}`);
+      }
+      if (q.sponsorDiscount > 0) {
+        parts.push(`感謝乾爹支持遊俠活下去 (-$${q.sponsorDiscount})`);
       }
       return parts.join("、") || "無額外加購";
     }
@@ -1217,6 +1356,7 @@
       }
       if (q.pickupFee > 0 && q.nightFee > 0) {
         rows.push(`<div class="flex justify-between text-xs text-amber-800 bg-amber-100/70 rounded-lg px-2 py-1"><span>└ 接機＋夜間加價合計</span><span class="font-extrabold">+${formatCurrency(q.pickupFee + q.nightFee)}</span></div>`);
+        rows.push(`<div class="flex justify-between text-xs text-emerald-800 bg-emerald-100/80 rounded-lg px-2 py-1"><span>└ 早出晚歸也是很累的（接機＋夜間專屬優惠）</span><span class="font-extrabold">-${formatCurrency(q.earlyLateDiscount)}</span></div>`);
       }
       if (q.cnyFee > 0) {
         rows.push(`<div class="flex justify-between text-rose-700 font-bold"><span>2027春節期間加價（02/02–02/12・${q.carType}）</span><span>+${formatCurrency(q.cnyFee)}</span></div>`);
@@ -1232,6 +1372,9 @@
       }
       if (q.placardFee > 0) {
         rows.push(`<div class="flex justify-between"><span>機場舉牌接機服務</span><span class="font-bold text-amber-700">+${formatCurrency(q.placardFee)}</span></div>`);
+      }
+      if (q.sponsorDiscount > 0) {
+        rows.push(`<div class="flex justify-between text-xs text-emerald-800 bg-emerald-100/80 rounded-lg px-2 py-1 font-bold"><span>感謝乾爹支持遊俠活下去（單程滿 NT$ 2,000 優惠）</span><span class="font-extrabold">-${formatCurrency(q.sponsorDiscount)}</span></div>`);
       }
       document.getElementById("quoteBreakdownList").innerHTML = rows.join("");
     }
@@ -1361,23 +1504,56 @@
       showToast(ok ? "已複製完整行程與車資試算明細！" : "複製失敗，請手動選取複製", ok ? "success" : "error");
     });
 
-    document.getElementById("submitOrderBtn").addEventListener("click", async () => {
+    const serviceTermsModal = document.getElementById("serviceTermsModal");
+    const serviceTermsScrollBox = document.getElementById("serviceTermsScrollBox");
+    const modalTermsAgreeCheck = document.getElementById("modalTermsAgreeCheck");
+    const confirmServiceTermsSubmitBtn = document.getElementById("confirmServiceTermsSubmitBtn");
+    let pendingOrderSubmission = false;
+
+    function openServiceTermsModal(forSubmission = false) {
+      pendingOrderSubmission = forSubmission;
+      if (modalTermsAgreeCheck) modalTermsAgreeCheck.checked = false;
+      if (confirmServiceTermsSubmitBtn) {
+        confirmServiceTermsSubmitBtn.disabled = true;
+        confirmServiceTermsSubmitBtn.textContent = forSubmission
+          ? "同意並正式送出預約單"
+          : "同意服務須知";
+      }
+      if (serviceTermsModal) serviceTermsModal.classList.remove("hidden");
+      if (serviceTermsScrollBox) serviceTermsScrollBox.scrollTop = 0;
+    }
+
+    function closeServiceTermsModal() {
+      if (serviceTermsModal) serviceTermsModal.classList.add("hidden");
+      pendingOrderSubmission = false;
+    }
+
+    if (modalTermsAgreeCheck && confirmServiceTermsSubmitBtn) {
+      modalTermsAgreeCheck.addEventListener("change", () => {
+        confirmServiceTermsSubmitBtn.disabled = !modalTermsAgreeCheck.checked;
+      });
+    }
+
+    const openServiceTermsLinkBtn = document.getElementById("openServiceTermsLinkBtn");
+    if (openServiceTermsLinkBtn) {
+      openServiceTermsLinkBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openServiceTermsModal(false);
+      });
+    }
+
+    const closeServiceTermsBtn = document.getElementById("closeServiceTermsBtn");
+    if (closeServiceTermsBtn) closeServiceTermsBtn.addEventListener("click", closeServiceTermsModal);
+    const cancelServiceTermsBtn = document.getElementById("cancelServiceTermsBtn");
+    if (cancelServiceTermsBtn) cancelServiceTermsBtn.addEventListener("click", closeServiceTermsModal);
+
+    async function executeFinalOrderSubmission() {
       const name = document.getElementById("passengerNameInput").value.trim();
       const phone = document.getElementById("passengerPhoneInput").value.trim();
       const rideDate = document.getElementById("rideDateInput").value;
       const rideTime = document.getElementById("rideTimeInput").value;
       const address = document.getElementById("addressInput").value.trim();
-      const agreeBox = document.getElementById("bookingAgreeCheckbox");
-
-      if (!name || !phone || !rideDate || !address) {
-        showToast("請完整填寫聯絡人姓名、電話、用車日期與詳細地址！", "error");
-        return;
-      }
-      if (!agreeBox.checked) {
-        showToast("請先勾選「我瞭解此表單為預約申請，須經客服確認才成立。」", "error");
-        agreeBox.focus();
-        return;
-      }
 
       const q = calculateQuote();
       const addons = buildAddonSummary(q);
@@ -1425,6 +1601,41 @@
       successCard.classList.remove("hidden");
       successCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
       showToast(cloudReady ? "線上預約申請已送出並同步至雲端！" : "線上預約申請已送出並儲存至本機！", "success");
+    }
+
+    if (confirmServiceTermsSubmitBtn) {
+      confirmServiceTermsSubmitBtn.addEventListener("click", async () => {
+        if (!modalTermsAgreeCheck.checked) return;
+        const agreeBox = document.getElementById("bookingAgreeCheckbox");
+        if (agreeBox) agreeBox.checked = true;
+        const shouldSubmit = pendingOrderSubmission;
+        closeServiceTermsModal();
+        if (shouldSubmit) {
+          await executeFinalOrderSubmission();
+        } else {
+          showToast("已勾選同意遊俠接送服務須知", "success");
+        }
+      });
+    }
+
+    document.getElementById("submitOrderBtn").addEventListener("click", () => {
+      const name = document.getElementById("passengerNameInput").value.trim();
+      const phone = document.getElementById("passengerPhoneInput").value.trim();
+      const rideDate = document.getElementById("rideDateInput").value;
+      const address = document.getElementById("addressInput").value.trim();
+      const agreeBox = document.getElementById("bookingAgreeCheckbox");
+
+      if (!name || !phone || !rideDate || !address) {
+        showToast("請完整填寫聯絡人姓名、電話、用車日期與詳細地址！", "error");
+        return;
+      }
+      if (!agreeBox.checked) {
+        showToast("請先勾選「我瞭解此表單為預約申請，須經客服確認才成立。」", "error");
+        agreeBox.focus();
+        return;
+      }
+
+      openServiceTermsModal(true);
     });
 
     function renderPublicRateTable() {
