@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>遊俠親子機場接送 Youxia｜營運管理後台（管理員專用）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- ==================== 頂部後台導覽列 ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-black text-base flex items-center justify-center shrink-0">YX</div>
+        <div>
+          <div class="text-base sm:text-lg font-black tracking-wide text-white leading-tight">遊俠親子機場接送｜營運管理後台</div>
+          <div class="text-xs text-slate-400 font-semibold flex flex-wrap items-center gap-2 mt-0.5">
+            <span>獨立管理端・訂單／車資／每日營收</span>
+            <button type="button" id="cloudSyncBadge" title="點擊立即強制同步雲端資料庫" class="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700 font-semibold hover:opacity-85 transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>連線中...
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="./index.html" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold transition">
+          開啟客戶前台 ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 全域通知 Toast ==================== -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ==================== 自訂確認視窗 Modal ==================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="confirmModalTitle" class="text-lg font-extrabold text-slate-900 mb-2">確認操作</h3>
+      <p id="confirmModalDesc" class="text-sm text-slate-600 mb-5">確定要執行此操作嗎？</p>
+      <div class="flex justify-end gap-2.5">
+        <button id="confirmModalCancel" type="button" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">取消</button>
+        <button id="confirmModalOk" type="button" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition">確定執行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 後台主內容區 ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- 登入驗證畫面 -->
+    <section id="adminLoginBox" class="max-w-md mx-auto my-8 bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200">
+      <div class="text-center space-y-1.5 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 mx-auto flex items-center justify-center font-black text-lg">YX</div>
+        <h1 class="text-xl font-black text-slate-900">管理員登入驗證</h1>
+        <p class="text-xs text-slate-500">請輸入管理員密碼以管理雲端訂單、車資與每日營收</p>
+      </div>
+
+      <form id="adminLoginForm" class="space-y-4">
+        <div>
+          <label for="adminPwdInput" class="block text-xs font-bold text-slate-700 mb-1">管理員密碼</label>
+          <input type="password" id="adminPwdInput" autocomplete="off" placeholder="請輸入管理員密碼" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-center tracking-widest focus:border-amber-500 outline-none" />
+          <p id="adminPwdError" class="hidden text-xs font-bold text-rose-600 mt-1.5 text-center">密碼錯誤，請重新輸入。</p>
+        </div>
+        <div class="flex justify-center pt-1">
+          <button type="submit" class="px-8 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-sm transition">
+            登入後台
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 後台管理儀表板 -->
+    <section id="adminDashboardBox" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">遊俠親子機場接送｜營運管理中心</h2>
+          <p class="text-xs text-slate-500 mt-0.5">即時同步客戶前台線上預約單、調整桃竹苗車資費率、自訂 Logo 與檢視營收</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="forceSyncBtn" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-extrabold transition">
+            立即刷新雲端資料
+          </button>
+          <button type="button" id="adminLogoutBtn" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-extrabold transition">
+            鎖定登出
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI 數據卡片 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+          <div class="text-xs font-bold text-slate-500">今日預估／已收營收</div>
+          <div id="kpiTodayRev" class="text-2xl font-black text-emerald-600 mt-1">NT$ 0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+          <div class="text-xs font-bold text-slate-500">待確認新預約單</div>
+          <div id="kpiPendingOrders" class="text-2xl font-black text-amber-600 mt-1">0 筆</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+          <div class="text-xs font-bold text-slate-500">總訂單數</div>
+          <div id="kpiTotalOrders" class="text-2xl font-black text-slate-900 mt-1">0 筆</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+          <div class="text-xs font-bold text-slate-500">累計有效總營收</div>
+          <div id="kpiAllRev" class="text-2xl font-black text-slate-900 mt-1">NT$ 0</div>
+        </div>
+      </div>
+
+      <!-- 後台功能分頁切換 -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-admin-tab="orders" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-xs transition">
+          訂單管理
+        </button>
+        <button type="button" data-admin-tab="rates" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+          車資費率・雲端同步與品牌 Logo
+        </button>
+        <button type="button" data-admin-tab="revenue" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+          每日營收報表
+        </button>
+      </div>
+
+      <!-- 分頁 1：訂單管理 -->
+      <div id="adminTabOrders" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-status-filter="ALL" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">全部訂單</button>
+            <button type="button" data-status-filter="待確認" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">待確認</button>
+            <button type="button" data-status-filter="已派車" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">已派車</button>
+            <button type="button" data-status-filter="已完成" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">已完成</button>
+            <button type="button" data-status-filter="已取消" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">已取消</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="adminOrderSearch" placeholder="搜尋姓名、電話、地址或單號..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs sm:text-sm outline-none focus:border-amber-500" />
+            <button type="button" id="openManualOrderBtn" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shrink-0 transition">
+              + 手動建單
+            </button>
+          </div>
+        </div>
+
+        <div id="manualOrderCard" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+          <div class="text-sm font-extrabold text-slate-900">新增電話／LINE 人工訂單</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">用車日期</label>
+              <input type="date" id="mOrderDate" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">時間（24小時制）</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <select id="mOrderHourSelect" aria-label="手動建單小時" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 font-bold"></select>
+                <select id="mOrderMinuteSelect" aria-label="手動建單分鐘" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 font-bold"></select>
+              </div>
+              <input type="hidden" id="mOrderTime" value="09:00" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">服務與機場</label>
+              <select id="mOrderService" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2">
+                <option value="送機|桃園國際機場 (TPE)">送機｜桃園機場</option>
+                <option value="接機|桃園國際機場 (TPE)">接機｜桃園機場</option>
+                <option value="送機|台北松山機場 (TSA)">送機｜松山機場</option>
+                <option value="接機|台北松山機場 (TSA)">接機｜松山機場</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">客戶姓名</label>
+              <input type="text" id="mOrderName" placeholder="例如：陳先生" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">聯絡電話</label>
+              <input type="tel" id="mOrderPhone" placeholder="0912-345-678" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">車型</label>
+              <select id="mOrderCar" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2">
+                <option value="五人座">五人座</option>
+                <option value="九人座" selected>九人座</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">縣市區域</label>
+              <input type="text" id="mOrderDistrict" placeholder="例如：新竹縣市 竹北市" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">車資金額 (NT$)</label>
+              <input type="number" id="mOrderAmount" value="1700" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">收款方式</label>
+              <select id="mOrderPayment" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2">
+                <option value="現金">現金</option>
+                <option value="刷卡">刷卡</option>
+                <option value="轉帳">轉帳</option>
+                <option value="LINE Pay">LINE Pay</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold mb-1">詳細地址</label>
+              <input type="text" id="mOrderAddress" placeholder="完整接送地址" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">備註（座椅／航班）</label>
+              <input type="text" id="mOrderMeta" placeholder="例如：安全座椅1張、BR198" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" id="cancelManualOrderBtn" class="px-3.5 py-1.5 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">取消</button>
+            <button type="button" id="saveManualOrderBtn" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">儲存訂單</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse min-w-[820px] text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold border-b border-slate-200">
+                <th class="py-3 px-3">用車時間／單號</th>
+                <th class="py-3 px-3">客戶聯絡資訊</th>
+                <th class="py-3 px-3">接送路線與車型</th>
+                <th class="py-3 px-3">地址與加購備註</th>
+                <th class="py-3 px-3">金額／收款</th>
+                <th class="py-3 px-3">訂單狀態</th>
+                <th class="py-3 px-3 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 分頁 2：車資費率、雲端同步設定與品牌 Logo 管理 -->
+      <div id="adminTabRates" class="hidden bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
+
+        <!-- 雲端狀態提示 -->
+        <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-black text-emerald-950">Firebase 雲端資料庫已內建綁定（youxia-airport-shuttle）</div>
+            <p class="text-xs text-emerald-800 mt-0.5">
+              客戶前台（index.html）與此管理後台（admin.html）共用同一個雲端資料庫，修改車資或收到新訂單皆會自動同步。
+            </p>
+          </div>
+          <button type="button" id="pushLocalToCloudBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0 transition">
+            將本機現有資料推送至雲端
+          </button>
+        </div>
+
+        <!-- 品牌 Logo 自訂 -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <img id="adminLogoPreview" alt="自訂 Logo 預覽" class="h-12 w-auto rounded-lg bg-white border border-slate-200 p-1 empty:hidden" />
+            <div>
+              <div class="text-sm font-extrabold text-slate-900">客戶前台頂部品牌 Logo 設定</div>
+              <p class="text-xs text-slate-500">可上傳自訂圖片（小於 800KB）同步顯示於前台網頁，或還原預設「遊俠 Youxia」標誌</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+              上傳新 Logo
+              <input type="file" id="logoUploadInput" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" id="resetLogoBtn" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+              還原預設標誌
+            </button>
+          </div>
+        </div>
+
+        <!-- 加價規則設定 -->
+        <div class="space-y-3">
+          <h3 class="text-base font-black text-slate-900">加價規則費率設定（NTD）</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <label class="block font-bold text-slate-700 mb-1">第 2 張起安全座椅</label>
+              <input type="number" id="cfgExtraSeatFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <label class="block font-bold text-slate-700 mb-1">同行政區增停點</label>
+              <input type="number" id="cfgSameStopFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <label class="block font-bold text-slate-700 mb-1">跨行政區增停點</label>
+              <input type="number" id="cfgCrossStopFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <label class="block font-bold text-slate-700 mb-1">機場舉牌接機費</label>
+              <input type="number" id="cfgPlacardFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <label class="block font-bold text-slate-700 mb-1">夜間時段加價</label>
+              <input type="number" id="cfgNightFee" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 區域車資編輯 -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <label for="adminRateCitySelect" class="text-sm font-black text-slate-900">編輯區域車資：</label>
+              <select id="adminRateCitySelect" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold">
+                <option value="桃園市">桃園市</option>
+                <option value="新竹縣市">新竹縣市</option>
+                <option value="苗栗縣">苗栗縣</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="saveAllRatesBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+                儲存所有費率與加價設定
+              </button>
+              <button type="button" id="resetDefaultRatesBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                還原系統預設價目
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-left border-collapse min-w-[620px] text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold border-b border-slate-200">
+                  <th class="py-3 px-3">接送行政區</th>
+                  <th class="py-3 px-3 text-center">桃機 五人座</th>
+                  <th class="py-3 px-3 text-center">桃機 九人座</th>
+                  <th class="py-3 px-3 text-center">松機 五人座</th>
+                  <th class="py-3 px-3 text-center">松機 九人座</th>
+                </tr>
+              </thead>
+              <tbody id="adminRateTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <button type="button" id="exportJsonBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">匯出車資 JSON 備份</button>
+            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+              匯入車資 JSON 備份
+              <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+            </label>
+            <button type="button" id="exportFullCloudBackupBtn" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold">匯出全站完整備份（可存至雲端硬碟）</button>
+            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold">
+              從雲端硬碟備份檔還原
+              <input type="file" id="importFullCloudBackupInput" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分頁 3：每日營收報表 -->
+      <div id="adminTabRevenue" class="hidden bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-black text-slate-900">每日營收與趟次統計報表</h3>
+            <p class="text-xs text-slate-500">自動彙整所有「待確認、已派車、已完成」有效訂單（已排除「已取消」訂單）</p>
+          </div>
+          <button type="button" id="exportRevenueCsvBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+            匯出營收報表 (CSV)
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse min-w-[600px] text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold border-b border-slate-200">
+                <th class="py-3 px-4">用車日期</th>
+                <th class="py-3 px-4 text-center">有效趟次</th>
+                <th class="py-3 px-4 text-center">五人座趟次</th>
+                <th class="py-3 px-4 text-center">九人座趟次</th>
+                <th class="py-3 px-4 text-center">已完工實收</th>
+                <th class="py-3 px-4 text-right">當日總營收</th>
+              </tr>
+            </thead>
+            <tbody id="adminRevenueTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
+    <div class="max-w-6xl mx-auto px-4 py-5 text-center text-xs">
+      遊俠親子機場接送 Youxia｜營運管理後台系統（管理員專用端）
+    </div>
+  </footer>
+
+  <!-- ==================== 獨立後台應用程式邏輯 ==================== -->
+  <script>
+    const appId = typeof __app_id !== "undefined" ? __app_id : "youxia-airport-shuttle";
+    const LOCAL_CONFIG_KEY = "youxia_local_config_v1";
+    const LOCAL_ORDERS_KEY = "youxia_local_orders_v1";
+    const LOCAL_LOGO_KEY = "youxia_local_logo_v1";
+
+    const EMBEDDED_SITE_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAhYPb0fYBVXWzp4TvRXzEoblrOptNKHn4",
+      authDomain: "youxia-airport-shuttle.firebaseapp.com",
+      databaseURL: "https://youxia-airport-shuttle-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "youxia-airport-shuttle",
+      storageBucket: "youxia-airport-shuttle.firebasestorage.app",
+      messagingSenderId: "853001804080",
+      appId: "1:853001804080:web:638194e0599236cacbd0f5",
+      measurementId: "G-RJZXW490YY"
+    };
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let cloudReady = false;
+    let fsOps = null;
+    let activeUnsubscribers = [];
+    let keepAliveTimer = null;
+
+    const DEFAULT_CONFIG = {
+      surcharges: {
+        extraSeatFee: 200,
+        sameStopFee: 150,
+        crossStopFee: 300,
+        placardFee: 200,
+        nightFee: 200
+      },
+      rates: {
+        "桃園市": [
+          { district: "大園區", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
+          { district: "蘆竹區", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
+          { district: "桃園區", tpe5: 800, tpe9: 1150, tsa5: 1000, tsa9: 1500 },
+          { district: "龜山區", tpe5: 800, tpe9: 1150, tsa5: 1000, tsa9: 1500 },
+          { district: "中壢區", tpe5: 800, tpe9: 1200, tsa5: 1200, tsa9: 1650 },
+          { district: "平鎮區", tpe5: 800, tpe9: 1200, tsa5: 1200, tsa9: 1650 },
+          { district: "八德區", tpe5: 800, tpe9: 1200, tsa5: 1200, tsa9: 1650 },
+          { district: "觀音區", tpe5: 800, tpe9: 1200, tsa5: 1400, tsa9: 1900 },
+          { district: "新屋區", tpe5: 800, tpe9: 1200, tsa5: 1400, tsa9: 1900 },
+          { district: "楊梅區", tpe5: 950, tpe9: 1250, tsa5: 1400, tsa9: 1850 },
+          { district: "龍潭區", tpe5: 1000, tpe9: 1350, tsa5: 1600, tsa9: 2050 },
+          { district: "大溪區", tpe5: 1000, tpe9: 1350, tsa5: 1600, tsa9: 2050 }
+        ],
+        "新竹縣市": [
+          { district: "湖口鄉", tpe5: 1100, tpe9: 1600, tsa5: 1750, tsa9: 2100 },
+          { district: "新豐鄉", tpe5: 1100, tpe9: 1600, tsa5: 1750, tsa9: 2100 },
+          { district: "竹北市", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
+          { district: "新埔鎮", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
+          { district: "新竹市東區", tpe5: 1300, tpe9: 1700, tsa5: 1800, tsa9: 2250 },
+          { district: "新竹市北區", tpe5: 1300, tpe9: 1700, tsa5: 1800, tsa9: 2250 },
+          { district: "新竹市香山區", tpe5: 1300, tpe9: 1700, tsa5: 1800, tsa9: 2250 },
+          { district: "芎林鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
+          { district: "竹東鎮", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
+          { district: "寶山鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
+          { district: "關西鎮", tpe5: 1250, tpe9: 1750, tsa5: 1700, tsa9: 2200 }
+        ],
+        "苗栗縣": [
+          { district: "竹南鎮", tpe5: 1450, tpe9: 1950, tsa5: 2050, tsa9: 2550 },
+          { district: "頭份市", tpe5: 1450, tpe9: 1950, tsa5: 2050, tsa9: 2550 },
+          { district: "造橋鄉", tpe5: 1600, tpe9: 2100, tsa5: 2200, tsa9: 2700 },
+          { district: "後龍鎮", tpe5: 1600, tpe9: 2100, tsa5: 2200, tsa9: 2700 },
+          { district: "苗栗市", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
+          { district: "頭屋鄉", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
+          { district: "公館鄉", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
+          { district: "三灣鄉", tpe5: 1750, tpe9: 2250, tsa5: 2350, tsa9: 2850 },
+          { district: "南庄鄉（市區）", tpe5: 1750, tpe9: 2250, tsa5: 2350, tsa9: 2850 },
+          { district: "銅鑼鄉", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
+          { district: "西湖鄉", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
+          { district: "通霄鎮", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
+          { district: "三義鄉", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
+          { district: "苑裡鎮", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
+          { district: "大湖鄉", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
+          { district: "獅潭鄉", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 },
+          { district: "卓蘭鎮", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 },
+          { district: "泰安鄉（溫泉區）", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 }
+        ]
+      }
+    };
+
+    function getDateOffset(daysOffset = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function loadLocalConfig() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.rates && parsed.surcharges) return parsed;
+        }
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    function saveLocalConfig() {
+      try { localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(appConfig)); } catch (_) {}
+    }
+
+    function loadLocalOrders() {
+      try {
+        const raw = localStorage.getItem(LOCAL_ORDERS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) {}
+      return [];
+    }
+
+    function saveLocalOrders() {
+      try { localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersList)); } catch (_) {}
+    }
+
+    let appConfig = loadLocalConfig();
+    let ordersList = loadLocalOrders();
+    let state = {
+      adminLoggedIn: false,
+      adminTab: "orders",
+      orderStatusFilter: "ALL",
+      orderSearch: ""
+    };
+
+    function formatCurrency(val) {
+      return "NT$ " + Number(val || 0).toLocaleString("zh-TW");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const el = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        info: "bg-slate-900 text-white"
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold transition-all duration-300 pointer-events-auto`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function updateSyncBadge(statusText, isOnline) {
+      const badge = document.getElementById("cloudSyncBadge");
+      if (!badge) return;
+      if (isOnline) {
+        badge.className = "inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-700 font-bold hover:opacity-85 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span><span>${statusText}</span>`;
+      } else {
+        badge.className = "inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700 font-bold hover:opacity-85 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>${statusText}</span>`;
+      }
+    }
+
+    let confirmCallback = null;
+    const confirmModal = document.getElementById("confirmModal");
+    document.getElementById("confirmModalCancel").addEventListener("click", () => {
+      confirmModal.classList.add("hidden");
+      confirmCallback = null;
+    });
+    document.getElementById("confirmModalOk").addEventListener("click", async () => {
+      confirmModal.classList.add("hidden");
+      if (typeof confirmCallback === "function") {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        await fn();
+      }
+    });
+
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalDesc").textContent = desc;
+      confirmCallback = onConfirm;
+      confirmModal.classList.remove("hidden");
+    }
+
+    async function saveConfig() {
+      saveLocalConfig();
+      if (!cloudReady || !currentUser || !db || !fsOps) return;
+      try {
+        const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
+        await fsOps.setDoc(configRef, {
+          payload: JSON.stringify(appConfig),
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.error("儲存車資設定至雲端失敗:", err);
+      }
+    }
+
+    async function saveBrandLogoToCloud(logoData) {
+      try { localStorage.setItem(LOCAL_LOGO_KEY, logoData || ""); } catch (_) {}
+      const previewEl = document.getElementById("adminLogoPreview");
+      if (previewEl) {
+        if (logoData) previewEl.src = logoData;
+        else previewEl.removeAttribute("src");
+      }
+      if (!cloudReady || !currentUser || !db || !fsOps) return;
+      try {
+        const logoRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
+        await fsOps.setDoc(logoRef, {
+          logoData: logoData || "",
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.error("儲存 Logo 至雲端失敗:", err);
+      }
+    }
+
+    async function saveOrderToCloud(orderObj) {
+      saveLocalOrders();
+      if (!cloudReady || !currentUser || !db || !fsOps || !orderObj || !orderObj.id) return;
+      try {
+        const orderRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderObj.id);
+        await fsOps.setDoc(orderRef, Object.assign({}, orderObj, { updatedAt: Date.now() }));
+      } catch (err) {
+        console.error("儲存訂單至雲端失敗:", err);
+      }
+    }
+
+    async function deleteOrderFromCloud(orderId) {
+      saveLocalOrders();
+      if (!cloudReady || !currentUser || !db || !fsOps || !orderId) return;
+      try {
+        const orderRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderId);
+        await fsOps.deleteDoc(orderRef);
+      } catch (err) {
+        console.error("從雲端刪除訂單失敗:", err);
+      }
+    }
+
+    function cleanupCloudListeners() {
+      activeUnsubscribers.forEach((unsub) => {
+        try { if (typeof unsub === "function") unsub(); } catch (_) {}
+      });
+      activeUnsubscribers = [];
+    }
+
+    function startCloudListeners() {
+      if (!db || !currentUser || !fsOps) return;
+      cleanupCloudListeners();
+
+      const handlePermError = (err) => {
+        if (err && err.code === "permission-denied") {
+          cleanupCloudListeners();
+          cloudReady = false;
+          updateSyncBadge("需發布 Firestore 規則", false);
+          showToast("Firebase Firestore 尚未發布讀寫規則，請至 Firebase 控制台「Firestore → 規則」發布權限！", "error");
+        } else {
+          console.warn("雲端監聽中斷:", err);
+        }
+      };
+
+      const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
+      const unsubConfig = fsOps.onSnapshot(configRef, (snap) => {
+        if (snap.exists() && snap.data().payload) {
+          try {
+            const remoteCfg = JSON.parse(snap.data().payload);
+            if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
+              appConfig = remoteCfg;
+              saveLocalConfig();
+              if (state.adminLoggedIn && state.adminTab === "rates") renderAdminRatesEditor();
+            }
+          } catch (_) {}
+        }
+      }, handlePermError);
+      activeUnsubscribers.push(unsubConfig);
+
+      const logoRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
+      const unsubLogo = fsOps.onSnapshot(logoRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data().logoData || "";
+          const previewEl = document.getElementById("adminLogoPreview");
+          if (previewEl) {
+            if (data) previewEl.src = data;
+            else previewEl.removeAttribute("src");
+          }
+        }
+      }, handlePermError);
+      activeUnsubscribers.push(unsubLogo);
+
+      const ordersColRef = fsOps.collection(db, "artifacts", appId, "public", "data", "orders");
+      const unsubOrders = fsOps.onSnapshot(ordersColRef, (snapshot) => {
+        const remoteOrders = [];
+        snapshot.forEach((docSnap) => remoteOrders.push(docSnap.data()));
+        remoteOrders.sort((a, b) => {
+          const timeA = a.createdAt || a.updatedAt || 0;
+          const timeB = b.createdAt || b.updatedAt || 0;
+          if (timeB !== timeA) return timeB - timeA;
+          return String(b.date || "").localeCompare(String(a.date || ""));
+        });
+        ordersList = remoteOrders;
+        saveLocalOrders();
+        if (state.adminLoggedIn) renderAdminDashboard();
+      }, handlePermError);
+      activeUnsubscribers.push(unsubOrders);
+    }
+
+    async function forcePullAndKeepAlive(showNotify = false) {
+      if (!cloudReady || !currentUser || !db || !fsOps) return;
+      try {
+        updateSyncBadge("高速同步更新中...", true);
+        const [cfgSnap, ordersSnap] = await Promise.all([
+          fsOps.getDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config")),
+          fsOps.getDocs(fsOps.collection(db, "artifacts", appId, "public", "data", "orders"))
+        ]);
+
+        if (cfgSnap.exists() && cfgSnap.data().payload) {
+          const remoteCfg = JSON.parse(cfgSnap.data().payload);
+          if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
+            appConfig = remoteCfg;
+            saveLocalConfig();
+            if (state.adminLoggedIn && state.adminTab === "rates") renderAdminRatesEditor();
+          }
+        }
+
+        const freshOrders = [];
+        ordersSnap.forEach((d) => freshOrders.push(d.data()));
+        freshOrders.sort((a, b) => (b.createdAt || b.updatedAt || 0) - (a.createdAt || a.updatedAt || 0));
+        ordersList = freshOrders;
+        saveLocalOrders();
+        if (state.adminLoggedIn) renderAdminDashboard();
+
+        const nowTime = new Date().toTimeString().slice(0, 5);
+        updateSyncBadge(`雲端即時保持連線 (${nowTime})`, true);
+        if (showNotify) showToast("已與雲端完成雙向同步！", "success");
+      } catch (e) {
+        startCloudListeners();
+      }
+    }
+
+    async function initCloudSync() {
+      try {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+        fsOps = fsMod;
+        const app = appMod.initializeApp(EMBEDDED_SITE_FIREBASE_CONFIG, "youxia-admin-" + Date.now());
+        db = fsMod.getFirestore(app);
+        auth = authMod.getAuth(app);
+        const cred = await authMod.signInAnonymously(auth);
+        currentUser = cred.user;
+
+        if (currentUser) {
+          cloudReady = true;
+          updateSyncBadge("雲端即時保持連線", true);
+          startCloudListeners();
+          if (keepAliveTimer) clearInterval(keepAliveTimer);
+          keepAliveTimer = setInterval(() => {
+            if (document.visibilityState === "visible" && cloudReady) forcePullAndKeepAlive(false);
+          }, 15000);
+        }
+      } catch (err) {
+        console.error("雲端初始化失敗:", err);
+        updateSyncBadge("本機快取模式", false);
+      }
+    }
+
+    // ==================== 時間選單與登入控制 ====================
+    const mOrderHourSelect = document.getElementById("mOrderHourSelect");
+    const mOrderMinuteSelect = document.getElementById("mOrderMinuteSelect");
+    const hoursHtml = Array.from({ length: 24 }, (_, i) => {
+      const val = String(i).padStart(2, "0");
+      return `<option value="${val}">${val} 時</option>`;
+    }).join("");
+    const minsHtml = Array.from({ length: 12 }, (_, i) => {
+      const val = String(i * 5).padStart(2, "0");
+      return `<option value="${val}">${val} 分</option>`;
+    }).join("");
+    mOrderHourSelect.innerHTML = hoursHtml;
+    mOrderMinuteSelect.innerHTML = minsHtml;
+    mOrderHourSelect.value = "09";
+    mOrderMinuteSelect.value = "00";
+    document.getElementById("mOrderDate").value = getDateOffset(0);
+
+    function syncManualOrderTime24h() {
+      document.getElementById("mOrderTime").value = `${mOrderHourSelect.value || "09"}:${mOrderMinuteSelect.value || "00"}`;
+    }
+    mOrderHourSelect.addEventListener("change", syncManualOrderTime24h);
+    mOrderMinuteSelect.addEventListener("change", syncManualOrderTime24h);
+
+    const adminLoginForm = document.getElementById("adminLoginForm");
+    const adminPwdInput = document.getElementById("adminPwdInput");
+    const adminPwdError = document.getElementById("adminPwdError");
+    const adminLoginBox = document.getElementById("adminLoginBox");
+    const adminDashboardBox = document.getElementById("adminDashboardBox");
+
+    adminLoginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (adminPwdInput.value.trim() === "blacK0719") {
+        state.adminLoggedIn = true;
+        adminPwdInput.value = "";
+        adminPwdError.classList.add("hidden");
+        adminLoginBox.classList.add("hidden");
+        adminDashboardBox.classList.remove("hidden");
+        renderAdminDashboard();
+        showToast("已登入遊俠營運管理後台", "success");
+      } else {
+        adminPwdError.classList.remove("hidden");
+        adminPwdInput.value = "";
+        adminPwdInput.focus();
+      }
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", () => {
+      state.adminLoggedIn = false;
+      adminPwdInput.value = "";
+      adminDashboardBox.classList.add("hidden");
+      adminLoginBox.classList.remove("hidden");
+      showToast("已鎖定登出管理後台", "info");
+    });
+
+    document.getElementById("forceSyncBtn").addEventListener("click", () => forcePullAndKeepAlive(true));
+    document.getElementById("cloudSyncBadge").addEventListener("click", () => forcePullAndKeepAlive(true));
+
+    document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.adminTab = btn.dataset.adminTab;
+        document.querySelectorAll(".admin-tab-btn").forEach((b) => {
+          const active = b.dataset.adminTab === state.adminTab;
+          b.className = active
+            ? "admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-xs transition"
+            : "admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition";
+        });
+        document.getElementById("adminTabOrders").classList.toggle("hidden", state.adminTab !== "orders");
+        document.getElementById("adminTabRates").classList.toggle("hidden", state.adminTab !== "rates");
+        document.getElementById("adminTabRevenue").classList.toggle("hidden", state.adminTab !== "revenue");
+        renderAdminDashboard();
+      });
+    });
+
+    function renderAdminDashboard() {
+      const todayStr = getDateOffset(0);
+      const validStatuses = ["待確認", "已派車", "已完成"];
+      const validOrders = ordersList.filter((o) => validStatuses.includes(o.status));
+      const todayRev = validOrders.filter((o) => o.date === todayStr).reduce((sum, o) => sum + Number(o.amount || 0), 0);
+      const allRev = validOrders.reduce((sum, o) => sum + Number(o.amount || 0), 0);
+      const pendingCount = ordersList.filter((o) => o.status === "待確認").length;
+
+      document.getElementById("kpiTodayRev").textContent = formatCurrency(todayRev);
+      document.getElementById("kpiPendingOrders").textContent = `${pendingCount} 筆`;
+      document.getElementById("kpiTotalOrders").textContent = `${ordersList.length} 筆`;
+      document.getElementById("kpiAllRev").textContent = formatCurrency(allRev);
+
+      if (state.adminTab === "orders") renderAdminOrdersTable();
+      if (state.adminTab === "rates") renderAdminRatesEditor();
+      if (state.adminTab === "revenue") renderAdminRevenueReport();
+    }
+
+    function renderAdminOrdersTable() {
+      const kw = state.orderSearch.trim().toLowerCase();
+      const filtered = ordersList.filter((o) => {
+        const matchStatus = state.orderStatusFilter === "ALL" || o.status === state.orderStatusFilter;
+        const text = `${o.id} ${o.customerName} ${o.customerPhone} ${o.address} ${o.district} ${o.flightNo}`.toLowerCase();
+        const matchKw = !kw || text.includes(kw);
+        return matchStatus && matchKw;
+      });
+
+      const tbody = document.getElementById("adminOrdersTableBody");
+      tbody.innerHTML = filtered.map((o) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-3">
+            <div class="font-extrabold text-slate-900">${o.date} ${o.time}</div>
+            <div class="text-[11px] text-slate-500 font-mono">${o.id}</div>
+          </td>
+          <td class="py-3 px-3">
+            <div class="font-bold text-slate-900">${o.customerName}</div>
+            <div class="text-xs text-slate-600">${o.customerPhone}</div>
+            ${o.lineName ? `<div class="text-[11px] text-emerald-700 font-semibold">身分證前4碼: ${o.lineName}</div>` : ""}
+          </td>
+          <td class="py-3 px-3">
+            <div class="font-bold text-slate-800">${o.serviceType}｜${o.airport}</div>
+            <div class="text-xs text-slate-600">${o.city} ${o.district}・<span class="font-extrabold text-amber-700">${o.carType}</span></div>
+            ${o.flightNo ? `<div class="text-[11px] text-sky-700 font-bold">航班：${o.flightNo}</div>` : ""}
+          </td>
+          <td class="py-3 px-3 max-w-xs">
+            <div class="text-xs text-slate-800 font-medium">${o.address}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${o.notes || ""}</div>
+          </td>
+          <td class="py-3 px-3">
+            <div class="font-black text-slate-900">${formatCurrency(o.amount)}</div>
+            <div class="text-[11px] text-slate-500">${o.payment || "待確認"}</div>
+          </td>
+          <td class="py-3 px-3">
+            <select data-order-id="${o.id}" class="order-status-select rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold">
+              <option value="待確認" ${o.status === "待確認" ? "selected" : ""}>待確認</option>
+              <option value="已派車" ${o.status === "已派車" ? "selected" : ""}>已派車</option>
+              <option value="已完成" ${o.status === "已完成" ? "selected" : ""}>已完成</option>
+              <option value="已取消" ${o.status === "已取消" ? "selected" : ""}>已取消</option>
+            </select>
+          </td>
+          <td class="py-3 px-3 text-right">
+            <button type="button" data-del-id="${o.id}" class="del-order-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">刪除</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="py-6 text-center text-slate-400">查無符合條件的預約訂單</td></tr>`;
+
+      tbody.querySelectorAll(".order-status-select").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          const target = ordersList.find((x) => x.id === sel.dataset.orderId);
+          if (target) {
+            target.status = sel.value;
+            await saveOrderToCloud(target);
+            renderAdminDashboard();
+            showToast(`訂單 ${target.id} 狀態已更新為「${target.status}」`, "success");
+          }
+        });
+      });
+
+      tbody.querySelectorAll(".del-order-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.delId;
+          openConfirmModal("刪除預約訂單", `確定要永久刪除訂單 ${id} 嗎？此操作無法復原。`, async () => {
+            ordersList = ordersList.filter((x) => x.id !== id);
+            await deleteOrderFromCloud(id);
+            renderAdminDashboard();
+            showToast(`已刪除訂單 ${id}`, "info");
+          });
+        });
+      });
+    }
+
+    document.querySelectorAll(".order-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.orderStatusFilter = btn.dataset.statusFilter;
+        document.querySelectorAll(".order-filter-btn").forEach((b) => {
+          const active = b.dataset.statusFilter === state.orderStatusFilter;
+          b.className = active
+            ? "order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white"
+            : "order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700";
+        });
+        renderAdminOrdersTable();
+      });
+    });
+
+    document.getElementById("adminOrderSearch").addEventListener("input", (e) => {
+      state.orderSearch = e.target.value;
+      renderAdminOrdersTable();
+    });
+
+    const manualOrderCard = document.getElementById("manualOrderCard");
+    document.getElementById("openManualOrderBtn").addEventListener("click", () => manualOrderCard.classList.toggle("hidden"));
+    document.getElementById("cancelManualOrderBtn").addEventListener("click", () => manualOrderCard.classList.add("hidden"));
+    document.getElementById("saveManualOrderBtn").addEventListener("click", async () => {
+      const date = document.getElementById("mOrderDate").value || getDateOffset(0);
+      const time = document.getElementById("mOrderTime").value || "09:00";
+      const [serviceType, airport] = document.getElementById("mOrderService").value.split("|");
+      const customerName = document.getElementById("mOrderName").value.trim() || "電話預約客戶";
+      const customerPhone = document.getElementById("mOrderPhone").value.trim() || "未提供";
+      const carType = document.getElementById("mOrderCar").value;
+      const district = document.getElementById("mOrderDistrict").value.trim() || "新竹縣市 竹北市";
+      const amount = Number(document.getElementById("mOrderAmount").value || 0);
+      const payment = document.getElementById("mOrderPayment").value;
+      const address = document.getElementById("mOrderAddress").value.trim() || "詳見備註";
+      const notes = document.getElementById("mOrderMeta").value.trim();
+
+      const newOrder = {
+        id: "YX-" + date.replace(/-/g, "") + "-" + String(Math.floor(100 + Math.random() * 900)),
+        date,
+        time,
+        customerName,
+        customerPhone,
+        lineName: "",
+        serviceType,
+        airport,
+        city: "",
+        district,
+        address,
+        carType,
+        flightNo: "",
+        paxCount: 4,
+        luggage: "",
+        notes,
+        amount,
+        payment,
+        status: "已派車",
+        createdAt: Date.now()
+      };
+
+      ordersList.unshift(newOrder);
+      await saveOrderToCloud(newOrder);
+      manualOrderCard.classList.add("hidden");
+      renderAdminDashboard();
+      showToast(`手動訂單 ${newOrder.id} 已新增並同步至雲端`, "success");
+    });
+
+    function renderAdminRatesEditor() {
+      const sur = appConfig.surcharges || DEFAULT_CONFIG.surcharges;
+      document.getElementById("cfgExtraSeatFee").value = sur.extraSeatFee;
+      document.getElementById("cfgSameStopFee").value = sur.sameStopFee;
+      document.getElementById("cfgCrossStopFee").value = sur.crossStopFee;
+      document.getElementById("cfgPlacardFee").value = sur.placardFee;
+      document.getElementById("cfgNightFee").value = sur.nightFee;
+
+      const city = document.getElementById("adminRateCitySelect").value;
+      const list = appConfig.rates[city] || [];
+      const tbody = document.getElementById("adminRateTableBody");
+      tbody.innerHTML = list.map((item, idx) => `
+        <tr>
+          <td class="py-2.5 px-3 font-bold text-slate-900">${item.district}</td>
+          <td class="py-2 px-2 text-center"><input type="number" data-idx="${idx}" data-field="tpe5" value="${item.tpe5}" class="w-24 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+          <td class="py-2 px-2 text-center"><input type="number" data-idx="${idx}" data-field="tpe9" value="${item.tpe9}" class="w-24 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+          <td class="py-2 px-2 text-center"><input type="number" data-idx="${idx}" data-field="tsa5" value="${item.tsa5}" class="w-24 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+          <td class="py-2 px-2 text-center"><input type="number" data-idx="${idx}" data-field="tsa9" value="${item.tsa9}" class="w-24 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("pushLocalToCloudBtn").addEventListener("click", async () => {
+      await saveConfig();
+      for (const ord of ordersList) await saveOrderToCloud(ord);
+      showToast("已將車資與訂單資料推送至雲端！", "success");
+    });
+
+    document.getElementById("adminRateCitySelect").addEventListener("change", renderAdminRatesEditor);
+
+    document.getElementById("saveAllRatesBtn").addEventListener("click", async () => {
+      appConfig.surcharges = {
+        extraSeatFee: Number(document.getElementById("cfgExtraSeatFee").value || 0),
+        sameStopFee: Number(document.getElementById("cfgSameStopFee").value || 0),
+        crossStopFee: Number(document.getElementById("cfgCrossStopFee").value || 0),
+        placardFee: Number(document.getElementById("cfgPlacardFee").value || 0),
+        nightFee: Number(document.getElementById("cfgNightFee").value || 0)
+      };
+      const city = document.getElementById("adminRateCitySelect").value;
+      document.querySelectorAll("#adminRateTableBody input[type='number']").forEach((inp) => {
+        const idx = Number(inp.dataset.idx);
+        const field = inp.dataset.field;
+        if (appConfig.rates[city] && appConfig.rates[city][idx]) {
+          appConfig.rates[city][idx][field] = Number(inp.value || 0);
+        }
+      });
+      await saveConfig();
+      showToast("所有車資費率與加價設定已儲存並同步至前台！", "success");
+    });
+
+    document.getElementById("resetDefaultRatesBtn").addEventListener("click", () => {
+      openConfirmModal("還原系統預設價目", "確定要將所有區域車資與加價規則還原為預設值嗎？", async () => {
+        appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        await saveConfig();
+        renderAdminRatesEditor();
+        showToast("已還原系統預設車資表！", "info");
+      });
+    });
+
+    document.getElementById("logoUploadInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 800 * 1024) {
+        showToast("圖片檔案請小於 800KB", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const dataUrl = ev.target?.result;
+        if (typeof dataUrl === "string") {
+          await saveBrandLogoToCloud(dataUrl);
+          showToast("新品牌 Logo 已上傳並同步至客戶前台！", "success");
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("resetLogoBtn").addEventListener("click", async () => {
+      await saveBrandLogoToCloud("");
+      showToast("已還原預設品牌標誌", "info");
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(appConfig, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `遊俠車資設定備份_${getDateOffset(0)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(String(ev.target?.result || "{}"));
+          if (parsed && parsed.rates && parsed.surcharges) {
+            appConfig = parsed;
+            await saveConfig();
+            renderAdminRatesEditor();
+            showToast("車資 JSON 備份已成功匯入！", "success");
+          }
+        } catch (_) {
+          showToast("讀取 JSON 檔案失敗", "error");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("exportFullCloudBackupBtn").addEventListener("click", () => {
+      const bundle = { exportedAt: new Date().toISOString(), config: appConfig, orders: ordersList };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `遊俠全站完整備份_${getDateOffset(0)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已匯出全站完整備份檔", "success");
+    });
+
+    document.getElementById("importFullCloudBackupInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const bundle = JSON.parse(String(ev.target?.result || "{}"));
+          if (bundle.config && bundle.config.rates) {
+            appConfig = bundle.config;
+            await saveConfig();
+          }
+          if (Array.isArray(bundle.orders)) {
+            ordersList = bundle.orders;
+            saveLocalOrders();
+            for (const ord of ordersList) await saveOrderToCloud(ord);
+          }
+          renderAdminDashboard();
+          showToast("已從備份檔完整還原！", "success");
+        } catch (_) {
+          showToast("備份檔格式不正確", "error");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function renderAdminRevenueReport() {
+      const validStatuses = ["待確認", "已派車", "已完成"];
+      const map = {};
+      ordersList.forEach((o) => {
+        if (!validStatuses.includes(o.status)) return;
+        const d = o.date || "未指定日期";
+        if (!map[d]) map[d] = { trips: 0, car5: 0, car9: 0, completedRev: 0, totalRev: 0 };
+        map[d].trips += 1;
+        if (String(o.carType || "").includes("五")) map[d].car5 += 1;
+        else map[d].car9 += 1;
+        const amt = Number(o.amount || 0);
+        if (o.status === "已完成") map[d].completedRev += amt;
+        map[d].totalRev += amt;
+      });
+
+      const dates = Object.keys(map).sort((a, b) => b.localeCompare(a));
+      document.getElementById("adminRevenueTableBody").innerHTML = dates.map((d) => `
+        <tr>
+          <td class="py-3 px-4 font-extrabold text-slate-900">${d}</td>
+          <td class="py-3 px-4 text-center font-bold">${map[d].trips} 趟</td>
+          <td class="py-3 px-4 text-center">${map[d].car5} 趟</td>
+          <td class="py-3 px-4 text-center">${map[d].car9} 趟</td>
+          <td class="py-3 px-4 text-center text-emerald-700 font-bold">${formatCurrency(map[d].completedRev)}</td>
+          <td class="py-3 px-4 text-right font-black text-slate-900">${formatCurrency(map[d].totalRev)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="py-6 text-center text-slate-400">尚無有效營收資料</td></tr>`;
+    }
+
+    document.getElementById("exportRevenueCsvBtn").addEventListener("click", () => {
+      const rows = [["訂單編號", "用車日期", "時間", "客戶姓名", "電話", "服務類型", "機場", "接送區域", "車型", "地址", "加購備註", "金額", "狀態"]];
+      ordersList.forEach((o) => {
+        rows.push([o.id, o.date, o.time, o.customerName, o.customerPhone, o.serviceType, o.airport, `${o.city} ${o.district}`, o.carType, o.address, o.notes, o.amount, o.status]);
+      });
+      const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `遊俠親子機場接送_營運報表_${getDateOffset(0)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    initCloudSync();
+  </script>
+</body>
+</html>

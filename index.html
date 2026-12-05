@@ -803,7 +803,7 @@
     </div>
   </main>
 
-  <!-- ==================== 網頁最下方頁尾（含前後台切換按鈕） ==================== -->
+  <!-- ==================== 網頁最下方頁尾（純客戶前台版） ==================== -->
   <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-12">
     <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="text-center sm:text-left space-y-1">
@@ -811,29 +811,11 @@
         <div class="text-xs text-slate-400">
           官方 LINE 客服：<a href="https://lin.ee/6LxJBnB" target="_blank" rel="noopener noreferrer" class="text-emerald-400 font-bold underline hover:text-emerald-300">https://lin.ee/6LxJBnB</a>
         </div>
-        <div class="pt-1 flex justify-center sm:justify-start">
-          <button
-            type="button"
-            id="sideAdminArrowBtn"
-            title="管理後台"
-            aria-label="切換管理後台"
-            class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-amber-400 border border-slate-700 flex items-center justify-center transition opacity-75 hover:opacity-100"
-          >
-            <svg id="sideAdminArrowIcon" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
-        </div>
       </div>
 
-      <div class="inline-flex items-center bg-slate-800 p-1 rounded-2xl border border-slate-700">
-        <button type="button" id="navClientBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 shadow-xs transition">
-          前台預約估價
-        </button>
-        <button type="button" id="navAdminBtn" class="hidden">
-          管理後台
-        </button>
-      </div>
+      <a href="#top" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-xs transition">
+        回到頂部預約估價 ↑
+      </a>
     </div>
   </footer>
 
@@ -897,13 +879,6 @@
         badge.className = "inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold hover:bg-amber-100 transition cursor-pointer";
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>${statusText}</span>`;
       }
-      const tag = document.getElementById("cloudConfigStatusTag");
-      if (tag) {
-        tag.textContent = isOnline ? "雲端已連線同步" : statusText;
-        tag.className = isOnline
-          ? "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0"
-          : "text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 shrink-0";
-      }
     }
 
     const DEFAULT_CONFIG = {
@@ -951,55 +926,6 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
-    function getInitialOrders() {
-      return [
-        {
-          id: "YX-" + getDateOffset(0).replace(/-/g, "") + "-01",
-          date: getDateOffset(0),
-          time: "06:30",
-          customerName: "林先生",
-          customerPhone: "0918-223-456",
-          lineName: "A123",
-          serviceType: "送機",
-          airport: "桃園國際機場 (TPE)",
-          city: "新竹縣市",
-          district: "竹北市",
-          address: "新竹縣竹北市光明六路東二段 88 號",
-          carType: "九人座",
-          flightNo: "BR198",
-          paxCount: 5,
-          luggage: "29吋x3、登機箱x2",
-          notes: "安全座椅 1 張 (免費)",
-          amount: 1700,
-          payment: "轉帳",
-          status: "已派車",
-          createdAt: Date.now() - 3600000
-        },
-        {
-          id: "YX-" + getDateOffset(0).replace(/-/g, "") + "-02",
-          date: getDateOffset(0),
-          time: "14:20",
-          customerName: "王小姐",
-          customerPhone: "0933-887-112",
-          lineName: "B456",
-          serviceType: "接機",
-          airport: "桃園國際機場 (TPE)",
-          city: "桃園市",
-          district: "中壢區",
-          address: "桃園市中壢區青埔路二段 120 號",
-          carType: "五人座",
-          flightNo: "CI101",
-          paxCount: 3,
-          luggage: "28吋x2、嬰兒車x1",
-          notes: "安全座椅 1 張 (免費)、舉牌接機 (+$200)",
-          amount: 1000,
-          payment: "現金",
-          status: "已完成",
-          createdAt: Date.now() - 1800000
-        }
-      ];
-    }
-
     function saveLocalConfig() {
       try { localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(appConfig)); } catch (_) {}
     }
@@ -1024,24 +950,21 @@
         const raw = localStorage.getItem(LOCAL_ORDERS_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed)) return parsed;
         }
       } catch (_) {}
-      return getInitialOrders();
+      return [];
     }
 
     function applyBrandLogo(customSrc) {
       const imgEl = document.getElementById("headerLogoImg");
       const svgEl = document.getElementById("headerLogoSvg");
-      const previewEl = document.getElementById("adminLogoPreview");
       if (customSrc) {
         if (imgEl) { imgEl.src = customSrc; imgEl.classList.remove("hidden"); }
         if (svgEl) svgEl.classList.add("hidden");
-        if (previewEl) previewEl.src = customSrc;
       } else {
         if (imgEl) imgEl.classList.add("hidden");
         if (svgEl) svgEl.classList.remove("hidden");
-        if (previewEl) previewEl.removeAttribute("src");
       }
     }
 
@@ -1053,18 +976,13 @@
 
     let appConfig = loadLocalConfig();
     let ordersList = loadLocalOrders();
-    let hasSeededOrders = false;
 
     let state = {
       infantSeats: 1,
       boosterSeats: 0,
       sameStops: 0,
       crossStops: 0,
-      publicCity: "桃園市",
-      adminLoggedIn: false,
-      adminTab: "orders",
-      orderStatusFilter: "ALL",
-      orderSearch: ""
+      publicCity: "桃園市"
     };
 
     function showToast(message, type = "info") {
@@ -1083,38 +1001,6 @@
         el.style.opacity = "0";
         setTimeout(() => el.remove(), 300);
       }, 3200);
-    }
-
-    let confirmCallback = null;
-    const confirmModal = document.getElementById("confirmModal");
-    const confirmModalTitle = document.getElementById("confirmModalTitle");
-    const confirmModalDesc = document.getElementById("confirmModalDesc");
-    const confirmModalCancel = document.getElementById("confirmModalCancel");
-    const confirmModalOk = document.getElementById("confirmModalOk");
-
-    function openConfirmModal(title, desc, onConfirm) {
-      confirmModalTitle.textContent = title;
-      confirmModalDesc.textContent = desc;
-      confirmCallback = onConfirm;
-      confirmModal.classList.remove("hidden");
-    }
-
-    if (confirmModalCancel) {
-      confirmModalCancel.addEventListener("click", () => {
-        confirmModal.classList.add("hidden");
-        confirmCallback = null;
-      });
-    }
-
-    if (confirmModalOk) {
-      confirmModalOk.addEventListener("click", async () => {
-        confirmModal.classList.add("hidden");
-        if (typeof confirmCallback === "function") {
-          const fn = confirmCallback;
-          confirmCallback = null;
-          await fn();
-        }
-      });
     }
 
     function formatCurrency(val) {
@@ -1152,20 +1038,6 @@
       }
     }
 
-    async function saveBrandLogoToCloud(logoData) {
-      try { localStorage.setItem(LOCAL_LOGO_KEY, logoData || ""); } catch (_) {}
-      if (!cloudReady || !currentUser || !db || !fsOps) return;
-      try {
-        const logoRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
-        await fsOps.setDoc(logoRef, {
-          logoData: logoData || "",
-          updatedAt: Date.now()
-        });
-      } catch (err) {
-        console.error("儲存 Logo 至雲端失敗:", err);
-      }
-    }
-
     async function saveOrderToCloud(orderObj) {
       saveLocalOrders();
       if (!cloudReady || !currentUser || !db || !fsOps || !orderObj || !orderObj.id) return;
@@ -1174,17 +1046,6 @@
         await fsOps.setDoc(orderRef, Object.assign({}, orderObj, { updatedAt: Date.now() }));
       } catch (err) {
         console.error("儲存訂單至雲端失敗:", err);
-      }
-    }
-
-    async function deleteOrderFromCloud(orderId) {
-      saveLocalOrders();
-      if (!cloudReady || !currentUser || !db || !fsOps || !orderId) return;
-      try {
-        const orderRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderId);
-        await fsOps.deleteDoc(orderRef);
-      } catch (err) {
-        console.error("從雲端刪除訂單失敗:", err);
       }
     }
 
@@ -1199,15 +1060,15 @@
       if (!db || !currentUser || !fsOps) return;
       cleanupCloudListeners();
 
-      const sharedCloudRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "site_cloud_config");
-      const unsubSharedCfg = fsOps.onSnapshot(sharedCloudRef, (snap) => {
-        if (snap.exists() && snap.data().configJson) {
-          try {
-            localStorage.setItem(CUSTOM_FIREBASE_CFG_KEY, snap.data().configJson);
-          } catch (_) {}
+      const handlePermError = (err) => {
+        if (err && err.code === "permission-denied") {
+          cleanupCloudListeners();
+          cloudReady = false;
+          updateSyncBadge("需開啟 Firestore 規則（目前用本機）", false);
+        } else {
+          console.warn("雲端監聽中斷:", err);
         }
-      }, () => {});
-      activeUnsubscribers.push(unsubSharedCfg);
+      };
 
       const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
       const unsubConfig = fsOps.onSnapshot(configRef, { includeMetadataChanges: false }, (snap) => {
@@ -1230,19 +1091,12 @@
               }
               updateCalculator();
               renderPublicRateTable();
-              if (state.adminLoggedIn && state.adminTab === "rates") {
-                renderAdminRatesEditor();
-              }
             }
           } catch (e) {
             console.error("解析雲端車資設定失敗:", e);
           }
-        } else {
-          saveConfig();
         }
-      }, (err) => {
-        console.error("監聽車資設定失敗:", err);
-      });
+      }, handlePermError);
       activeUnsubscribers.push(unsubConfig);
 
       const logoRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
@@ -1252,57 +1106,18 @@
           try { localStorage.setItem(LOCAL_LOGO_KEY, data); } catch (_) {}
           applyBrandLogo(data || null);
         }
-      }, (err) => {
-        console.error("監聽 Logo 設定失敗:", err);
-      });
+      }, handlePermError);
       activeUnsubscribers.push(unsubLogo);
-
-      const ordersColRef = fsOps.collection(db, "artifacts", appId, "public", "data", "orders");
-      const unsubOrders = fsOps.onSnapshot(ordersColRef, async (snapshot) => {
-        if (snapshot.empty && !hasSeededOrders) {
-          hasSeededOrders = true;
-          const seeds = getInitialOrders();
-          for (const item of seeds) {
-            await saveOrderToCloud(item);
-          }
-          return;
-        }
-        hasSeededOrders = true;
-        const remoteOrders = [];
-        snapshot.forEach((docSnap) => {
-          remoteOrders.push(docSnap.data());
-        });
-        remoteOrders.sort((a, b) => {
-          const timeA = a.createdAt || a.updatedAt || 0;
-          const timeB = b.createdAt || b.updatedAt || 0;
-          if (timeB !== timeA) return timeB - timeA;
-          return String(b.date || "").localeCompare(String(a.date || ""));
-        });
-        ordersList = remoteOrders;
-        saveLocalOrders();
-        if (state.adminLoggedIn) {
-          renderAdminDashboard();
-        }
-      }, (err) => {
-        console.error("監聽訂單列表失敗:", err);
-      });
-      activeUnsubscribers.push(unsubOrders);
     }
 
     async function forcePullAndKeepAlive(showNotify = false) {
       if (!cloudReady || !currentUser || !db || !fsOps) {
-        if (showNotify) {
-          showToast("目前為本機快取模式；在後台「車資費率・雲端同步」填入 Firebase 設定即可跨裝置連線", "info");
-        }
+        if (showNotify) showToast("目前為本機快取模式", "info");
         return;
       }
       try {
         updateSyncBadge("高速同步更新中...", true);
-        const [cfgSnap, ordersSnap] = await Promise.all([
-          fsOps.getDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config")),
-          fsOps.getDocs(fsOps.collection(db, "artifacts", appId, "public", "data", "orders"))
-        ]);
-
+        const cfgSnap = await fsOps.getDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config"));
         if (cfgSnap.exists() && cfgSnap.data().payload) {
           const remoteCfg = JSON.parse(cfgSnap.data().payload);
           if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
@@ -1321,24 +1136,12 @@
             }
             updateCalculator();
             renderPublicRateTable();
-            if (state.adminLoggedIn && state.adminTab === "rates") renderAdminRatesEditor();
           }
         }
-
-        if (!ordersSnap.empty) {
-          const freshOrders = [];
-          ordersSnap.forEach((d) => freshOrders.push(d.data()));
-          freshOrders.sort((a, b) => (b.createdAt || b.updatedAt || 0) - (a.createdAt || a.updatedAt || 0));
-          ordersList = freshOrders;
-          saveLocalOrders();
-          if (state.adminLoggedIn) renderAdminDashboard();
-        }
-
         const nowTime = new Date().toTimeString().slice(0, 5);
         updateSyncBadge(`雲端即時保持連線 (${nowTime})`, true);
-        if (showNotify) showToast("已強制與雲端完成高速雙向同步！", "success");
+        if (showNotify) showToast("已更新最新雲端車資表！", "success");
       } catch (e) {
-        console.warn("心跳保活重連中:", e);
         startCloudListeners();
       }
     }
@@ -1349,21 +1152,7 @@
         if (document.visibilityState === "visible" && cloudReady) {
           forcePullAndKeepAlive(false);
         }
-      }, 15000);
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && cloudReady) {
-          startCloudListeners();
-          forcePullAndKeepAlive(false);
-        }
-      });
-
-      window.addEventListener("online", () => {
-        if (cloudReady) {
-          startCloudListeners();
-          forcePullAndKeepAlive(true);
-        }
-      });
+      }, 20000);
 
       const badgeBtn = document.getElementById("cloudSyncBadge");
       if (badgeBtn) {
@@ -1372,7 +1161,7 @@
             startCloudListeners();
             forcePullAndKeepAlive(true);
           } else {
-            showToast("本機快取已啟用！如需跨裝置同步，請至後台設定 Firebase 雲端資料庫", "info");
+            showToast("目前為本機快取模式", "info");
           }
         });
       }
@@ -1385,24 +1174,6 @@
       if (EMBEDDED_SITE_FIREBASE_CONFIG && EMBEDDED_SITE_FIREBASE_CONFIG.projectId) {
         return EMBEDDED_SITE_FIREBASE_CONFIG;
       }
-      try {
-        const urlParams = new URLSearchParams(window.location.search);
-        const cfgParam = urlParams.get("cloudCfg");
-        if (cfgParam) {
-          const decoded = JSON.parse(decodeURIComponent(escape(atob(cfgParam))));
-          if (decoded && decoded.projectId) {
-            localStorage.setItem(CUSTOM_FIREBASE_CFG_KEY, JSON.stringify(decoded));
-            return decoded;
-          }
-        }
-      } catch (_) {}
-      try {
-        const customRaw = localStorage.getItem(CUSTOM_FIREBASE_CFG_KEY);
-        if (customRaw) {
-          const parsed = parseFlexibleFirebaseConfig(customRaw);
-          if (parsed && parsed.projectId) return parsed;
-        }
-      } catch (_) {}
       return null;
     }
 
@@ -1420,17 +1191,11 @@
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
         ]);
         fsOps = fsMod;
-        const app = appMod.initializeApp(firebaseConfig, "youxia-cloud-" + (firebaseConfig.projectId || "default") + "-" + Date.now());
+        const app = appMod.initializeApp(firebaseConfig, "youxia-client-" + Date.now());
         db = fsMod.getFirestore(app);
         auth = authMod.getAuth(app);
-
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          const cred = await authMod.signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await authMod.signInAnonymously(auth);
-          currentUser = cred.user;
-        }
+        const cred = await authMod.signInAnonymously(auth);
+        currentUser = cred.user;
 
         if (currentUser) {
           cloudReady = true;
@@ -1453,8 +1218,6 @@
     const rideTimeInput = document.getElementById("rideTimeInput");
     const rideHourSelect = document.getElementById("rideHourSelect");
     const rideMinuteSelect = document.getElementById("rideMinuteSelect");
-    const mOrderHourSelect = document.getElementById("mOrderHourSelect");
-    const mOrderMinuteSelect = document.getElementById("mOrderMinuteSelect");
 
     function isNightTime24h() {
       const hh = Number((rideHourSelect && rideHourSelect.value) || (rideTimeInput && rideTimeInput.value.split(":")[0]) || 8);
@@ -1478,19 +1241,10 @@
         rideMinuteSelect.value = "00";
         if (rideTimeInput) rideTimeInput.value = "08:00";
       }
-
-      if (mOrderHourSelect && mOrderMinuteSelect) {
-        mOrderHourSelect.innerHTML = hoursHtml;
-        mOrderMinuteSelect.innerHTML = minsHtml;
-        mOrderHourSelect.value = "09";
-        mOrderMinuteSelect.value = "00";
-        document.getElementById("mOrderTime").value = "09:00";
-      }
     }
 
     init24HourTimeSelectors();
-    rideDateInput.value = getDateOffset(1);
-    document.getElementById("mOrderDate").value = getDateOffset(0);
+    if (rideDateInput) rideDateInput.value = getDateOffset(1);
 
     function syncRideTime24h() {
       const hh = rideHourSelect.value || "08";
@@ -1499,16 +1253,8 @@
       updateCalculator();
     }
 
-    rideHourSelect.addEventListener("change", syncRideTime24h);
-    rideMinuteSelect.addEventListener("change", syncRideTime24h);
-
-    function syncManualOrderTime24h() {
-      const hh = mOrderHourSelect.value || "09";
-      const mm = mOrderMinuteSelect.value || "00";
-      document.getElementById("mOrderTime").value = `${hh}:${mm}`;
-    }
-    if (mOrderHourSelect) mOrderHourSelect.addEventListener("change", syncManualOrderTime24h);
-    if (mOrderMinuteSelect) mOrderMinuteSelect.addEventListener("change", syncManualOrderTime24h);
+    if (rideHourSelect) rideHourSelect.addEventListener("change", syncRideTime24h);
+    if (rideMinuteSelect) rideMinuteSelect.addEventListener("change", syncRideTime24h);
 
     const SPLIT_DISTRICT_MAP = {
       "大園區、蘆竹區": ["大園區", "蘆竹區"],
@@ -1805,8 +1551,8 @@
       updateCalculator();
     });
     districtSelect.addEventListener("change", updateCalculator);
-    serviceTypeSelect.addEventListener("change", updateCalculator);
-    airportSelect.addEventListener("change", updateCalculator);
+    if (serviceTypeSelect) serviceTypeSelect.addEventListener("change", updateCalculator);
+    if (airportSelect) airportSelect.addEventListener("change", updateCalculator);
     document.querySelectorAll('input[name="carType"]').forEach((r) => r.addEventListener("change", updateCalculator));
 
     document.getElementById("infantMinusBtn").addEventListener("click", () => {
@@ -1870,14 +1616,16 @@
       updateCalculator();
     });
 
-    placardCheck.addEventListener("change", () => {
-      const box = document.getElementById("placardTextBox");
-      if (box) {
-        if (placardCheck.checked) box.classList.remove("hidden");
-        else box.classList.add("hidden");
-      }
-      updateCalculator();
-    });
+    if (placardCheck) {
+      placardCheck.addEventListener("change", () => {
+        const box = document.getElementById("placardTextBox");
+        if (box) {
+          if (placardCheck.checked) box.classList.remove("hidden");
+          else box.classList.add("hidden");
+        }
+        updateCalculator();
+      });
+    }
 
     document.getElementById("copyQuoteBtn").addEventListener("click", () => {
       const ok = copyToClipboard(generateQuoteMessage());
@@ -1940,9 +1688,6 @@
 
       ordersList.unshift(newOrder);
       await saveOrderToCloud(newOrder);
-      if (state.adminLoggedIn) {
-        renderAdminDashboard();
-      }
 
       copyToClipboard(generateQuoteMessage());
       const successCard = document.getElementById("bookingSuccessCard");
@@ -2001,539 +1746,6 @@
         });
         renderPublicRateTable();
       });
-    });
-
-    const navClientBtn = document.getElementById("navClientBtn");
-    const navAdminBtn = document.getElementById("navAdminBtn");
-    const sideAdminArrowBtn = document.getElementById("sideAdminArrowBtn");
-    const sideAdminArrowIcon = document.getElementById("sideAdminArrowIcon");
-    const clientView = document.getElementById("clientView");
-    const adminView = document.getElementById("adminView");
-
-    function switchMainView(view) {
-      const isClient = view === "client";
-      clientView.classList.toggle("hidden", !isClient);
-      adminView.classList.toggle("hidden", isClient);
-      navClientBtn.className = isClient
-        ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 shadow-xs transition"
-        : "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white transition";
-      if (sideAdminArrowIcon) {
-        sideAdminArrowIcon.classList.toggle("rotate-180", !isClient);
-      }
-      if (sideAdminArrowBtn) {
-        sideAdminArrowBtn.title = isClient ? "管理後台" : "返回前台預約估價";
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    navClientBtn.addEventListener("click", () => switchMainView("client"));
-    navAdminBtn.addEventListener("click", () => switchMainView("admin"));
-    if (sideAdminArrowBtn) {
-      sideAdminArrowBtn.addEventListener("click", () => {
-        const isAdminHidden = adminView.classList.contains("hidden");
-        switchMainView(isAdminHidden ? "admin" : "client");
-      });
-    }
-
-    const adminLoginForm = document.getElementById("adminLoginForm");
-    const adminPwdInput = document.getElementById("adminPwdInput");
-    const adminPwdError = document.getElementById("adminPwdError");
-    const adminLoginBox = document.getElementById("adminLoginBox");
-    const adminDashboardBox = document.getElementById("adminDashboardBox");
-
-    adminLoginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (adminPwdInput.value.trim() === "blacK0719") {
-        state.adminLoggedIn = true;
-        adminPwdInput.value = "";
-        adminPwdError.classList.add("hidden");
-        adminLoginBox.classList.add("hidden");
-        adminDashboardBox.classList.remove("hidden");
-        renderAdminDashboard();
-        showToast("已登入遊俠營運管理後台", "success");
-      } else {
-        adminPwdError.classList.remove("hidden");
-        adminPwdInput.value = "";
-        adminPwdInput.focus();
-      }
-    });
-
-    document.getElementById("adminLogoutBtn").addEventListener("click", () => {
-      state.adminLoggedIn = false;
-      adminPwdInput.value = "";
-      adminPwdError.classList.add("hidden");
-      adminDashboardBox.classList.add("hidden");
-      adminLoginBox.classList.remove("hidden");
-      showToast("已鎖定登出管理後台並清除密碼", "info");
-    });
-
-    document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.adminTab = btn.dataset.adminTab;
-        document.querySelectorAll(".admin-tab-btn").forEach((b) => {
-          const active = b.dataset.adminTab === state.adminTab;
-          b.className = active
-            ? "admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-xs transition"
-            : "admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition";
-        });
-        document.getElementById("adminTabOrders").classList.toggle("hidden", state.adminTab !== "orders");
-        document.getElementById("adminTabRates").classList.toggle("hidden", state.adminTab !== "rates");
-        document.getElementById("adminTabRevenue").classList.toggle("hidden", state.adminTab !== "revenue");
-        renderAdminDashboard();
-      });
-    });
-
-    function renderAdminDashboard() {
-      const todayStr = getDateOffset(0);
-      const validStatuses = ["待確認", "已派車", "已完成"];
-      const validOrders = ordersList.filter((o) => validStatuses.includes(o.status));
-      const todayRev = validOrders
-        .filter((o) => o.date === todayStr)
-        .reduce((sum, o) => sum + Number(o.amount || 0), 0);
-      const allRev = validOrders.reduce((sum, o) => sum + Number(o.amount || 0), 0);
-      const pendingCount = ordersList.filter((o) => o.status === "待確認").length;
-
-      document.getElementById("kpiTodayRev").textContent = formatCurrency(todayRev);
-      document.getElementById("kpiPendingOrders").textContent = `${pendingCount} 筆`;
-      document.getElementById("kpiTotalOrders").textContent = `${ordersList.length} 筆`;
-      document.getElementById("kpiAllRev").textContent = formatCurrency(allRev);
-
-      if (state.adminTab === "orders") renderAdminOrdersTable();
-      if (state.adminTab === "rates") renderAdminRatesEditor();
-      if (state.adminTab === "revenue") renderAdminRevenueReport();
-    }
-
-    function renderAdminOrdersTable() {
-      const kw = state.orderSearch.trim().toLowerCase();
-      const filtered = ordersList.filter((o) => {
-        const matchStatus = state.orderStatusFilter === "ALL" || o.status === state.orderStatusFilter;
-        const text = `${o.id} ${o.customerName} ${o.customerPhone} ${o.address} ${o.district} ${o.flightNo}`.toLowerCase();
-        const matchKw = !kw || text.includes(kw);
-        return matchStatus && matchKw;
-      });
-
-      const tbody = document.getElementById("adminOrdersTableBody");
-      tbody.innerHTML = filtered.map((o) => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-3">
-            <div class="font-extrabold text-slate-900">${o.date} ${o.time}</div>
-            <div class="text-[11px] text-slate-500 font-mono">${o.id}</div>
-          </td>
-          <td class="py-3 px-3">
-            <div class="font-bold text-slate-900">${o.customerName}</div>
-            <div class="text-xs text-slate-600">${o.customerPhone}</div>
-            ${o.lineName ? `<div class="text-[11px] text-emerald-700 font-semibold">身分證前4碼: ${o.lineName}</div>` : ""}
-          </td>
-          <td class="py-3 px-3">
-            <div class="font-bold text-slate-800">${o.serviceType}｜${o.airport}</div>
-            <div class="text-xs text-slate-600">${o.city} ${o.district}・<span class="font-extrabold text-amber-700">${o.carType}</span></div>
-            ${o.flightNo ? `<div class="text-[11px] text-sky-700 font-bold">航班：${o.flightNo}</div>` : ""}
-          </td>
-          <td class="py-3 px-3 max-w-xs">
-            <div class="text-xs text-slate-800 font-medium">${o.address}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">${o.notes || ""}</div>
-          </td>
-          <td class="py-3 px-3">
-            <div class="font-black text-slate-900">${formatCurrency(o.amount)}</div>
-            <div class="text-[11px] text-slate-500">${o.payment || "待確認"}</div>
-          </td>
-          <td class="py-3 px-3">
-            <select data-order-id="${o.id}" class="order-status-select rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold">
-              <option value="待確認" ${o.status === "待確認" ? "selected" : ""}>待確認</option>
-              <option value="已派車" ${o.status === "已派車" ? "selected" : ""}>已派車</option>
-              <option value="已完成" ${o.status === "已完成" ? "selected" : ""}>已完成</option>
-              <option value="已取消" ${o.status === "已取消" ? "selected" : ""}>已取消</option>
-            </select>
-          </td>
-          <td class="py-3 px-3 text-right">
-            <button type="button" data-del-id="${o.id}" class="del-order-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">刪除</button>
-          </td>
-        </tr>
-      `).join("") || `<tr><td colspan="7" class="py-6 text-center text-slate-400">查無符合條件的預約訂單</td></tr>`;
-
-      tbody.querySelectorAll(".order-status-select").forEach((sel) => {
-        sel.addEventListener("change", async () => {
-          const target = ordersList.find((x) => x.id === sel.dataset.orderId);
-          if (target) {
-            target.status = sel.value;
-            await saveOrderToCloud(target);
-            renderAdminDashboard();
-            showToast(`訂單 ${target.id} 狀態已更新為「${target.status}」`, "success");
-          }
-        });
-      });
-
-      tbody.querySelectorAll(".del-order-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.delId;
-          openConfirmModal("刪除預約訂單", `確定要永久刪除訂單 ${id} 嗎？此操作無法復原。`, async () => {
-            ordersList = ordersList.filter((x) => x.id !== id);
-            await deleteOrderFromCloud(id);
-            renderAdminDashboard();
-            showToast(`已刪除訂單 ${id}`, "info");
-          });
-        });
-      });
-    }
-
-    document.querySelectorAll(".order-filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.orderStatusFilter = btn.dataset.statusFilter;
-        document.querySelectorAll(".order-filter-btn").forEach((b) => {
-          const active = b.dataset.statusFilter === state.orderStatusFilter;
-          b.className = active
-            ? "order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white"
-            : "order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700";
-        });
-        renderAdminOrdersTable();
-      });
-    });
-
-    document.getElementById("adminOrderSearch").addEventListener("input", (e) => {
-      state.orderSearch = e.target.value;
-      renderAdminOrdersTable();
-    });
-
-    const manualOrderCard = document.getElementById("manualOrderCard");
-    document.getElementById("openManualOrderBtn").addEventListener("click", () => manualOrderCard.classList.toggle("hidden"));
-    document.getElementById("cancelManualOrderBtn").addEventListener("click", () => manualOrderCard.classList.add("hidden"));
-    document.getElementById("saveManualOrderBtn").addEventListener("click", async () => {
-      const date = document.getElementById("mOrderDate").value || getDateOffset(0);
-      const time = document.getElementById("mOrderTime").value || "09:00";
-      const [serviceType, airport] = document.getElementById("mOrderService").value.split("|");
-      const customerName = document.getElementById("mOrderName").value.trim() || "電話預約客戶";
-      const customerPhone = document.getElementById("mOrderPhone").value.trim() || "未提供";
-      const carType = document.getElementById("mOrderCar").value;
-      const district = document.getElementById("mOrderDistrict").value.trim() || "新竹縣市 竹北市";
-      const amount = Number(document.getElementById("mOrderAmount").value || 0);
-      const payment = document.getElementById("mOrderPayment").value;
-      const address = document.getElementById("mOrderAddress").value.trim() || "詳見備註";
-      const notes = document.getElementById("mOrderMeta").value.trim();
-
-      const newOrder = {
-        id: "YX-" + date.replace(/-/g, "") + "-" + String(Math.floor(100 + Math.random() * 900)),
-        date,
-        time,
-        customerName,
-        customerPhone,
-        lineName: "",
-        serviceType,
-        airport,
-        city: "",
-        district,
-        address,
-        carType,
-        flightNo: "",
-        paxCount: 4,
-        luggage: "",
-        notes,
-        amount,
-        payment,
-        status: "已派車",
-        createdAt: Date.now()
-      };
-
-      ordersList.unshift(newOrder);
-      await saveOrderToCloud(newOrder);
-      manualOrderCard.classList.add("hidden");
-      renderAdminDashboard();
-      showToast(`手動訂單 ${newOrder.id} 已新增並儲存`, "success");
-    });
-
-    // ==================== 後台車資、雲端同步與 Logo 編輯 ====================
-    function renderAdminRatesEditor() {
-      const cfgInput = document.getElementById("customFirebaseConfigInput");
-      if (cfgInput) {
-        try {
-          cfgInput.value = localStorage.getItem(CUSTOM_FIREBASE_CFG_KEY) || "";
-        } catch (_) {}
-      }
-
-      const sur = appConfig.surcharges || DEFAULT_CONFIG.surcharges;
-      document.getElementById("cfgExtraSeatFee").value = sur.extraSeatFee;
-      document.getElementById("cfgSameStopFee").value = sur.sameStopFee;
-      document.getElementById("cfgCrossStopFee").value = sur.crossStopFee;
-      document.getElementById("cfgPlacardFee").value = sur.placardFee;
-      document.getElementById("cfgNightFee").value = sur.nightFee;
-
-      const city = document.getElementById("adminRateCitySelect").value;
-      const list = appConfig.rates[city] || [];
-      const tbody = document.getElementById("adminRateTableBody");
-
-      tbody.innerHTML = list.map((item, idx) => `
-        <tr>
-          <td class="py-2.5 px-3 font-bold text-slate-900">${item.district}</td>
-          <td class="py-2 px-2 text-center"><input type="number" data-idx="${idx}" data-field="tpe5" value="${item.tpe5}" class="w-24 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
-          <td class="py-2 px-2 text-center"><input type="number" data-idx="${idx}" data-field="tpe9" value="${item.tpe9}" class="w-24 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
-          <td class="py-2 px-2 text-center"><input type="number" data-idx="${idx}" data-field="tsa5" value="${item.tsa5}" class="w-24 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
-          <td class="py-2 px-2 text-center"><input type="number" data-idx="${idx}" data-field="tsa9" value="${item.tsa9}" class="w-24 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
-        </tr>
-      `).join("");
-    }
-
-    document.getElementById("connectCustomCloudBtn").addEventListener("click", async () => {
-      const raw = document.getElementById("customFirebaseConfigInput").value.trim();
-      if (!raw) {
-        showToast("請先貼上從 Firebase 複製的設定內容", "error");
-        return;
-      }
-      const parsed = parseFlexibleFirebaseConfig(raw);
-      if (!parsed || !parsed.projectId || !parsed.apiKey) {
-        showToast("找不到 projectId 或 apiKey，請確認已完整複製 Firebase 的 firebaseConfig 區塊", "error");
-        return;
-      }
-      const normalizedJson = JSON.stringify(parsed, null, 2);
-      document.getElementById("customFirebaseConfigInput").value = normalizedJson;
-      localStorage.setItem(CUSTOM_FIREBASE_CFG_KEY, normalizedJson);
-      await initCloudSync();
-      if (cloudReady) {
-        showToast("已成功連線 Firebase 雲端資料庫！請接著按「2. 發佈全站共用雲端設定」", "success");
-      } else {
-        showToast("Firebase 連線失敗，請確認已開啟「匿名登入」與 Firestore 資料庫", "error");
-      }
-    });
-
-    document.getElementById("publishSharedCloudBtn").addEventListener("click", async () => {
-      if (!cloudReady || !db || !fsOps) {
-        showToast("請先完成步驟 1「儲存並啟動雲端即時連線」", "error");
-        return;
-      }
-      const raw = document.getElementById("customFirebaseConfigInput").value.trim();
-      const parsed = parseFlexibleFirebaseConfig(raw);
-      if (!parsed) {
-        showToast("雲端設定內容不完整，無法發佈", "error");
-        return;
-      }
-      try {
-        const sharedCloudRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "site_cloud_config");
-        await fsOps.setDoc(sharedCloudRef, {
-          configJson: JSON.stringify(parsed),
-          updatedAt: Date.now()
-        });
-        await saveConfig();
-        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(parsed))));
-        const shareUrl = `${window.location.origin}${window.location.pathname}?cloudCfg=${encodeURIComponent(encoded)}`;
-        copyToClipboard(shareUrl);
-        showToast("已發佈全站共用雲端設定，並自動複製專屬雲端同步網址（可直接傳給客戶或另一台手機）！", "success");
-      } catch (err) {
-        console.error("發佈全站共用雲端設定失敗:", err);
-        showToast("發佈失敗，請確認 Firestore 規則允許寫入", "error");
-      }
-    });
-
-    document.getElementById("pushLocalToCloudBtn").addEventListener("click", async () => {
-      if (!cloudReady) {
-        showToast("請先完成 Firebase 雲端連線再推送資料", "error");
-        return;
-      }
-      await saveConfig();
-      for (const ord of ordersList) {
-        await saveOrderToCloud(ord);
-      }
-      showToast("已將本機現有車資與訂單推送至雲端！", "success");
-    });
-
-    document.getElementById("clearCustomCloudBtn").addEventListener("click", () => {
-      cleanupCloudListeners();
-      cloudReady = false;
-      currentUser = null;
-      try { localStorage.removeItem(CUSTOM_FIREBASE_CFG_KEY); } catch (_) {}
-      document.getElementById("customFirebaseConfigInput").value = "";
-      updateSyncBadge("本機快取模式", false);
-      showToast("已清除自訂雲端設定，切換回本機快取模式", "info");
-    });
-
-    document.getElementById("adminRateCitySelect").addEventListener("change", renderAdminRatesEditor);
-
-    document.getElementById("saveAllRatesBtn").addEventListener("click", async () => {
-      appConfig.surcharges = {
-        extraSeatFee: Number(document.getElementById("cfgExtraSeatFee").value || 0),
-        sameStopFee: Number(document.getElementById("cfgSameStopFee").value || 0),
-        crossStopFee: Number(document.getElementById("cfgCrossStopFee").value || 0),
-        placardFee: Number(document.getElementById("cfgPlacardFee").value || 0),
-        nightFee: Number(document.getElementById("cfgNightFee").value || 0)
-      };
-
-      const city = document.getElementById("adminRateCitySelect").value;
-      document.querySelectorAll("#adminRateTableBody input[type='number']").forEach((inp) => {
-        const idx = Number(inp.dataset.idx);
-        const field = inp.dataset.field;
-        if (appConfig.rates[city] && appConfig.rates[city][idx]) {
-          appConfig.rates[city][idx][field] = Number(inp.value || 0);
-        }
-      });
-
-      await saveConfig();
-      updateCalculator();
-      renderPublicRateTable();
-      showToast("所有車資費率與加價設定已儲存！", "success");
-    });
-
-    document.getElementById("resetDefaultRatesBtn").addEventListener("click", () => {
-      openConfirmModal("還原系統預設價目", "確定要將所有區域車資與加價規則還原為預設值嗎？", async () => {
-        appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-        appConfig.rates = expandIndependentDistricts(appConfig.rates).rates;
-        await saveConfig();
-        initClientSelectors();
-        updateCalculator();
-        renderPublicRateTable();
-        renderAdminRatesEditor();
-        showToast("已還原系統預設車資表！", "info");
-      });
-    });
-
-    document.getElementById("logoUploadInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (file.size > 800 * 1024) {
-        showToast("圖片檔案請小於 800KB 以確保快速同步", "error");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        const dataUrl = ev.target?.result;
-        if (typeof dataUrl === "string") {
-          applyBrandLogo(dataUrl);
-          await saveBrandLogoToCloud(dataUrl);
-          showToast("新品牌 Logo 已上傳並儲存！", "success");
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("resetLogoBtn").addEventListener("click", async () => {
-      applyBrandLogo(null);
-      await saveBrandLogoToCloud("");
-      showToast("已還原預設「遊俠 Youxia」品牌標誌", "info");
-    });
-
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(appConfig, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `遊俠車資設定備份_${getDateOffset(0)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("importJsonInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        try {
-          const parsed = JSON.parse(String(ev.target?.result || "{}"));
-          if (parsed && parsed.rates && parsed.surcharges) {
-            parsed.rates = expandIndependentDistricts(parsed.rates).rates;
-            appConfig = parsed;
-            await saveConfig();
-            initClientSelectors();
-            updateCalculator();
-            renderPublicRateTable();
-            renderAdminRatesEditor();
-            showToast("車資 JSON 備份已成功匯入！", "success");
-          } else {
-            showToast("JSON 格式不正確", "error");
-          }
-        } catch (err) {
-          showToast("讀取 JSON 檔案失敗", "error");
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById("exportFullCloudBackupBtn").addEventListener("click", () => {
-      const bundle = {
-        exportedAt: new Date().toISOString(),
-        config: appConfig,
-        orders: ordersList
-      };
-      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `遊俠全站完整備份_${getDateOffset(0)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("已匯出全站完整備份檔，可存至 Google 雲端硬碟或 iCloud", "success");
-    });
-
-    document.getElementById("importFullCloudBackupInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        try {
-          const bundle = JSON.parse(String(ev.target?.result || "{}"));
-          if (bundle.config && bundle.config.rates) {
-            bundle.config.rates = expandIndependentDistricts(bundle.config.rates).rates;
-            appConfig = bundle.config;
-            await saveConfig();
-          }
-          if (Array.isArray(bundle.orders)) {
-            ordersList = bundle.orders;
-            saveLocalOrders();
-            if (cloudReady) {
-              for (const ord of ordersList) await saveOrderToCloud(ord);
-            }
-          }
-          initClientSelectors();
-          updateCalculator();
-          renderPublicRateTable();
-          renderAdminDashboard();
-          showToast("已從雲端硬碟備份檔完整還原！", "success");
-        } catch (err) {
-          showToast("備份檔格式不正確", "error");
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    function renderAdminRevenueReport() {
-      const validStatuses = ["待確認", "已派車", "已完成"];
-      const map = {};
-      ordersList.forEach((o) => {
-        if (!validStatuses.includes(o.status)) return;
-        const d = o.date || "未指定日期";
-        if (!map[d]) {
-          map[d] = { trips: 0, car5: 0, car9: 0, completedRev: 0, totalRev: 0 };
-        }
-        map[d].trips += 1;
-        if (String(o.carType || "").includes("五")) map[d].car5 += 1;
-        else map[d].car9 += 1;
-        const amt = Number(o.amount || 0);
-        if (o.status === "已完成") map[d].completedRev += amt;
-        map[d].totalRev += amt;
-      });
-
-      const dates = Object.keys(map).sort((a, b) => b.localeCompare(a));
-      const tbody = document.getElementById("adminRevenueTableBody");
-      tbody.innerHTML = dates.map((d) => `
-        <tr>
-          <td class="py-3 px-4 font-extrabold text-slate-900">${d}</td>
-          <td class="py-3 px-4 text-center font-bold">${map[d].trips} 趟</td>
-          <td class="py-3 px-4 text-center">${map[d].car5} 趟</td>
-          <td class="py-3 px-4 text-center">${map[d].car9} 趟</td>
-          <td class="py-3 px-4 text-center text-emerald-700 font-bold">${formatCurrency(map[d].completedRev)}</td>
-          <td class="py-3 px-4 text-right font-black text-slate-900">${formatCurrency(map[d].totalRev)}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" class="py-6 text-center text-slate-400">尚無有效營收資料</td></tr>`;
-    }
-
-    document.getElementById("exportRevenueCsvBtn").addEventListener("click", () => {
-      const rows = [["訂單編號", "用車日期", "時間", "客戶姓名", "電話", "服務類型", "機場", "接送區域", "車型", "地址", "加購備註", "金額", "狀態"]];
-      ordersList.forEach((o) => {
-        rows.push([o.id, o.date, o.time, o.customerName, o.customerPhone, o.serviceType, o.airport, `${o.city} ${o.district}`, o.carType, o.address, o.notes, o.amount, o.status]);
-      });
-      const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `遊俠親子機場接送_營運報表_${getDateOffset(0)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
     });
 
     initBrandLogo();
