@@ -175,7 +175,7 @@
                           <span class="font-extrabold text-sm text-slate-900">舒適五人座</span>
                           <span id="car5BadgePrice" class="text-sm font-black text-amber-600">NT$ 1,200</span>
                         </div>
-                        <p class="text-xs text-slate-500 mt-1">建議 1～4 位乘客・約 2～3 件 28 吋行李</p>
+                        <p class="text-xs text-slate-500 mt-1">建議 1～4 位乘客・約 2～3 件 28 吋行李・小資頂客首選</p>
                       </div>
                     </label>
                     <label class="cursor-pointer">
@@ -185,7 +185,7 @@
                           <span class="font-extrabold text-sm text-slate-900">商務九人座</span>
                           <span id="car9BadgePrice" class="text-sm font-black text-amber-600">NT$ 1,700</span>
                         </div>
-                        <p class="text-xs text-slate-500 mt-1">建議 5～8 位乘客・大空間行李與推車首選</p>
+                        <p class="text-xs text-slate-500 mt-1">建議 5～8 位乘客・約 7～8 件 28 吋行李・大空間行李與家庭親子首選</p>
                       </div>
                     </label>
                   </div>
@@ -385,13 +385,8 @@
 
             <div class="space-y-2.5">
               <button type="button" id="submitOrderBtn" class="w-full py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-slate-950 font-black text-sm sm:text-base shadow-sm transition">
-                送出線上預約單
+                一鍵複製送出線上預約單(請複製貼在line官方帳號)
               </button>
-
-              <a id="lineInquiryBtn" href="https://lin.ee/6LxJBnB" target="_blank" rel="noopener noreferrer" class="line-btn w-full py-3.5 px-4 rounded-2xl text-white font-extrabold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2">
-                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 5.92 2 10.75c0 4.32 3.55 7.93 8.36 8.63.33.07.77.22.88.5.1.26.07.66.03.92l-.14.85c-.04.26-.2 1.02.89.56 1.09-.46 5.89-3.47 8.04-5.94 1.48-1.63 1.94-3.28 1.94-5.52C22 5.92 17.52 2 12 2z"/></svg>
-                <span>複製明細並開啟 LINE 一鍵詢價</span>
-              </a>
 
               <button type="button" id="copyQuoteBtn" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
                 僅複製行程與車資試算明細
@@ -1632,10 +1627,13 @@
       showToast(ok ? "已複製完整行程與車資試算明細！" : "複製失敗，請手動選取複製", ok ? "success" : "error");
     });
 
-    document.getElementById("lineInquiryBtn").addEventListener("click", () => {
-      copyToClipboard(generateQuoteMessage());
-      showToast("已自動複製明細，正在為您開啟官方 LINE！", "success");
-    });
+    const lineInquiryBtnEl = document.getElementById("lineInquiryBtn");
+    if (lineInquiryBtnEl) {
+      lineInquiryBtnEl.addEventListener("click", () => {
+        copyToClipboard(generateQuoteMessage());
+        showToast("已自動複製明細，正在為您開啟官方 LINE！", "success");
+      });
+    }
 
     document.getElementById("submitOrderBtn").addEventListener("click", async () => {
       const name = document.getElementById("passengerNameInput").value.trim();

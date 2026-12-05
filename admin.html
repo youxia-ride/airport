@@ -222,14 +222,15 @@
         </div>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="w-full text-left border-collapse min-w-[820px] text-xs sm:text-sm">
+          <table class="w-full text-left border-collapse min-w-[900px] text-xs sm:text-sm">
             <thead>
               <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold border-b border-slate-200">
                 <th class="py-3 px-3">用車時間／單號</th>
                 <th class="py-3 px-3">客戶聯絡資訊</th>
                 <th class="py-3 px-3">接送路線與車型</th>
                 <th class="py-3 px-3">地址與加購備註</th>
-                <th class="py-3 px-3">金額／收款</th>
+                <th class="py-3 px-3">車資金額</th>
+                <th class="py-3 px-3">收款方式</th>
                 <th class="py-3 px-3">訂單狀態</th>
                 <th class="py-3 px-3 text-right">操作</th>
               </tr>
@@ -886,7 +887,15 @@
           </td>
           <td class="py-3 px-3">
             <div class="font-black text-slate-900">${formatCurrency(o.amount)}</div>
-            <div class="text-[11px] text-slate-500">${o.payment || "待確認"}</div>
+          </td>
+          <td class="py-3 px-3">
+            <select data-order-id="${o.id}" class="order-payment-select rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold">
+              <option value="待確認" ${(!o.payment || o.payment === "待確認") ? "selected" : ""}>待確認</option>
+              <option value="現金" ${o.payment === "現金" ? "selected" : ""}>現金</option>
+              <option value="刷卡" ${o.payment === "刷卡" ? "selected" : ""}>刷卡</option>
+              <option value="轉帳" ${o.payment === "轉帳" ? "selected" : ""}>轉帳</option>
+              <option value="LINE Pay" ${o.payment === "LINE Pay" ? "selected" : ""}>LINE Pay</option>
+            </select>
           </td>
           <td class="py-3 px-3">
             <select data-order-id="${o.id}" class="order-status-select rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold">
@@ -900,7 +909,18 @@
             <button type="button" data-del-id="${o.id}" class="del-order-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">刪除</button>
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="7" class="py-6 text-center text-slate-400">查無符合條件的預約訂單</td></tr>`;
+      `).join("") || `<tr><td colspan="8" class="py-6 text-center text-slate-400">查無符合條件的預約訂單</td></tr>`;
+
+      tbody.querySelectorAll(".order-payment-select").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          const target = ordersList.find((x) => x.id === sel.dataset.orderId);
+          if (target) {
+            target.payment = sel.value;
+            await saveOrderToCloud(target);
+            showToast(`訂單 ${target.id} 收款方式已更新為「${target.payment}」`, "success");
+          }
+        });
+      });
 
       tbody.querySelectorAll(".order-status-select").forEach((sel) => {
         sel.addEventListener("change", async () => {
@@ -917,7 +937,7 @@
       tbody.querySelectorAll(".del-order-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.dataset.delId;
-          openConfirmModal("刪除預約訂單", `確定要永久刪除訂單 ${id} 嗎？此操作無法復原。`, async () => {
+          openConfirmModal("刪除預約訂單", `確定要永久刪除訂單「${id}」嗎？此操作無法復原。`, async () => {
             ordersList = ordersList.filter((x) => x.id !== id);
             await deleteOrderFromCloud(id);
             renderAdminDashboard();
@@ -946,40 +966,45 @@
     });
 
     const manualOrderCard = document.getElementById("manualOrderCard");
-    document.getElementById("openManualOrderBtn").addEventListener("click", () => manualOrderCard.classList.toggle("hidden"));
-    document.getElementById("cancelManualOrderBtn").addEventListener("click", () => manualOrderCard.classList.add("hidden"));
+    document.getElementById("openManualOrderBtn").addEventListener("click", () => {
+      manualOrderCard.classList.toggle("hidden");
+    });
+    document.getElementById("cancelManualOrderBtn").addEventListener("click", () => {
+      manualOrderCard.classList.add("hidden");
+    });
     document.getElementById("saveManualOrderBtn").addEventListener("click", async () => {
-      const date = document.getElementById("mOrderDate").value || getDateOffset(0);
-      const time = document.getElementById("mOrderTime").value || "09:00";
-      const [serviceType, airport] = document.getElementById("mOrderService").value.split("|");
-      const customerName = document.getElementById("mOrderName").value.trim() || "電話預約客戶";
-      const customerPhone = document.getElementById("mOrderPhone").value.trim() || "未提供";
-      const carType = document.getElementById("mOrderCar").value;
-      const district = document.getElementById("mOrderDistrict").value.trim() || "新竹縣市 竹北市";
-      const amount = Number(document.getElementById("mOrderAmount").value || 0);
-      const payment = document.getElementById("mOrderPayment").value;
-      const address = document.getElementById("mOrderAddress").value.trim() || "詳見備註";
-      const notes = document.getElementById("mOrderMeta").value.trim();
+      const dateVal = document.getElementById("mOrderDate").value || getDateOffset(0);
+      const timeVal = document.getElementById("mOrderTime").value || "09:00";
+      const [svc, air] = (document.getElementById("mOrderService").value || "送機|桃園國際機場 (TPE)").split("|");
+      const nameVal = document.getElementById("mOrderName").value.trim() || "電話／LINE 客戶";
+      const phoneVal = document.getElementById("mOrderPhone").value.trim() || "未填寫";
+      const carVal = document.getElementById("mOrderCar").value || "九人座";
+      const distVal = document.getElementById("mOrderDistrict").value.trim() || "桃竹苗區域";
+      const amtVal = Number(document.getElementById("mOrderAmount").value || 0);
+      const payVal = document.getElementById("mOrderPayment").value || "現金";
+      const addrVal = document.getElementById("mOrderAddress").value.trim() || "詳見備註";
+      const metaVal = document.getElementById("mOrderMeta").value.trim();
 
+      const orderId = "YX-" + dateVal.replace(/-/g, "") + "-" + String(Math.floor(100 + Math.random() * 900));
       const newOrder = {
-        id: "YX-" + date.replace(/-/g, "") + "-" + String(Math.floor(100 + Math.random() * 900)),
-        date,
-        time,
-        customerName,
-        customerPhone,
+        id: orderId,
+        date: dateVal,
+        time: timeVal,
+        customerName: nameVal,
+        customerPhone: phoneVal,
         lineName: "",
-        serviceType,
-        airport,
+        serviceType: svc,
+        airport: air,
         city: "",
-        district,
-        address,
-        carType,
+        district: distVal,
+        address: addrVal,
+        carType: carVal,
         flightNo: "",
         paxCount: 4,
         luggage: "",
-        notes,
-        amount,
-        payment,
+        notes: metaVal,
+        amount: amtVal,
+        payment: payVal,
         status: "已派車",
         createdAt: Date.now()
       };
@@ -987,8 +1012,12 @@
       ordersList.unshift(newOrder);
       await saveOrderToCloud(newOrder);
       manualOrderCard.classList.add("hidden");
+      document.getElementById("mOrderName").value = "";
+      document.getElementById("mOrderPhone").value = "";
+      document.getElementById("mOrderAddress").value = "";
+      document.getElementById("mOrderMeta").value = "";
       renderAdminDashboard();
-      showToast(`手動訂單 ${newOrder.id} 已新增並同步至雲端`, "success");
+      showToast(`已新增訂單 ${orderId}`, "success");
     });
 
     function renderAdminRatesEditor() {
@@ -999,25 +1028,19 @@
       document.getElementById("cfgPlacardFee").value = sur.placardFee;
       document.getElementById("cfgNightFee").value = sur.nightFee;
 
-      const city = document.getElementById("adminRateCitySelect").value;
+      const city = document.getElementById("adminRateCitySelect").value || "桃園市";
       const list = appConfig.rates[city] || [];
       const tbody = document.getElementById("adminRateTableBody");
-      tbody.innerHTML = list.map((item, idx) => `
+      tbody.innerHTML = list.map((row, idx) => `
         <tr>
-          <td class="py-2.5 px-3 font-bold text-slate-900">${item.district}</td>
-          <td class="py-2 px-2 text-center"><input type="number" data-idx="${idx}" data-field="tpe5" value="${item.tpe5}" class="w-24 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
-          <td class="py-2 px-2 text-center"><input type="number" data-idx="${idx}" data-field="tpe9" value="${item.tpe9}" class="w-24 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
-          <td class="py-2 px-2 text-center"><input type="number" data-idx="${idx}" data-field="tsa5" value="${item.tsa5}" class="w-24 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
-          <td class="py-2 px-2 text-center"><input type="number" data-idx="${idx}" data-field="tsa9" value="${item.tsa9}" class="w-24 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+          <td class="py-2.5 px-3 font-bold text-slate-900">${row.district}</td>
+          <td class="py-2.5 px-3 text-center"><input type="number" data-idx="${idx}" data-key="tpe5" value="${row.tpe5}" class="w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold" /></td>
+          <td class="py-2.5 px-3 text-center"><input type="number" data-idx="${idx}" data-key="tpe9" value="${row.tpe9}" class="w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold" /></td>
+          <td class="py-2.5 px-3 text-center"><input type="number" data-idx="${idx}" data-key="tsa5" value="${row.tsa5}" class="w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold" /></td>
+          <td class="py-2.5 px-3 text-center"><input type="number" data-idx="${idx}" data-key="tsa9" value="${row.tsa9}" class="w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold" /></td>
         </tr>
       `).join("");
     }
-
-    document.getElementById("pushLocalToCloudBtn").addEventListener("click", async () => {
-      await saveConfig();
-      for (const ord of ordersList) await saveOrderToCloud(ord);
-      showToast("已將車資與訂單資料推送至雲端！", "success");
-    });
 
     document.getElementById("adminRateCitySelect").addEventListener("change", renderAdminRatesEditor);
 
@@ -1029,48 +1052,60 @@
         placardFee: Number(document.getElementById("cfgPlacardFee").value || 0),
         nightFee: Number(document.getElementById("cfgNightFee").value || 0)
       };
-      const city = document.getElementById("adminRateCitySelect").value;
-      document.querySelectorAll("#adminRateTableBody input[type='number']").forEach((inp) => {
+
+      const city = document.getElementById("adminRateCitySelect").value || "桃園市";
+      document.getElementById("adminRateTableBody").querySelectorAll("input[type='number']").forEach((inp) => {
         const idx = Number(inp.dataset.idx);
-        const field = inp.dataset.field;
+        const key = inp.dataset.key;
         if (appConfig.rates[city] && appConfig.rates[city][idx]) {
-          appConfig.rates[city][idx][field] = Number(inp.value || 0);
+          appConfig.rates[city][idx][key] = Number(inp.value || 0);
         }
       });
+
       await saveConfig();
-      showToast("所有車資費率與加價設定已儲存並同步至前台！", "success");
+      showToast("已儲存所有車資費率與加價設定並同步至雲端！", "success");
     });
 
     document.getElementById("resetDefaultRatesBtn").addEventListener("click", () => {
-      openConfirmModal("還原系統預設價目", "確定要將所有區域車資與加價規則還原為預設值嗎？", async () => {
+      openConfirmModal("還原系統預設價目", "確定要將所有區域車資與加價費率還原為系統預設值嗎？", async () => {
         appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         await saveConfig();
         renderAdminRatesEditor();
-        showToast("已還原系統預設車資表！", "info");
+        showToast("已還原為系統預設價目表", "success");
       });
+    });
+
+    document.getElementById("pushLocalToCloudBtn").addEventListener("click", async () => {
+      if (!cloudReady || !currentUser || !db || !fsOps) {
+        showToast("尚未連線至雲端資料庫，目前為本機快取模式", "error");
+        return;
+      }
+      await saveConfig();
+      for (const ord of ordersList) {
+        await saveOrderToCloud(ord);
+      }
+      showToast(`已將本機 ${ordersList.length} 筆訂單與車資設定推送至雲端！`, "success");
     });
 
     document.getElementById("logoUploadInput").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       if (file.size > 800 * 1024) {
-        showToast("圖片檔案請小於 800KB", "error");
+        showToast("圖片檔案超過 800KB，請選擇較小的圖片檔", "error");
         return;
       }
       const reader = new FileReader();
-      reader.onload = async (ev) => {
-        const dataUrl = ev.target?.result;
-        if (typeof dataUrl === "string") {
-          await saveBrandLogoToCloud(dataUrl);
-          showToast("新品牌 Logo 已上傳並同步至客戶前台！", "success");
-        }
+      reader.onload = async () => {
+        const dataUrl = String(reader.result || "");
+        await saveBrandLogoToCloud(dataUrl);
+        showToast("已更新並同步品牌 Logo！", "success");
       };
       reader.readAsDataURL(file);
     });
 
     document.getElementById("resetLogoBtn").addEventListener("click", async () => {
       await saveBrandLogoToCloud("");
-      showToast("已還原預設品牌標誌", "info");
+      showToast("已還原為預設「遊俠 Youxia」標誌", "info");
     });
 
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
@@ -1087,25 +1122,34 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async (ev) => {
+      reader.onload = async () => {
         try {
-          const parsed = JSON.parse(String(ev.target?.result || "{}"));
+          const parsed = JSON.parse(String(reader.result || "{}"));
           if (parsed && parsed.rates && parsed.surcharges) {
             appConfig = parsed;
             await saveConfig();
             renderAdminRatesEditor();
-            showToast("車資 JSON 備份已成功匯入！", "success");
+            showToast("已匯入車資設定並同步至雲端！", "success");
+          } else {
+            showToast("JSON 格式不正確", "error");
           }
         } catch (_) {
-          showToast("讀取 JSON 檔案失敗", "error");
+          showToast("無法解析 JSON 檔案", "error");
         }
       };
       reader.readAsText(file);
     });
 
     document.getElementById("exportFullCloudBackupBtn").addEventListener("click", () => {
-      const bundle = { exportedAt: new Date().toISOString(), config: appConfig, orders: ordersList };
-      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      let logoData = "";
+      try { logoData = localStorage.getItem(LOCAL_LOGO_KEY) || ""; } catch (_) {}
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        config: appConfig,
+        orders: ordersList,
+        logoData
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1119,66 +1163,77 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async (ev) => {
+      reader.onload = async () => {
         try {
-          const bundle = JSON.parse(String(ev.target?.result || "{}"));
-          if (bundle.config && bundle.config.rates) {
-            appConfig = bundle.config;
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (parsed && parsed.config && Array.isArray(parsed.orders)) {
+            appConfig = parsed.config;
+            ordersList = parsed.orders;
             await saveConfig();
+            for (const ord of ordersList) {
+              await saveOrderToCloud(ord);
+            }
+            if (typeof parsed.logoData === "string") {
+              await saveBrandLogoToCloud(parsed.logoData);
+            }
+            renderAdminDashboard();
+            showToast("已從備份檔完整還原並同步至雲端！", "success");
+          } else {
+            showToast("備份檔格式不符", "error");
           }
-          if (Array.isArray(bundle.orders)) {
-            ordersList = bundle.orders;
-            saveLocalOrders();
-            for (const ord of ordersList) await saveOrderToCloud(ord);
-          }
-          renderAdminDashboard();
-          showToast("已從備份檔完整還原！", "success");
         } catch (_) {
-          showToast("備份檔格式不正確", "error");
+          showToast("讀取備份檔失敗", "error");
         }
       };
       reader.readAsText(file);
     });
 
-    function renderAdminRevenueReport() {
+    function getDailyRevenueSummary() {
       const validStatuses = ["待確認", "已派車", "已完成"];
       const map = {};
       ordersList.forEach((o) => {
         if (!validStatuses.includes(o.status)) return;
         const d = o.date || "未指定日期";
-        if (!map[d]) map[d] = { trips: 0, car5: 0, car9: 0, completedRev: 0, totalRev: 0 };
-        map[d].trips += 1;
-        if (String(o.carType || "").includes("五")) map[d].car5 += 1;
-        else map[d].car9 += 1;
+        if (!map[d]) {
+          map[d] = { date: d, count: 0, c5: 0, c9: 0, paidRev: 0, totalRev: 0 };
+        }
+        map[d].count += 1;
+        if (String(o.carType || "").includes("五")) map[d].c5 += 1;
+        else map[d].c9 += 1;
         const amt = Number(o.amount || 0);
-        if (o.status === "已完成") map[d].completedRev += amt;
         map[d].totalRev += amt;
+        if (o.status === "已完成") map[d].paidRev += amt;
       });
+      return Object.values(map).sort((a, b) => b.date.localeCompare(a.date));
+    }
 
-      const dates = Object.keys(map).sort((a, b) => b.localeCompare(a));
-      document.getElementById("adminRevenueTableBody").innerHTML = dates.map((d) => `
-        <tr>
-          <td class="py-3 px-4 font-extrabold text-slate-900">${d}</td>
-          <td class="py-3 px-4 text-center font-bold">${map[d].trips} 趟</td>
-          <td class="py-3 px-4 text-center">${map[d].car5} 趟</td>
-          <td class="py-3 px-4 text-center">${map[d].car9} 趟</td>
-          <td class="py-3 px-4 text-center text-emerald-700 font-bold">${formatCurrency(map[d].completedRev)}</td>
-          <td class="py-3 px-4 text-right font-black text-slate-900">${formatCurrency(map[d].totalRev)}</td>
+    function renderAdminRevenueReport() {
+      const rows = getDailyRevenueSummary();
+      const tbody = document.getElementById("adminRevenueTableBody");
+      tbody.innerHTML = rows.map((r) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-bold text-slate-900">${r.date}</td>
+          <td class="py-3 px-4 text-center font-semibold">${r.count} 趟</td>
+          <td class="py-3 px-4 text-center">${r.c5} 趟</td>
+          <td class="py-3 px-4 text-center">${r.c9} 趟</td>
+          <td class="py-3 px-4 text-center text-emerald-700 font-bold">${formatCurrency(r.paidRev)}</td>
+          <td class="py-3 px-4 text-right font-black text-slate-900">${formatCurrency(r.totalRev)}</td>
         </tr>
       `).join("") || `<tr><td colspan="6" class="py-6 text-center text-slate-400">尚無有效營收資料</td></tr>`;
     }
 
     document.getElementById("exportRevenueCsvBtn").addEventListener("click", () => {
-      const rows = [["訂單編號", "用車日期", "時間", "客戶姓名", "電話", "服務類型", "機場", "接送區域", "車型", "地址", "加購備註", "金額", "狀態"]];
-      ordersList.forEach((o) => {
-        rows.push([o.id, o.date, o.time, o.customerName, o.customerPhone, o.serviceType, o.airport, `${o.city} ${o.district}`, o.carType, o.address, o.notes, o.amount, o.status]);
+      const rows = getDailyRevenueSummary();
+      const csvRows = [["用車日期", "有效趟次", "五人座趟次", "九人座趟次", "已完工實收", "當日總營收"]];
+      rows.forEach((r) => {
+        csvRows.push([r.date, r.count, r.c5, r.c9, r.paidRev, r.totalRev]);
       });
-      const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const csv = "\uFEFF" + csvRows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `遊俠親子機場接送_營運報表_${getDateOffset(0)}.csv`;
+      a.download = `遊俠每日營收報表_${getDateOffset(0)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
