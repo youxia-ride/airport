@@ -448,7 +448,7 @@
                 </div>
 
                 <div>
-                  <label for="rideHourSelect" class="block text-xs font-bold text-slate-700 mb-1">上車時間*（23:00–06:00 自動計夜間 +$150）</label>
+                  <label for="rideHourSelect" class="block text-xs font-bold text-slate-700 mb-1">上車時間*(接機請填寫班機降落時間)（23:00–06:00 自動計夜間 +$150）</label>
                   <div class="grid grid-cols-2 gap-2">
                     <select id="rideHourSelect" aria-label="小時（24小時制）" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold focus:border-amber-500 outline-none"></select>
                     <select id="rideMinuteSelect" aria-label="分鐘" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold focus:border-amber-500 outline-none"></select>
@@ -540,7 +540,7 @@
 
             <div class="space-y-2.5">
               <button type="button" id="submitOrderBtn" class="w-full py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-slate-950 font-black text-sm sm:text-base shadow-sm transition">
-                一鍵複製送出線上預約單(請複製貼在line官方帳號)
+                送出線上預約單
               </button>
 
               <button type="button" id="copyQuoteBtn" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
@@ -555,6 +555,9 @@
               <span>線上預約申請已送出！</span>
             </div>
             <div id="bookingSuccessInfo" class="text-xs text-emerald-900 space-y-1 bg-white/80 rounded-xl p-3 border border-emerald-200"></div>
+            <button type="button" id="copySuccessOrderBtn" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs sm:text-sm transition shadow-xs">
+              複製預約單號與明細
+            </button>
             <a href="https://lin.ee/6LxJBnB" target="_blank" rel="noopener noreferrer" class="line-btn w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm text-center block shadow-xs">
               立即前往官方 LINE 通知客服加速確認 →
             </a>
@@ -597,7 +600,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 text-xs">
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
             <div class="font-extrabold text-slate-800 mb-1">接機與夜間加價規則</div>
-            <p class="text-slate-600 leading-relaxed">接機加收 <span id="rulePickup" class="font-bold text-amber-700">NT$ 100</span>、夜間 (23:00–06:00) 加收 <span id="ruleNight" class="font-bold text-amber-700">NT$ 150</span>；同時符合享「早出晚歸也是很累的」優惠 <span class="font-bold text-emerald-700">-NT$ 50</span>（實收 +NT$ 200）。</p>
+            <p id="rulePickupNightText" class="text-slate-600 leading-relaxed">接機加收 <span id="rulePickup" class="font-bold text-amber-700">NT$ 100</span>、夜間 (23:00–06:00) 加收 <span id="ruleNight" class="font-bold text-amber-700">NT$ 150</span>；同時符合享「早出晚歸也是很累的」優惠 <span class="font-bold text-emerald-700">-NT$ 50</span>。</p>
           </div>
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
             <div class="font-extrabold text-slate-800 mb-1">兒童安全座椅／增高墊</div>
@@ -608,8 +611,8 @@
             <p class="text-slate-600 leading-relaxed">同行政區加點 <span id="ruleSameStop" class="font-bold text-amber-700">NT$ 150</span>／點，跨行政區 <span id="ruleCrossStop" class="font-bold text-amber-700">NT$ 300</span>／點。</p>
           </div>
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-            <div class="font-extrabold text-slate-800 mb-1">舉牌接機與高消費優惠</div>
-            <p class="text-slate-600 leading-relaxed">舉牌接機單趟加收 <span id="rulePlacard" class="font-bold text-amber-700">NT$ 200</span>；單程滿 NT$ 2,000 以上再享「感謝乾爹支持遊俠活下去」優惠 <span class="font-bold text-emerald-700">-NT$ 50</span>。</p>
+            <div class="font-extrabold text-slate-800 mb-1">舉牌接機與專屬優惠</div>
+            <p id="rulePromoText" class="text-slate-600 leading-relaxed">舉牌接機單趟加收 <span id="rulePlacard" class="font-bold text-amber-700">NT$ 200</span>；單程滿 NT$ 2,000 以上再享「感謝乾爹支持遊俠活下去」優惠 <span class="font-bold text-emerald-700">-NT$ 50</span>。</p>
           </div>
           <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-3.5">
             <div class="font-extrabold text-rose-900 mb-1">2027春節期間加價</div>
@@ -694,64 +697,99 @@
         crossStopFee: 300,
         placardFee: 200
       },
+      discounts: {
+        earlyLateEnabled: true,
+        earlyLateName: "早出晚歸也是很累的",
+        earlyLateAmount: 50,
+        sponsorEnabled: true,
+        sponsorName: "感謝乾爹支持遊俠活下去",
+        sponsorThreshold: 2000,
+        sponsorAmount: 50,
+        customPromoEnabled: false,
+        customPromoName: "限時預約加碼優惠",
+        customPromoThreshold: 0,
+        customPromoAmount: 100
+      },
       rates: {
         "桃園市": [
-          { district: "大園區", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
-          { district: "蘆竹區", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
-          { district: "桃園區", tpe5: 800, tpe9: 1200, tsa5: 1000, tsa9: 1500 },
-          { district: "龜山區", tpe5: 800, tpe9: 1200, tsa5: 1000, tsa9: 1500 },
-          { district: "中壢區", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
-          { district: "平鎮區", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
-          { district: "八德區", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
-          { district: "觀音區", tpe5: 900, tpe9: 1250, tsa5: 1400, tsa9: 1900 },
-          { district: "新屋區", tpe5: 900, tpe9: 1250, tsa5: 1400, tsa9: 1900 },
-          { district: "楊梅區", tpe5: 950, tpe9: 1300, tsa5: 1400, tsa9: 1900 },
-          { district: "龍潭區", tpe5: 1000, tpe9: 1400, tsa5: 1500, tsa9: 2000 },
-          { district: "大溪區", tpe5: 1000, tpe9: 1400, tsa5: 1500, tsa9: 2000 }
+          { district: "大園區", price5: 700, price9: 1100, tsaPrice5: 1000, tsaPrice9: 1500 },
+          { district: "蘆竹區", price5: 700, price9: 1100, tsaPrice5: 1000, tsaPrice9: 1500 },
+          { district: "桃園區", price5: 800, price9: 1200, tsaPrice5: 1000, tsaPrice9: 1500 },
+          { district: "龜山區", price5: 800, price9: 1200, tsaPrice5: 1000, tsaPrice9: 1500 },
+          { district: "中壢區", price5: 850, price9: 1250, tsaPrice5: 1100, tsaPrice9: 1600 },
+          { district: "平鎮區", price5: 850, price9: 1250, tsaPrice5: 1100, tsaPrice9: 1600 },
+          { district: "八德區", price5: 850, price9: 1250, tsaPrice5: 1100, tsaPrice9: 1600 },
+          { district: "觀音區", price5: 900, price9: 1250, tsaPrice5: 1400, tsaPrice9: 1900 },
+          { district: "新屋區", price5: 900, price9: 1250, tsaPrice5: 1400, tsaPrice9: 1900 },
+          { district: "楊梅區", price5: 950, price9: 1300, tsaPrice5: 1400, tsaPrice9: 1900 },
+          { district: "龍潭區", price5: 1000, price9: 1400, tsaPrice5: 1500, tsaPrice9: 2000 },
+          { district: "大溪區", price5: 1000, price9: 1400, tsaPrice5: 1500, tsaPrice9: 2000 }
         ],
         "新竹縣市": [
-          { district: "湖口鄉", tpe5: 1100, tpe9: 1600, tsa5: 1650, tsa9: 2100 },
-          { district: "新豐鄉", tpe5: 1100, tpe9: 1600, tsa5: 1650, tsa9: 2100 },
-          { district: "竹北市", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
-          { district: "新埔鎮", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
-          { district: "新竹市東區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250 },
-          { district: "新竹市北區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250 },
-          { district: "新竹市香山區", tpe5: 1300, tpe9: 1700, tsa5: 1800, tsa9: 2250 },
-          { district: "芎林鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
-          { district: "竹東鎮", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
-          { district: "寶山鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
-          { district: "關西鎮", tpe5: 1250, tpe9: 1750, tsa5: 1700, tsa9: 2200 }
+          { district: "湖口鄉", price5: 1100, price9: 1600, tsaPrice5: 1650, tsaPrice9: 2100 },
+          { district: "新豐鄉", price5: 1100, price9: 1600, tsaPrice5: 1650, tsaPrice9: 2100 },
+          { district: "竹北市", price5: 1200, price9: 1700, tsaPrice5: 1700, tsaPrice9: 2200 },
+          { district: "新埔鎮", price5: 1200, price9: 1700, tsaPrice5: 1700, tsaPrice9: 2200 },
+          { district: "新竹市東區", price5: 1200, price9: 1700, tsaPrice5: 1700, tsaPrice9: 2250 },
+          { district: "新竹市北區", price5: 1200, price9: 1700, tsaPrice5: 1700, tsaPrice9: 2250 },
+          { district: "新竹市香山區", price5: 1300, price9: 1700, tsaPrice5: 1800, tsaPrice9: 2250 },
+          { district: "芎林鄉", price5: 1400, price9: 1850, tsaPrice5: 1850, tsaPrice9: 2300 },
+          { district: "竹東鎮", price5: 1400, price9: 1850, tsaPrice5: 1850, tsaPrice9: 2300 },
+          { district: "寶山鄉", price5: 1400, price9: 1850, tsaPrice5: 1850, tsaPrice9: 2300 },
+          { district: "關西鎮", price5: 1250, price9: 1750, tsaPrice5: 1700, tsaPrice9: 2200 }
         ],
         "苗栗縣": [
-          { district: "竹南鎮", tpe5: 1450, tpe9: 1950, tsa5: 2050, tsa9: 2550 },
-          { district: "頭份市", tpe5: 1450, tpe9: 1950, tsa5: 2050, tsa9: 2550 },
-          { district: "造橋鄉", tpe5: 1600, tpe9: 2100, tsa5: 2200, tsa9: 2700 },
-          { district: "後龍鎮", tpe5: 1600, tpe9: 2100, tsa5: 2200, tsa9: 2700 },
-          { district: "苗栗市", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
-          { district: "頭屋鄉", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
-          { district: "公館鄉", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
-          { district: "三灣鄉", tpe5: 1750, tpe9: 2250, tsa5: 2350, tsa9: 2850 },
-          { district: "南庄鄉（市區）", tpe5: 1750, tpe9: 2250, tsa5: 2350, tsa9: 2850 },
-          { district: "銅鑼鄉", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
-          { district: "西湖鄉", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
-          { district: "通霄鎮", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
-          { district: "三義鄉", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
-          { district: "苑裡鎮", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
-          { district: "大湖鄉", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
-          { district: "獅潭鄉", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 },
-          { district: "卓蘭鎮", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 },
-          { district: "泰安鄉（溫泉區）", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 }
+          { district: "竹南鎮", price5: 1650, price9: 2200, tsaPrice5: 2200, tsaPrice9: 2800 },
+          { district: "頭份市", price5: 1650, price9: 2200, tsaPrice5: 2200, tsaPrice9: 2800 },
+          { district: "苗栗市", price5: 1850, price9: 2450, tsaPrice5: 2450, tsaPrice9: 3100 },
+          { district: "後龍鎮", price5: 1850, price9: 2450, tsaPrice5: 2450, tsaPrice9: 3100 },
+          { district: "造橋鄉", price5: 1850, price9: 2450, tsaPrice5: 2450, tsaPrice9: 3100 },
+          { district: "頭屋鄉", price5: 1950, price9: 2600, tsaPrice5: 2600, tsaPrice9: 3250 },
+          { district: "公館鄉", price5: 2050, price9: 2750, tsaPrice5: 2750, tsaPrice9: 3400 },
+          { district: "銅鑼鄉", price5: 2150, price9: 2850, tsaPrice5: 2850, tsaPrice9: 3500 },
+          { district: "三義鄉", price5: 2250, price9: 3000, tsaPrice5: 3000, tsaPrice9: 3650 },
+          { district: "苑裡鎮", price5: 2250, price9: 3000, tsaPrice5: 3000, tsaPrice9: 3650 },
+          { district: "通霄鎮", price5: 2200, price9: 2950, tsaPrice5: 2950, tsaPrice9: 3600 }
         ]
       }
     };
 
-    function getDateOffset(daysOffset = 0) {
-      const d = new Date();
-      d.setDate(d.getDate() + daysOffset);
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      return `${yyyy}-${mm}-${dd}`;
+    // 將合併的行政區字串拆分為獨立行政區，方便客戶精準選取
+    function expandIndependentDistricts(rawRates) {
+      const source = rawRates && typeof rawRates === "object" ? rawRates : DEFAULT_CONFIG.rates;
+      const result = {};
+      let changed = false;
+      Object.keys(DEFAULT_CONFIG.rates).forEach((city) => {
+        const list = Array.isArray(source[city]) ? source[city] : DEFAULT_CONFIG.rates[city];
+        const expanded = [];
+        list.forEach((row) => {
+          if (!row || typeof row !== "object") return;
+          const distStr = String(row.district || "").trim();
+          const parts = distStr.split(/[、,]/).map((s) => s.trim()).filter(Boolean);
+          if (parts.length > 1) {
+            changed = true;
+            parts.forEach((p) => {
+              expanded.push({
+                district: p,
+                price5: Number(row.price5 || 0),
+                price9: Number(row.price9 || 0),
+                tsaPrice5: Number(row.tsaPrice5 || 0),
+                tsaPrice9: Number(row.tsaPrice9 || 0)
+              });
+            });
+          } else {
+            expanded.push({
+              district: distStr,
+              price5: Number(row.price5 || 0),
+              price9: Number(row.price9 || 0),
+              tsaPrice5: Number(row.tsaPrice5 || 0),
+              tsaPrice9: Number(row.tsaPrice9 || 0)
+            });
+          }
+        });
+        result[city] = expanded;
+      });
+      return { rates: result, changed };
     }
 
     function normalizeConfig(cfg) {
@@ -759,27 +797,23 @@
       if (!cfg || typeof cfg !== "object") return base;
       const sur = Object.assign({}, base.surcharges, cfg.surcharges || {});
       if (typeof sur.pickupFee !== "number") sur.pickupFee = 100;
+      const disc = Object.assign({}, base.discounts, cfg.discounts || {});
       const rates = expandIndependentDistricts(cfg.rates || base.rates).rates;
-      return { surcharges: sur, rates };
-    }
-
-    function saveLocalConfig() {
-      try { localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(appConfig)); } catch (_) {}
+      return { surcharges: sur, discounts: disc, rates };
     }
 
     function loadLocalConfig() {
       try {
         const raw = localStorage.getItem(LOCAL_CONFIG_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.rates && parsed.surcharges) return normalizeConfig(parsed);
-        }
+        if (raw) return normalizeConfig(JSON.parse(raw));
       } catch (_) {}
       return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     }
 
-    function saveLocalOrders() {
-      try { localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersList)); } catch (_) {}
+    function saveLocalConfig() {
+      try {
+        localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(appConfig));
+      } catch (_) {}
     }
 
     function loadLocalOrders() {
@@ -793,106 +827,59 @@
       return [];
     }
 
-    function applyBrandLogo(customSrc) {
-      const imgEl = document.getElementById("headerLogoImg");
-      const svgEl = document.getElementById("headerLogoSvg");
-      if (customSrc) {
-        if (imgEl) { imgEl.src = customSrc; imgEl.classList.remove("hidden"); }
-        if (svgEl) svgEl.classList.add("hidden");
-      } else {
-        if (imgEl) imgEl.classList.add("hidden");
-        if (svgEl) svgEl.classList.remove("hidden");
-      }
-    }
-
-    function initBrandLogo() {
-      let savedLogo = "";
-      try { savedLogo = localStorage.getItem(LOCAL_LOGO_KEY) || ""; } catch (_) {}
-      applyBrandLogo(savedLogo || null);
-    }
-
-    const SPLIT_DISTRICT_MAP = {
-      "大園區、蘆竹區": ["大園區", "蘆竹區"],
-      "桃園區、龜山區": ["桃園區", "龜山區"],
-      "中壢區、平鎮區、八德區": ["中壢區", "平鎮區", "八德區"],
-      "觀音區、新屋區": ["觀音區", "新屋區"],
-      "龍潭區、大溪區": ["龍潭區", "大溪區"],
-      "湖口鄉、新豐鄉": ["湖口鄉", "新豐鄉"],
-      "竹北市、新埔鎮": ["竹北市", "新埔鎮"],
-      "新竹市（東區、北區、香山區）": ["新竹市東區", "新竹市北區", "新竹市香山區"],
-      "芎林鄉、竹東鎮、寶山鄉": ["芎林鄉", "竹東鎮", "寶山鄉"],
-      "竹南鎮、頭份市": ["竹南鎮", "頭份市"],
-      "造橋鄉、後龍鎮": ["造橋鄉", "後龍鎮"],
-      "苗栗市、頭屋鄉、公館鄉": ["苗栗市", "頭屋鄉", "公館鄉"],
-      "三灣鄉、南庄鄉（市區）": ["三灣鄉", "南庄鄉（市區）"],
-      "銅鑼鄉、西湖鄉、通霄鎮": ["銅鑼鄉", "西湖鄉", "通霄鎮"],
-      "三義鄉、苑裡鎮、大湖鄉": ["三義鄉", "苑裡鎮", "大湖鄉"],
-      "獅潭鄉、卓蘭鎮、泰安鄉（溫泉區）": ["獅潭鄉", "卓蘭鎮", "泰安鄉（溫泉區）"]
-    };
-
-    function expandIndependentDistricts(ratesObj) {
-      let changed = false;
-      const result = {};
-      Object.entries(ratesObj || {}).forEach(([city, list]) => {
-        if (!Array.isArray(list)) {
-          result[city] = [];
-          return;
-        }
-        const expanded = [];
-        list.forEach((item) => {
-          const distName = String(item.district || "").trim();
-          if (!distName || distName.includes("復興區")) {
-            changed = true;
-            return;
-          }
-          if (SPLIT_DISTRICT_MAP[distName]) {
-            changed = true;
-            SPLIT_DISTRICT_MAP[distName].forEach((singleDist) => {
-              expanded.push({
-                district: singleDist,
-                tpe5: Number(item.tpe5 || 0),
-                tpe9: Number(item.tpe9 || 0),
-                tsa5: Number(item.tsa5 || 0),
-                tsa9: Number(item.tsa9 || 0)
-              });
-            });
-          } else {
-            expanded.push({
-              district: distName,
-              tpe5: Number(item.tpe5 || 0),
-              tpe9: Number(item.tpe9 || 0),
-              tsa5: Number(item.tsa5 || 0),
-              tsa9: Number(item.tsa9 || 0)
-            });
-          }
-        });
-        result[city] = expanded;
-      });
-      return { rates: result, changed };
+    function saveLocalOrders() {
+      try {
+        localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersList));
+      } catch (_) {}
     }
 
     let appConfig = loadLocalConfig();
     let ordersList = loadLocalOrders();
+    let activePubCity = "桃園市";
+    let lastSubmittedOrderText = "";
 
-    let state = {
+    const state = {
       infantSeats: 1,
       boosterSeats: 0,
       sameStops: 0,
-      crossStops: 0,
-      publicCity: "桃園市"
+      crossStops: 0
     };
 
-    function showToast(message, type = "info") {
+    const serviceTypeSelect = document.getElementById("serviceTypeSelect");
+    const airportSelect = document.getElementById("airportSelect");
+    const citySelect = document.getElementById("citySelect");
+    const districtSelect = document.getElementById("districtSelect");
+    const placardCheck = document.getElementById("placardCheck");
+    const rideDateInput = document.getElementById("rideDateInput");
+    const rideHourSelect = document.getElementById("rideHourSelect");
+    const rideMinuteSelect = document.getElementById("rideMinuteSelect");
+    const rideTimeInput = document.getElementById("rideTimeInput");
+
+    function formatCurrency(val) {
+      return "NT$ " + Number(val || 0).toLocaleString("zh-TW");
+    }
+
+    function todayISO() {
+      const now = new Date();
+      const tzOffset = now.getTimezoneOffset() * 60000;
+      return new Date(now - tzOffset).toISOString().slice(0, 10);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg, type = "info") {
       const container = document.getElementById("toastContainer");
       if (!container) return;
       const el = document.createElement("div");
-      const colors = {
-        success: "bg-emerald-600 text-white",
-        error: "bg-rose-600 text-white",
-        info: "bg-slate-900 text-white"
-      };
-      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold transition-all duration-300 pointer-events-auto`;
-      el.textContent = message;
+      const bg = type === "error" ? "bg-rose-600" : (type === "success" ? "bg-emerald-700" : "bg-slate-900");
+      el.className = `${bg} text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-xl shadow-lg pointer-events-auto transition-all`;
+      el.textContent = msg;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = "0";
@@ -900,288 +887,103 @@
       }, 3200);
     }
 
-    function formatCurrency(val) {
-      return "NT$ " + Number(val || 0).toLocaleString("zh-TW");
+    function isNightTime24h() {
+      const timeStr = rideTimeInput ? rideTimeInput.value : "08:00";
+      const [hStr, mStr] = (timeStr || "08:00").split(":");
+      const h = Number(hStr || 0);
+      const m = Number(mStr || 0);
+      if (h === 23) return true;
+      if (h >= 0 && h < 6) return true;
+      if (h === 6 && m === 0) return true;
+      return false;
     }
 
-    function copyToClipboard(text) {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand("copy");
-        document.body.removeChild(ta);
-        return ok;
-      } catch (e) {
-        return false;
+    function initTimeSelectors() {
+      if (rideDateInput && !rideDateInput.value) {
+        rideDateInput.value = todayISO();
       }
-    }
-
-    async function saveOrderToCloud(orderObj) {
-      saveLocalOrders();
-      if (!cloudReady || !currentUser || !db || !fsOps || !orderObj || !orderObj.id) return;
-      try {
-        const orderRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderObj.id);
-        await fsOps.setDoc(orderRef, Object.assign({}, orderObj, { updatedAt: Date.now() }));
-      } catch (err) {
-        console.error("儲存訂單至雲端失敗:", err);
+      if (rideHourSelect && !rideHourSelect.options.length) {
+        for (let h = 0; h < 24; h++) {
+          const val = String(h).padStart(2, "0");
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = `${val} 時`;
+          if (val === "08") opt.selected = true;
+          rideHourSelect.appendChild(opt);
+        }
       }
-    }
-
-    function cleanupCloudListeners() {
-      activeUnsubscribers.forEach((unsub) => {
-        try { if (typeof unsub === "function") unsub(); } catch (_) {}
-      });
-      activeUnsubscribers = [];
-    }
-
-    function startCloudListeners() {
-      if (!db || !currentUser || !fsOps) return;
-      cleanupCloudListeners();
-
-      const handlePermError = (err) => {
-        if (err && err.code === "permission-denied") {
-          cleanupCloudListeners();
-          cloudReady = false;
-          updateSyncBadge("需開啟 Firestore 規則（目前用本機）", false);
-        } else {
-          console.warn("雲端監聽中斷:", err);
-        }
-      };
-
-      const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
-      const unsubConfig = fsOps.onSnapshot(configRef, { includeMetadataChanges: false }, (snap) => {
-        if (snap.exists() && snap.data().payload) {
-          try {
-            const remoteCfg = JSON.parse(snap.data().payload);
-            if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
-              appConfig = normalizeConfig(remoteCfg);
-              saveLocalConfig();
-              const prevCity = citySelect.value || "新竹縣市";
-              const prevDistIdx = districtSelect.value || "0";
-              initClientSelectors();
-              if (appConfig.rates[prevCity]) {
-                citySelect.value = prevCity;
-                populateDistricts(prevCity);
-                if (districtSelect.options[Number(prevDistIdx)]) {
-                  districtSelect.value = prevDistIdx;
-                }
-              }
-              updateCalculator();
-              renderPublicRateTable();
-            }
-          } catch (e) {
-            console.error("解析雲端車資設定失敗:", e);
-          }
-        }
-      }, handlePermError);
-      activeUnsubscribers.push(unsubConfig);
-
-      const logoRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
-      const unsubLogo = fsOps.onSnapshot(logoRef, (snap) => {
-        if (snap.exists()) {
-          const data = snap.data().logoData || "";
-          try { localStorage.setItem(LOCAL_LOGO_KEY, data); } catch (_) {}
-          applyBrandLogo(data || null);
-        }
-      }, handlePermError);
-      activeUnsubscribers.push(unsubLogo);
-    }
-
-    async function forcePullAndKeepAlive(showNotify = false) {
-      if (!cloudReady || !currentUser || !db || !fsOps) {
-        if (showNotify) showToast("目前為本機快取模式", "info");
-        return;
-      }
-      try {
-        updateSyncBadge("高速同步更新中...", true);
-        const cfgSnap = await fsOps.getDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config"));
-        if (cfgSnap.exists() && cfgSnap.data().payload) {
-          const remoteCfg = JSON.parse(cfgSnap.data().payload);
-          if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
-            appConfig = normalizeConfig(remoteCfg);
-            saveLocalConfig();
-            const prevCity = citySelect.value || "新竹縣市";
-            const prevDistIdx = districtSelect.value || "0";
-            initClientSelectors();
-            if (appConfig.rates[prevCity]) {
-              citySelect.value = prevCity;
-              populateDistricts(prevCity);
-              if (districtSelect.options[Number(prevDistIdx)]) {
-                districtSelect.value = prevDistIdx;
-              }
-            }
-            updateCalculator();
-            renderPublicRateTable();
-          }
-        }
-        const nowTime = new Date().toTimeString().slice(0, 5);
-        updateSyncBadge(`雲端即時保持連線 (${nowTime})`, true);
-        if (showNotify) showToast("已更新最新雲端車資表！", "success");
-      } catch (e) {
-        startCloudListeners();
-      }
-    }
-
-    function startKeepAliveEngine() {
-      if (keepAliveTimer) clearInterval(keepAliveTimer);
-      keepAliveTimer = setInterval(() => {
-        if (document.visibilityState === "visible" && cloudReady) {
-          forcePullAndKeepAlive(false);
-        }
-      }, 20000);
-
-      const badgeBtn = document.getElementById("cloudSyncBadge");
-      if (badgeBtn) {
-        badgeBtn.addEventListener("click", () => {
-          if (cloudReady) {
-            startCloudListeners();
-            forcePullAndKeepAlive(true);
-          } else {
-            showToast("目前為本機快取模式", "info");
-          }
+      if (rideMinuteSelect && !rideMinuteSelect.options.length) {
+        ["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"].forEach((m) => {
+          const opt = document.createElement("option");
+          opt.value = m;
+          opt.textContent = `${m} 分`;
+          rideMinuteSelect.appendChild(opt);
         });
       }
-    }
-
-    async function initCloudSync() {
-      startKeepAliveEngine();
-      try {
-        const [appMod, authMod, fsMod] = await Promise.all([
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
-        ]);
-        fsOps = fsMod;
-        const app = appMod.initializeApp(EMBEDDED_SITE_FIREBASE_CONFIG, "youxia-client-" + Date.now());
-        db = fsMod.getFirestore(app);
-        auth = authMod.getAuth(app);
-        const cred = await authMod.signInAnonymously(auth);
-        currentUser = cred.user;
-
-        if (currentUser) {
-          cloudReady = true;
-          updateSyncBadge("雲端即時保持連線", true);
-          startCloudListeners();
+      const syncTime = () => {
+        if (rideTimeInput && rideHourSelect && rideMinuteSelect) {
+          rideTimeInput.value = `${rideHourSelect.value}:${rideMinuteSelect.value}`;
         }
-      } catch (err) {
-        console.error("雲端初始化失敗:", err);
-        updateSyncBadge("本機快取模式", false);
-      }
+        updateQuoteUI();
+      };
+      if (rideHourSelect) rideHourSelect.addEventListener("change", syncTime);
+      if (rideMinuteSelect) rideMinuteSelect.addEventListener("change", syncTime);
     }
 
-    // ==================== 前台：表單元件與即時試算 ====================
-    const serviceTypeSelect = document.getElementById("serviceTypeSelect");
-    const airportSelect = document.getElementById("airportSelect");
-    const citySelect = document.getElementById("citySelect");
-    const districtSelect = document.getElementById("districtSelect");
-    const placardCheck = document.getElementById("placardCheck");
-    const rideDateInput = document.getElementById("rideDateInput");
-    const rideTimeInput = document.getElementById("rideTimeInput");
-    const rideHourSelect = document.getElementById("rideHourSelect");
-    const rideMinuteSelect = document.getElementById("rideMinuteSelect");
-
-    function isNightTime24h() {
-      const hh = Number((rideHourSelect && rideHourSelect.value) || (rideTimeInput && rideTimeInput.value.split(":")[0]) || 8);
-      return hh >= 23 || hh < 6;
-    }
-
-    function init24HourTimeSelectors() {
-      const hoursHtml = Array.from({ length: 24 }, (_, i) => {
-        const val = String(i).padStart(2, "0");
-        return `<option value="${val}">${val} 時</option>`;
-      }).join("");
-      const minsHtml = Array.from({ length: 12 }, (_, i) => {
-        const val = String(i * 5).padStart(2, "0");
-        return `<option value="${val}">${val} 分</option>`;
-      }).join("");
-
-      if (rideHourSelect && rideMinuteSelect) {
-        rideHourSelect.innerHTML = hoursHtml;
-        rideMinuteSelect.innerHTML = minsHtml;
-        rideHourSelect.value = "08";
-        rideMinuteSelect.value = "00";
-        if (rideTimeInput) rideTimeInput.value = "08:00";
-      }
-    }
-
-    init24HourTimeSelectors();
-    if (rideDateInput) {
-      rideDateInput.value = getDateOffset(1);
-      rideDateInput.addEventListener("change", updateCalculator);
-      rideDateInput.addEventListener("input", updateCalculator);
-    }
-
-    const applyCnyBtn = document.getElementById("applyCnyDemoDateBtn");
-    if (applyCnyBtn && rideDateInput) {
-      applyCnyBtn.addEventListener("click", () => {
-        rideDateInput.value = CNY_2027_START;
-        updateCalculator();
-        rideDateInput.scrollIntoView({ behavior: "smooth", block: "center" });
-        showToast("已將用車日期切換至 2027/02/02（春節加價期間）", "info");
-      });
-    }
-
-    function syncRideTime24h() {
-      const hh = rideHourSelect.value || "08";
-      const mm = rideMinuteSelect.value || "00";
-      rideTimeInput.value = `${hh}:${mm}`;
-      updateCalculator();
-    }
-
-    if (rideHourSelect) rideHourSelect.addEventListener("change", syncRideTime24h);
-    if (rideMinuteSelect) rideMinuteSelect.addEventListener("change", syncRideTime24h);
-
-    function populateDistricts(city) {
-      const list = appConfig.rates[city] || [];
-      districtSelect.innerHTML = list
-        .map((item, idx) => `<option value="${idx}">${item.district}</option>`)
-        .join("");
-    }
-
-    function initClientSelectors() {
-      const cities = Object.keys(appConfig.rates);
+    function populateCityAndDistricts(preserveSelection = false) {
+      const prevCity = citySelect.value;
+      const prevDistIdx = districtSelect.value;
+      const cities = Object.keys(appConfig.rates || DEFAULT_CONFIG.rates);
       citySelect.innerHTML = cities.map((c) => `<option value="${c}">${c}</option>`).join("");
-      if (cities.includes("新竹縣市")) {
+      if (preserveSelection && cities.includes(prevCity)) {
+        citySelect.value = prevCity;
+      } else if (cities.includes("新竹縣市")) {
         citySelect.value = "新竹縣市";
       }
-      populateDistricts(citySelect.value);
-      const hsinchuList = appConfig.rates["新竹縣市"] || [];
-      const zhubeiIdx = hsinchuList.findIndex((x) => x.district === "竹北市");
-      if (zhubeiIdx >= 0 && citySelect.value === "新竹縣市") {
-        districtSelect.value = String(zhubeiIdx);
-      }
+      populateDistricts(citySelect.value, preserveSelection ? prevDistIdx : null);
     }
 
-    function getSelectedCarType() {
-      const checked = document.querySelector('input[name="carType"]:checked');
-      return checked ? checked.value : "九人座";
+    function populateDistricts(city, preferredIdxOrName = null) {
+      const list = (appConfig.rates && appConfig.rates[city]) || [];
+      districtSelect.innerHTML = list.map((item, idx) => `<option value="${idx}">${item.district}</option>`).join("");
+      if (preferredIdxOrName !== null) {
+        if (typeof preferredIdxOrName === "string" && isNaN(Number(preferredIdxOrName))) {
+          const found = list.findIndex((x) => x.district === preferredIdxOrName);
+          if (found >= 0) districtSelect.value = String(found);
+        } else if (list[Number(preferredIdxOrName)]) {
+          districtSelect.value = String(preferredIdxOrName);
+        }
+      } else if (city === "新竹縣市") {
+        const zbIdx = list.findIndex((x) => x.district === "竹北市");
+        if (zbIdx >= 0) districtSelect.value = String(zbIdx);
+      }
     }
 
     function calculateQuote() {
       const city = citySelect.value || "新竹縣市";
-      const list = appConfig.rates[city] || [];
-      const idx = Math.min(Math.max(0, Number(districtSelect.value || 0)), Math.max(0, list.length - 1));
-      const row = list[idx] || { district: "竹北市", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 };
+      const list = (appConfig.rates && appConfig.rates[city]) || DEFAULT_CONFIG.rates["新竹縣市"];
+      const idx = Math.min(list.length - 1, Math.max(0, Number(districtSelect.value || 0)));
+      const row = list[idx] || list[0];
 
       const airportCode = airportSelect.value || "TPE";
-      const airportText = airportSelect.options[airportSelect.selectedIndex]?.text || "桃園國際機場 (TPE)";
+      const airportText = airportSelect.options[airportSelect.selectedIndex]?.text || "桃園國際機場第一航廈 (TPE)";
       const serviceType = serviceTypeSelect.value || "送機";
-      const carType = getSelectedCarType();
+      const carRadio = document.querySelector('input[name="carType"]:checked');
+      const carType = carRadio ? carRadio.value : "九人座";
 
-      const price5 = airportCode === "TSA" ? Number(row.tsa5 || 0) : Number(row.tpe5 || 0);
-      const price9 = airportCode === "TSA" ? Number(row.tsa9 || 0) : Number(row.tpe9 || 0);
+      const price5 = airportCode === "TSA" ? Number(row.tsaPrice5 || 0) : Number(row.price5 || 0);
+      const price9 = airportCode === "TSA" ? Number(row.tsaPrice9 || 0) : Number(row.price9 || 0);
       const baseFare = carType === "五人座" ? price5 : price9;
 
       const sur = appConfig.surcharges || DEFAULT_CONFIG.surcharges;
+      const disc = appConfig.discounts || DEFAULT_CONFIG.discounts;
       const pickupFee = serviceType === "接機" ? Number(sur.pickupFee ?? 100) : 0;
       const nightChecked = isNightTime24h();
       const nightFee = nightChecked ? Number(sur.nightFee ?? 150) : 0;
-      const earlyLateDiscount = (pickupFee > 0 && nightFee > 0) ? 50 : 0;
+
+      const earlyLateEligible = pickupFee > 0 && nightFee > 0 && disc.earlyLateEnabled !== false && Number(disc.earlyLateAmount || 0) > 0;
+      const earlyLateName = disc.earlyLateName || "早出晚歸也是很累的";
+      const earlyLateDiscount = earlyLateEligible ? Number(disc.earlyLateAmount || 0) : 0;
 
       const totalSeats = state.infantSeats + state.boosterSeats;
       const paidSeats = Math.max(0, totalSeats - 1);
@@ -1199,9 +1001,19 @@
       const cnyActive = isCny2027Period(selectedDate);
       const cnyFee = cnyActive ? (carType === "五人座" ? CNY_2027_FEE_5 : CNY_2027_FEE_9) : 0;
 
-      const subtotalBeforeSponsor = baseFare + pickupFee + nightFee - earlyLateDiscount + seatFee + stopFee + placardFee + cnyFee;
-      const sponsorDiscount = subtotalBeforeSponsor >= 2000 ? 50 : 0;
-      const total = subtotalBeforeSponsor - sponsorDiscount;
+      const subtotalBeforePromos = baseFare + pickupFee + nightFee - earlyLateDiscount + seatFee + stopFee + placardFee + cnyFee;
+
+      const sponsorThreshold = Number(disc.sponsorThreshold ?? 2000);
+      const sponsorEligible = disc.sponsorEnabled !== false && Number(disc.sponsorAmount || 0) > 0 && subtotalBeforePromos >= sponsorThreshold;
+      const sponsorName = disc.sponsorName || "感謝乾爹支持遊俠活下去";
+      const sponsorDiscount = sponsorEligible ? Number(disc.sponsorAmount || 0) : 0;
+
+      const customPromoThreshold = Number(disc.customPromoThreshold ?? 0);
+      const customPromoEligible = Boolean(disc.customPromoEnabled) && Number(disc.customPromoAmount || 0) > 0 && subtotalBeforePromos >= customPromoThreshold;
+      const customPromoName = disc.customPromoName || "限時預約加碼優惠";
+      const customPromoDiscount = customPromoEligible ? Number(disc.customPromoAmount || 0) : 0;
+
+      const total = Math.max(0, subtotalBeforePromos - sponsorDiscount - customPromoDiscount);
 
       return {
         city,
@@ -1214,8 +1026,14 @@
         price9,
         baseFare,
         pickupFee,
+        earlyLateName,
         earlyLateDiscount,
+        sponsorName,
+        sponsorThreshold,
         sponsorDiscount,
+        customPromoName,
+        customPromoThreshold,
+        customPromoDiscount,
         infantSeats: state.infantSeats,
         boosterSeats: state.boosterSeats,
         totalSeats,
@@ -1240,7 +1058,8 @@
     function buildAddonSummary(q) {
       const parts = [];
       if (q.pickupFee > 0 && q.nightFee > 0) {
-        parts.push(`接機夜間加價 (接機+$${q.pickupFee}、夜間+$${q.nightFee}，合計 +$${q.pickupFee + q.nightFee}，早出晚歸也是很累的優惠 -$${q.earlyLateDiscount})`);
+        const discountNote = q.earlyLateDiscount > 0 ? `，${q.earlyLateName}優惠 -$${q.earlyLateDiscount}` : "";
+        parts.push(`接機夜間加價 (接機+$${q.pickupFee}、夜間+$${q.nightFee}，合計 +$${q.pickupFee + q.nightFee}${discountNote})`);
       } else {
         if (q.pickupFee > 0) parts.push(`接機加價 (+$${q.pickupFee})`);
         if (q.nightChecked) parts.push(`夜間加價 (+$${q.nightFee})`);
@@ -1270,33 +1089,18 @@
         parts.push(`舉牌接機 (+$${q.placardFee})${q.placardText ? "[" + q.placardText + "]" : ""}`);
       }
       if (q.sponsorDiscount > 0) {
-        parts.push(`感謝乾爹支持遊俠活下去 (-$${q.sponsorDiscount})`);
+        parts.push(`${q.sponsorName} (-$${q.sponsorDiscount})`);
+      }
+      if (q.customPromoDiscount > 0) {
+        parts.push(`${q.customPromoName} (-$${q.customPromoDiscount})`);
       }
       return parts.join("、") || "無額外加購";
     }
 
-    function updateStopControlsUI() {
-      const totalStops = state.sameStops + state.crossStops;
-      const countSameEl = document.getElementById("sameStopCount");
-      const countCrossEl = document.getElementById("crossStopCount");
-      const badgeEl = document.getElementById("totalStopCountBadge");
-      const boxEl = document.getElementById("extraStopAddressBox");
-      const wrap1El = document.getElementById("extraStop1Wrap");
-      const wrap2El = document.getElementById("extraStop2Wrap");
-
-      if (countSameEl) countSameEl.textContent = String(state.sameStops);
-      if (countCrossEl) countCrossEl.textContent = String(state.crossStops);
-      if (badgeEl) badgeEl.textContent = `${totalStops} / 2 點`;
-
-      if (boxEl) boxEl.classList.toggle("hidden", totalStops <= 0);
-      if (wrap1El) wrap1El.classList.toggle("hidden", totalStops < 1);
-      if (wrap2El) wrap2El.classList.toggle("hidden", totalStops < 2);
-    }
-
-    function updateCalculator() {
-      updateStopControlsUI();
+    function updateQuoteUI() {
       const q = calculateQuote();
       const sur = appConfig.surcharges || DEFAULT_CONFIG.surcharges;
+      const disc = appConfig.discounts || DEFAULT_CONFIG.discounts;
 
       document.getElementById("car5BadgePrice").textContent = formatCurrency(q.price5);
       document.getElementById("car9BadgePrice").textContent = formatCurrency(q.price9);
@@ -1306,40 +1110,64 @@
       document.getElementById("labelPlacardFee").textContent = formatCurrency(sur.placardFee ?? 200);
       document.getElementById("labelNightFee").textContent = formatCurrency(sur.nightFee ?? 150);
 
-      const nightBox = document.getElementById("nightSurchargeInfo");
+      document.getElementById("infantSeatCount").textContent = String(state.infantSeats);
+      document.getElementById("boosterSeatCount").textContent = String(state.boosterSeats);
+      document.getElementById("sameStopCount").textContent = String(state.sameStops);
+      document.getElementById("crossStopCount").textContent = String(state.crossStops);
+      document.getElementById("totalStopCountBadge").textContent = `${q.totalStops} / 2 點`;
+
+      const extraStopBox = document.getElementById("extraStopAddressBox");
+      const extraStop2Wrap = document.getElementById("extraStop2Wrap");
+      if (extraStopBox) extraStopBox.classList.toggle("hidden", q.totalStops === 0);
+      if (extraStop2Wrap) extraStop2Wrap.classList.toggle("hidden", q.totalStops < 2);
+
+      document.getElementById("placardTextBox").classList.toggle("hidden", !placardCheck.checked);
+
       const nightBadge = document.getElementById("nightSurchargeStatusBadge");
-      if (nightBox && nightBadge) {
+      if (nightBadge) {
         if (q.nightChecked) {
-          nightBox.className = "flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/80 px-3 py-2";
           nightBadge.className = "text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 shrink-0";
-          nightBadge.textContent = `已帶入 +${formatCurrency(q.nightFee)}`;
+          nightBadge.textContent = `已計夜間 +${formatCurrency(q.nightFee)}`;
         } else {
-          nightBox.className = "flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2";
           nightBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0";
           nightBadge.textContent = "非夜間時段";
         }
       }
 
-      const cnyBox = document.getElementById("cnySurchargeInfo");
       const cnyBadge = document.getElementById("cnySurchargeStatusBadge");
-      if (cnyBox && cnyBadge) {
+      if (cnyBadge) {
         if (q.cnyActive) {
-          cnyBox.className = "flex items-center justify-between gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2";
           cnyBadge.className = "text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-600 text-white shrink-0";
-          cnyBadge.textContent = `已帶入 +${formatCurrency(q.cnyFee)}`;
+          cnyBadge.textContent = `春節加價 +${formatCurrency(q.cnyFee)}`;
         } else {
-          cnyBox.className = "flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2";
           cnyBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0";
           cnyBadge.textContent = "非春節期間";
         }
       }
 
-      document.getElementById("rulePickup").textContent = formatCurrency(sur.pickupFee ?? 100);
+      const rulePickupNightEl = document.getElementById("rulePickupNightText");
+      if (rulePickupNightEl) {
+        const earlyLateRulePart = (disc.earlyLateEnabled !== false && Number(disc.earlyLateAmount || 0) > 0)
+          ? `；同時符合享「${disc.earlyLateName || "早出晚歸也是很累的"}」優惠 <span class="font-bold text-emerald-700">-${formatCurrency(disc.earlyLateAmount)}</span>。`
+          : `。`;
+        rulePickupNightEl.innerHTML = `接機加收 <span class="font-bold text-amber-700">${formatCurrency(sur.pickupFee ?? 100)}</span>、夜間 (23:00–06:00) 加收 <span class="font-bold text-amber-700">${formatCurrency(sur.nightFee ?? 150)}</span>${earlyLateRulePart}`;
+      }
       document.getElementById("ruleExtraSeat").textContent = formatCurrency(sur.extraSeatFee ?? 200);
       document.getElementById("ruleSameStop").textContent = formatCurrency(sur.sameStopFee ?? 150);
       document.getElementById("ruleCrossStop").textContent = formatCurrency(sur.crossStopFee ?? 300);
-      document.getElementById("ruleNight").textContent = formatCurrency(sur.nightFee ?? 150);
-      document.getElementById("rulePlacard").textContent = formatCurrency(sur.placardFee ?? 200);
+
+      const rulePromoEl = document.getElementById("rulePromoText");
+      if (rulePromoEl) {
+        const promoParts = [`舉牌接機單趟加收 <span class="font-bold text-amber-700">${formatCurrency(sur.placardFee ?? 200)}</span>`];
+        if (disc.sponsorEnabled !== false && Number(disc.sponsorAmount || 0) > 0) {
+          promoParts.push(`單程滿 ${formatCurrency(disc.sponsorThreshold ?? 2000)} 以上享「${disc.sponsorName || "感謝乾爹支持遊俠活下去"}」優惠 <span class="font-bold text-emerald-700">-${formatCurrency(disc.sponsorAmount)}</span>`);
+        }
+        if (disc.customPromoEnabled && Number(disc.customPromoAmount || 0) > 0) {
+          const threshText = Number(disc.customPromoThreshold || 0) > 0 ? `滿 ${formatCurrency(disc.customPromoThreshold)} ` : "";
+          promoParts.push(`${threshText}享「${disc.customPromoName || "限時預約加碼優惠"}」<span class="font-bold text-emerald-700">-${formatCurrency(disc.customPromoAmount)}</span>`);
+        }
+        rulePromoEl.innerHTML = promoParts.join("；") + "。";
+      }
 
       document.getElementById("summaryCarBadge").textContent = q.carType === "五人座" ? "舒適五人座" : "商務九人座";
       document.getElementById("quoteTotalDisplay").textContent = formatCurrency(q.total);
@@ -1356,7 +1184,9 @@
       }
       if (q.pickupFee > 0 && q.nightFee > 0) {
         rows.push(`<div class="flex justify-between text-xs text-amber-800 bg-amber-100/70 rounded-lg px-2 py-1"><span>└ 接機＋夜間加價合計</span><span class="font-extrabold">+${formatCurrency(q.pickupFee + q.nightFee)}</span></div>`);
-        rows.push(`<div class="flex justify-between text-xs text-emerald-800 bg-emerald-100/80 rounded-lg px-2 py-1"><span>└ 早出晚歸也是很累的（接機＋夜間專屬優惠）</span><span class="font-extrabold">-${formatCurrency(q.earlyLateDiscount)}</span></div>`);
+        if (q.earlyLateDiscount > 0) {
+          rows.push(`<div class="flex justify-between text-xs text-emerald-800 bg-emerald-100/80 rounded-lg px-2 py-1"><span>└ ${q.earlyLateName}（接機＋夜間專屬優惠）</span><span class="font-extrabold">-${formatCurrency(q.earlyLateDiscount)}</span></div>`);
+        }
       }
       if (q.cnyFee > 0) {
         rows.push(`<div class="flex justify-between text-rose-700 font-bold"><span>2027春節期間加價（02/02–02/12・${q.carType}）</span><span>+${formatCurrency(q.cnyFee)}</span></div>`);
@@ -1374,320 +1204,375 @@
         rows.push(`<div class="flex justify-between"><span>機場舉牌接機服務</span><span class="font-bold text-amber-700">+${formatCurrency(q.placardFee)}</span></div>`);
       }
       if (q.sponsorDiscount > 0) {
-        rows.push(`<div class="flex justify-between text-xs text-emerald-800 bg-emerald-100/80 rounded-lg px-2 py-1 font-bold"><span>感謝乾爹支持遊俠活下去（單程滿 NT$ 2,000 優惠）</span><span class="font-extrabold">-${formatCurrency(q.sponsorDiscount)}</span></div>`);
+        rows.push(`<div class="flex justify-between text-xs text-emerald-800 bg-emerald-100/80 rounded-lg px-2 py-1 font-bold"><span>${q.sponsorName}（單程滿 ${formatCurrency(q.sponsorThreshold)} 優惠）</span><span class="font-extrabold">-${formatCurrency(q.sponsorDiscount)}</span></div>`);
+      }
+      if (q.customPromoDiscount > 0) {
+        const threshLabel = q.customPromoThreshold > 0 ? `（滿 ${formatCurrency(q.customPromoThreshold)} 優惠）` : "（專屬優惠）";
+        rows.push(`<div class="flex justify-between text-xs text-emerald-800 bg-emerald-100/80 rounded-lg px-2 py-1 font-bold"><span>${q.customPromoName}${threshLabel}</span><span class="font-extrabold">-${formatCurrency(q.customPromoDiscount)}</span></div>`);
       }
       document.getElementById("quoteBreakdownList").innerHTML = rows.join("");
     }
 
-    function generateQuoteMessage() {
-      const q = calculateQuote();
-      const rideDate = document.getElementById("rideDateInput").value || "未填寫";
-      const rideTime = document.getElementById("rideTimeInput").value || "08:00";
-      const name = document.getElementById("passengerNameInput").value.trim() || "未填寫";
-      const phone = document.getElementById("passengerPhoneInput").value.trim() || "未填寫";
-      const idPrefixEl = document.getElementById("身分證前4碼") || document.getElementById("lineNameInput");
-      const idPrefix = idPrefixEl ? idPrefixEl.value.trim().toUpperCase() : "";
-      const flightNo = document.getElementById("flightNoInput").value.trim() || "無";
-      const paxCount = document.getElementById("paxCountInput").value || "4";
-      const luggage = document.getElementById("luggageInput").value.trim() || "未填寫";
-      const address = document.getElementById("addressInput").value.trim() || "未填寫";
-      const notes = document.getElementById("notesInput").value.trim() || "無";
-      const addons = buildAddonSummary(q);
+    function renderPublicRateTable() {
+      const tbody = document.getElementById("publicRateTableBody");
+      if (!tbody) return;
+      const list = (appConfig.rates && appConfig.rates[activePubCity]) || [];
+      tbody.innerHTML = list.map((row, idx) => `
+        <tr class="hover:bg-amber-50/50 transition cursor-pointer" data-pub-idx="${idx}">
+          <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(row.district)}</td>
+          <td class="py-3 px-4 text-center font-semibold">${formatCurrency(row.price5)}</td>
+          <td class="py-3 px-4 text-center font-extrabold text-slate-900">${formatCurrency(row.price9)}</td>
+          <td class="py-3 px-4 text-center font-semibold">${formatCurrency(row.tsaPrice5)}</td>
+          <td class="py-3 px-4 text-center font-extrabold text-slate-900">${formatCurrency(row.tsaPrice9)}</td>
+          <td class="py-3 px-4 text-right">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">套用試算</span>
+          </td>
+        </tr>
+      `).join("");
 
-      return [
-        `【遊俠親子機場接送 Youxia｜線上預約／詢價明細】`,
-        `・服務項目：${q.serviceType}｜${q.airportText}`,
-        `・接送區域：${q.city} ${q.district}`,
-        `・預約車型：${q.carType}`,
-        `・用車時間：${rideDate} ${rideTime}（24H制）${q.cnyActive ? "【2027春節期間】" : ""}`,
-        `・航班編號：${flightNo}`,
-        `・人數行李：${paxCount} 人｜行李：${luggage}`,
-        `・基本車資：${formatCurrency(q.baseFare)}`,
-        `・加購／加價明細：${addons}`,
-        `・詳細地址：${address}`,
-        `・聯絡資訊：${name}（${phone}${idPrefix ? "／身分證前4碼：" + idPrefix : ""}）`,
-        `・特殊備註：${notes}`,
-        `・試算總車資：${formatCurrency(q.total)}`
-      ].join("\n");
-    }
-
-    const idPrefixInputEl = document.getElementById("身分證前4碼");
-    if (idPrefixInputEl) {
-      idPrefixInputEl.addEventListener("input", () => {
-        idPrefixInputEl.value = idPrefixInputEl.value.toUpperCase().slice(0, 4);
+      tbody.querySelectorAll("tr[data-pub-idx]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const idx = tr.dataset.pubIdx;
+          citySelect.value = activePubCity;
+          populateDistricts(activePubCity, idx);
+          updateQuoteUI();
+          document.getElementById("clientBookingForm").scrollIntoView({ behavior: "smooth", block: "start" });
+          showToast(`已帶入「${activePubCity} ${list[idx]?.district || ""}」至試算器`, "info");
+        });
       });
     }
 
+    function buildBookingSummaryText(orderNo = "") {
+      const q = calculateQuote();
+      const rideDate = rideDateInput.value || "未填寫";
+      const rideTime = rideTimeInput.value || "08:00";
+      const name = document.getElementById("passengerNameInput").value.trim() || "未填寫";
+      const phone = document.getElementById("passengerPhoneInput").value.trim() || "未填寫";
+      const idPrefix = document.getElementById("身分證前4碼").value.trim().toUpperCase() || "未填寫";
+      const flightNo = document.getElementById("flightNoInput").value.trim() || "無";
+      const pax = document.getElementById("paxCountInput").value || "4";
+      const luggage = document.getElementById("luggageInput").value.trim() || "未填寫";
+      const address = document.getElementById("addressInput").value.trim() || "未填寫";
+      const notes = document.getElementById("notesInput").value.trim() || "無";
+
+      const lines = [
+        `【遊俠親子機場接送 Youxia｜線上預約明細】`,
+        orderNo ? `・預約單號：#${orderNo}` : "",
+        `・服務類型：${q.serviceType}（${q.airportText}）`,
+        `・接送區域：${q.city} ${q.district}`,
+        `・預約車型：${q.carType}`,
+        `・用車時間：${rideDate} ${rideTime}`,
+        `・航班編號：${flightNo}`,
+        `・聯絡人：${name}（${phone}／身分證前4碼：${idPrefix}）`,
+        `・人數／行李：${pax} 人｜${luggage}`,
+        `・接送地址：${address}`,
+        `・明細項目：${buildAddonSummary(q)}`,
+        `・備註需求：${notes}`,
+        `・預估單趟總車資：${formatCurrency(q.total)}`
+      ].filter(Boolean);
+      return lines.join("\n");
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (_) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    async function executeOrderSubmission() {
+      const agreeCheck = document.getElementById("bookingAgreeCheckbox");
+      if (!agreeCheck || !agreeCheck.checked) {
+        showToast("請先勾選同意「遊俠接送｜服務須知」再送出預約單", "error");
+        return;
+      }
+
+      const name = document.getElementById("passengerNameInput").value.trim();
+      const phone = document.getElementById("passengerPhoneInput").value.trim();
+      const rideDate = rideDateInput.value;
+      const rideTime = rideTimeInput.value;
+      const address = document.getElementById("addressInput").value.trim();
+
+      if (!name || !phone || !rideDate || !rideTime || !address) {
+        showToast("請完整填寫：用車日期、上車時間、聯絡人姓名、聯絡電話與詳細地址", "error");
+        return;
+      }
+
+      const q = calculateQuote();
+      const orderNo = "YX" + Date.now().toString().slice(-6);
+      const idPrefix = document.getElementById("身分證前4碼").value.trim().toUpperCase();
+      const flightNo = document.getElementById("flightNoInput").value.trim();
+      const paxCount = Number(document.getElementById("paxCountInput").value || 1);
+      const luggage = document.getElementById("luggageInput").value.trim();
+      const notes = document.getElementById("notesInput").value.trim();
+
+      const orderPayload = {
+        orderNo,
+        serviceType: q.serviceType,
+        airportName: q.airportText,
+        district: `${q.city} ${q.district}`,
+        carModel: q.carType,
+        rideDate,
+        rideTime,
+        customerName: name,
+        customerPhone: phone,
+        idPrefix,
+        flightNo,
+        paxCount,
+        luggage,
+        address,
+        addonsSummary: buildAddonSummary(q),
+        notes,
+        totalAmount: q.total,
+        paymentMethod: "待確認",
+        status: "待確認",
+        source: "線上預約前台",
+        createdAt: Date.now()
+      };
+
+      ordersList.unshift({ id: orderNo, ...orderPayload });
+      saveLocalOrders();
+
+      lastSubmittedOrderText = buildBookingSummaryText(orderNo);
+      const successCard = document.getElementById("bookingSuccessCard");
+      const successInfo = document.getElementById("bookingSuccessInfo");
+      if (successInfo) {
+        successInfo.innerHTML = `
+          <div><strong>預約單號：</strong>#${escapeHtml(orderNo)}</div>
+          <div><strong>行程路線：</strong>${escapeHtml(q.city)} ${escapeHtml(q.district)} ↔ ${escapeHtml(q.airportText)}（${escapeHtml(q.serviceType)}）</div>
+          <div><strong>用車時間：</strong>${escapeHtml(rideDate)} ${escapeHtml(rideTime)}｜${escapeHtml(q.carType)}</div>
+          <div><strong>預估總車資：</strong><span class="font-black text-emerald-700">${formatCurrency(q.total)}</span></div>
+        `;
+      }
+      if (successCard) {
+        successCard.classList.remove("hidden");
+        successCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      if (cloudReady && currentUser && db && fsOps) {
+        try {
+          const docRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderNo);
+          await fsOps.setDoc(docRef, orderPayload);
+          showToast(`線上預約單 #${orderNo} 已成功送出並同步至雲端！`, "success");
+        } catch (err) {
+          console.error("寫入雲端訂單失敗:", err);
+          showToast(`預約單 #${orderNo} 已建立（本機暫存）`, "info");
+        }
+      } else {
+        showToast(`線上預約單 #${orderNo} 已送出！`, "success");
+      }
+    }
+
+    function applyBrandLogo(dataUrl) {
+      const img = document.getElementById("headerLogoImg");
+      const svg = document.getElementById("headerLogoSvg");
+      if (!img || !svg) return;
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.classList.remove("hidden");
+        svg.classList.add("hidden");
+      } else {
+        img.removeAttribute("src");
+        img.classList.add("hidden");
+        svg.classList.remove("hidden");
+      }
+    }
+
+    async function forcePullCloudConfig(notify = false) {
+      if (!cloudReady || !currentUser || !db || !fsOps) return;
+      try {
+        const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
+        const snap = await fsOps.getDoc(configRef);
+        if (snap.exists() && snap.data()?.payload) {
+          appConfig = normalizeConfig(JSON.parse(snap.data().payload));
+          saveLocalConfig();
+          populateCityAndDistricts(true);
+          renderPublicRateTable();
+          updateQuoteUI();
+        }
+        if (notify) showToast("已同步最新雲端車資與優惠設定", "success");
+      } catch (err) {
+        console.warn("拉取雲端設定失敗:", err);
+      }
+    }
+
+    async function initFirebase() {
+      const cachedLogo = localStorage.getItem(LOCAL_LOGO_KEY);
+      if (cachedLogo) applyBrandLogo(cachedLogo);
+
+      try {
+        const [{ initializeApp, getApps }, { getAuth, signInAnonymously }, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+        fsOps = fsMod;
+        const existing = getApps();
+        const fbApp = existing.length ? existing[0] : initializeApp(EMBEDDED_SITE_FIREBASE_CONFIG);
+        auth = getAuth(fbApp);
+        db = fsMod.getFirestore(fbApp);
+
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+        cloudReady = true;
+        updateSyncBadge("雲端即時保持連線", true);
+
+        const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
+        const unsubCfg = fsOps.onSnapshot(configRef, (snap) => {
+          if (snap.exists() && snap.data()?.payload) {
+            try {
+              appConfig = normalizeConfig(JSON.parse(snap.data().payload));
+              saveLocalConfig();
+              populateCityAndDistricts(true);
+              renderPublicRateTable();
+              updateQuoteUI();
+            } catch (_) {}
+          }
+        });
+        activeUnsubscribers.push(unsubCfg);
+
+        const brandRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
+        const unsubBrand = fsOps.onSnapshot(brandRef, (snap) => {
+          const dataUrl = snap.exists() ? (snap.data().dataUrl || "") : "";
+          if (dataUrl) localStorage.setItem(LOCAL_LOGO_KEY, dataUrl);
+          else localStorage.removeItem(LOCAL_LOGO_KEY);
+          applyBrandLogo(dataUrl);
+        });
+        activeUnsubscribers.push(unsubBrand);
+      } catch (err) {
+        console.warn("Firebase 初始化降級至本機模式:", err);
+        cloudReady = false;
+        updateSyncBadge("本機快取模式", false);
+      }
+    }
+
+    // 綁定互動事件
+    document.getElementById("cloudSyncBadge").addEventListener("click", () => forcePullCloudConfig(true));
+
+    document.getElementById("applyCnyDemoDateBtn").addEventListener("click", () => {
+      rideDateInput.value = "2027-02-05";
+      updateQuoteUI();
+      document.getElementById("clientBookingForm").scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast("已為您帶入 2027 春節檔期（2027/02/05），系統已自動計算春節加價", "info");
+    });
+
     citySelect.addEventListener("change", () => {
       populateDistricts(citySelect.value);
-      updateCalculator();
+      updateQuoteUI();
     });
-    districtSelect.addEventListener("change", updateCalculator);
-    if (serviceTypeSelect) serviceTypeSelect.addEventListener("change", updateCalculator);
-    if (airportSelect) airportSelect.addEventListener("change", updateCalculator);
-    document.querySelectorAll('input[name="carType"]').forEach((r) => r.addEventListener("change", updateCalculator));
+
+    [serviceTypeSelect, airportSelect, districtSelect, placardCheck, rideDateInput].forEach((el) => {
+      el.addEventListener("change", updateQuoteUI);
+    });
+
+    document.querySelectorAll('input[name="carType"]').forEach((radio) => {
+      radio.addEventListener("change", updateQuoteUI);
+    });
 
     document.getElementById("infantMinusBtn").addEventListener("click", () => {
-      if (state.infantSeats > 0) {
-        state.infantSeats -= 1;
-        document.getElementById("infantSeatCount").textContent = state.infantSeats;
-        updateCalculator();
-      }
+      state.infantSeats = Math.max(0, state.infantSeats - 1);
+      updateQuoteUI();
     });
     document.getElementById("infantPlusBtn").addEventListener("click", () => {
-      if (state.infantSeats < 4) {
-        state.infantSeats += 1;
-        document.getElementById("infantSeatCount").textContent = state.infantSeats;
-        updateCalculator();
-      }
+      state.infantSeats = Math.min(4, state.infantSeats + 1);
+      updateQuoteUI();
     });
     document.getElementById("boosterMinusBtn").addEventListener("click", () => {
-      if (state.boosterSeats > 0) {
-        state.boosterSeats -= 1;
-        document.getElementById("boosterSeatCount").textContent = state.boosterSeats;
-        updateCalculator();
-      }
+      state.boosterSeats = Math.max(0, state.boosterSeats - 1);
+      updateQuoteUI();
     });
     document.getElementById("boosterPlusBtn").addEventListener("click", () => {
-      if (state.boosterSeats < 4) {
-        state.boosterSeats += 1;
-        document.getElementById("boosterSeatCount").textContent = state.boosterSeats;
-        updateCalculator();
-      }
+      state.boosterSeats = Math.min(4, state.boosterSeats + 1);
+      updateQuoteUI();
     });
 
     document.getElementById("sameStopMinusBtn").addEventListener("click", () => {
-      if (state.sameStops > 0) {
-        state.sameStops -= 1;
-        updateCalculator();
-      }
+      state.sameStops = Math.max(0, state.sameStops - 1);
+      updateQuoteUI();
     });
-
     document.getElementById("sameStopPlusBtn").addEventListener("click", () => {
       if (state.sameStops + state.crossStops >= 2) {
         showToast("沿途增停點合計最多 2 點", "info");
         return;
       }
       state.sameStops += 1;
-      updateCalculator();
+      updateQuoteUI();
     });
-
     document.getElementById("crossStopMinusBtn").addEventListener("click", () => {
-      if (state.crossStops > 0) {
-        state.crossStops -= 1;
-        updateCalculator();
-      }
+      state.crossStops = Math.max(0, state.crossStops - 1);
+      updateQuoteUI();
     });
-
     document.getElementById("crossStopPlusBtn").addEventListener("click", () => {
       if (state.sameStops + state.crossStops >= 2) {
         showToast("沿途增停點合計最多 2 點", "info");
         return;
       }
       state.crossStops += 1;
-      updateCalculator();
+      updateQuoteUI();
     });
-
-    if (placardCheck) {
-      placardCheck.addEventListener("change", () => {
-        const box = document.getElementById("placardTextBox");
-        if (box) {
-          if (placardCheck.checked) box.classList.remove("hidden");
-          else box.classList.add("hidden");
-        }
-        updateCalculator();
-      });
-    }
-
-    document.getElementById("copyQuoteBtn").addEventListener("click", () => {
-      const ok = copyToClipboard(generateQuoteMessage());
-      showToast(ok ? "已複製完整行程與車資試算明細！" : "複製失敗，請手動選取複製", ok ? "success" : "error");
-    });
-
-    const serviceTermsModal = document.getElementById("serviceTermsModal");
-    const serviceTermsScrollBox = document.getElementById("serviceTermsScrollBox");
-    const modalTermsAgreeCheck = document.getElementById("modalTermsAgreeCheck");
-    const confirmServiceTermsSubmitBtn = document.getElementById("confirmServiceTermsSubmitBtn");
-    let pendingOrderSubmission = false;
-
-    function openServiceTermsModal(forSubmission = false) {
-      pendingOrderSubmission = forSubmission;
-      if (modalTermsAgreeCheck) modalTermsAgreeCheck.checked = false;
-      if (confirmServiceTermsSubmitBtn) {
-        confirmServiceTermsSubmitBtn.disabled = true;
-        confirmServiceTermsSubmitBtn.textContent = forSubmission
-          ? "同意並正式送出預約單"
-          : "同意服務須知";
-      }
-      if (serviceTermsModal) serviceTermsModal.classList.remove("hidden");
-      if (serviceTermsScrollBox) serviceTermsScrollBox.scrollTop = 0;
-    }
-
-    function closeServiceTermsModal() {
-      if (serviceTermsModal) serviceTermsModal.classList.add("hidden");
-      pendingOrderSubmission = false;
-    }
-
-    if (modalTermsAgreeCheck && confirmServiceTermsSubmitBtn) {
-      modalTermsAgreeCheck.addEventListener("change", () => {
-        confirmServiceTermsSubmitBtn.disabled = !modalTermsAgreeCheck.checked;
-      });
-    }
-
-    const openServiceTermsLinkBtn = document.getElementById("openServiceTermsLinkBtn");
-    if (openServiceTermsLinkBtn) {
-      openServiceTermsLinkBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openServiceTermsModal(false);
-      });
-    }
-
-    const closeServiceTermsBtn = document.getElementById("closeServiceTermsBtn");
-    if (closeServiceTermsBtn) closeServiceTermsBtn.addEventListener("click", closeServiceTermsModal);
-    const cancelServiceTermsBtn = document.getElementById("cancelServiceTermsBtn");
-    if (cancelServiceTermsBtn) cancelServiceTermsBtn.addEventListener("click", closeServiceTermsModal);
-
-    async function executeFinalOrderSubmission() {
-      const name = document.getElementById("passengerNameInput").value.trim();
-      const phone = document.getElementById("passengerPhoneInput").value.trim();
-      const rideDate = document.getElementById("rideDateInput").value;
-      const rideTime = document.getElementById("rideTimeInput").value;
-      const address = document.getElementById("addressInput").value.trim();
-
-      const q = calculateQuote();
-      const addons = buildAddonSummary(q);
-      const userNotes = document.getElementById("notesInput").value.trim();
-      const combinedNotes = [addons, userNotes ? `備註：${userNotes}` : ""].filter(Boolean).join("｜");
-      const idPrefixEl = document.getElementById("身分證前4碼") || document.getElementById("lineNameInput");
-      const idPrefix = idPrefixEl ? idPrefixEl.value.trim().toUpperCase() : "";
-
-      const orderId = "YX-" + rideDate.replace(/-/g, "") + "-" + String(Math.floor(100 + Math.random() * 900));
-      const newOrder = {
-        id: orderId,
-        date: rideDate,
-        time: rideTime,
-        customerName: name,
-        customerPhone: phone,
-        lineName: idPrefix,
-        serviceType: q.serviceType,
-        airport: q.airportText,
-        city: q.city,
-        district: q.district,
-        address,
-        carType: q.carType,
-        flightNo: document.getElementById("flightNoInput").value.trim(),
-        paxCount: Number(document.getElementById("paxCountInput").value || 4),
-        luggage: document.getElementById("luggageInput").value.trim(),
-        notes: combinedNotes,
-        amount: q.total,
-        payment: "待確認",
-        status: "待確認",
-        createdAt: Date.now()
-      };
-
-      ordersList.unshift(newOrder);
-      await saveOrderToCloud(newOrder);
-
-      copyToClipboard(generateQuoteMessage());
-      const successCard = document.getElementById("bookingSuccessCard");
-      const successInfo = document.getElementById("bookingSuccessInfo");
-      successInfo.innerHTML = `
-        <div><strong>預約單號：</strong>${newOrder.id}</div>
-        <div><strong>用車時間：</strong>${newOrder.date} ${newOrder.time}${q.cnyActive ? "（2027春節期間）" : ""}</div>
-        <div><strong>路線車型：</strong>${newOrder.city} ${newOrder.district}（${newOrder.serviceType}・${newOrder.carType}）</div>
-        <div><strong>預估車資：</strong>${formatCurrency(newOrder.amount)}（已複製明細至剪貼簿）</div>
-      `;
-      successCard.classList.remove("hidden");
-      successCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      showToast(cloudReady ? "線上預約申請已送出並同步至雲端！" : "線上預約申請已送出並儲存至本機！", "success");
-    }
-
-    if (confirmServiceTermsSubmitBtn) {
-      confirmServiceTermsSubmitBtn.addEventListener("click", async () => {
-        if (!modalTermsAgreeCheck.checked) return;
-        const agreeBox = document.getElementById("bookingAgreeCheckbox");
-        if (agreeBox) agreeBox.checked = true;
-        const shouldSubmit = pendingOrderSubmission;
-        closeServiceTermsModal();
-        if (shouldSubmit) {
-          await executeFinalOrderSubmission();
-        } else {
-          showToast("已勾選同意遊俠接送服務須知", "success");
-        }
-      });
-    }
-
-    document.getElementById("submitOrderBtn").addEventListener("click", () => {
-      const name = document.getElementById("passengerNameInput").value.trim();
-      const phone = document.getElementById("passengerPhoneInput").value.trim();
-      const rideDate = document.getElementById("rideDateInput").value;
-      const address = document.getElementById("addressInput").value.trim();
-      const agreeBox = document.getElementById("bookingAgreeCheckbox");
-
-      if (!name || !phone || !rideDate || !address) {
-        showToast("請完整填寫聯絡人姓名、電話、用車日期與詳細地址！", "error");
-        return;
-      }
-      if (!agreeBox.checked) {
-        showToast("請先勾選「我瞭解此表單為預約申請，須經客服確認才成立。」", "error");
-        agreeBox.focus();
-        return;
-      }
-
-      openServiceTermsModal(true);
-    });
-
-    function renderPublicRateTable() {
-      const city = state.publicCity;
-      const list = appConfig.rates[city] || [];
-      const tbody = document.getElementById("publicRateTableBody");
-      if (!tbody) return;
-
-      tbody.innerHTML = list.map((item, idx) => `
-        <tr data-idx="${idx}" class="hover:bg-amber-50/70 cursor-pointer transition">
-          <td class="py-3 px-4 font-bold text-slate-900">${item.district}</td>
-          <td class="py-3 px-4 text-center font-semibold text-slate-700">${formatCurrency(item.tpe5)}</td>
-          <td class="py-3 px-4 text-center font-extrabold text-amber-700">${formatCurrency(item.tpe9)}</td>
-          <td class="py-3 px-4 text-center font-semibold text-slate-700">${formatCurrency(item.tsa5)}</td>
-          <td class="py-3 px-4 text-center font-extrabold text-amber-700">${formatCurrency(item.tsa9)}</td>
-          <td class="py-3 px-4 text-right">
-            <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-white">帶入試算</span>
-          </td>
-        </tr>
-      `).join("");
-
-      tbody.querySelectorAll("tr").forEach((tr) => {
-        tr.addEventListener("click", () => {
-          const idx = tr.dataset.idx;
-          citySelect.value = city;
-          populateDistricts(city);
-          districtSelect.value = idx;
-          updateCalculator();
-          document.getElementById("top").scrollIntoView({ behavior: "smooth" });
-          showToast(`已帶入「${city} ${list[idx].district}」至試算器`, "info");
-        });
-      });
-    }
 
     document.querySelectorAll(".pub-city-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.publicCity = btn.dataset.pubCity;
+        activePubCity = btn.dataset.pubCity;
         document.querySelectorAll(".pub-city-tab").forEach((b) => {
-          const active = b.dataset.pubCity === state.publicCity;
-          b.className = active
-            ? "pub-city-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition"
-            : "pub-city-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+          b.className = "pub-city-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
         });
+        btn.className = "pub-city-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition";
         renderPublicRateTable();
       });
     });
 
-    initBrandLogo();
-    initClientSelectors();
-    updateCalculator();
+    // 服務須知 Modal 控制
+    const serviceTermsModal = document.getElementById("serviceTermsModal");
+    const modalTermsAgreeCheck = document.getElementById("modalTermsAgreeCheck");
+    const confirmServiceTermsSubmitBtn = document.getElementById("confirmServiceTermsSubmitBtn");
+
+    document.getElementById("openServiceTermsLinkBtn").addEventListener("click", () => {
+      modalTermsAgreeCheck.checked = document.getElementById("bookingAgreeCheckbox").checked;
+      confirmServiceTermsSubmitBtn.disabled = !modalTermsAgreeCheck.checked;
+      serviceTermsModal.classList.remove("hidden");
+    });
+
+    modalTermsAgreeCheck.addEventListener("change", () => {
+      confirmServiceTermsSubmitBtn.disabled = !modalTermsAgreeCheck.checked;
+    });
+
+    const closeTermsModal = () => serviceTermsModal.classList.add("hidden");
+    document.getElementById("closeServiceTermsBtn").addEventListener("click", closeTermsModal);
+    document.getElementById("cancelServiceTermsBtn").addEventListener("click", closeTermsModal);
+
+    confirmServiceTermsSubmitBtn.addEventListener("click", async () => {
+      document.getElementById("bookingAgreeCheckbox").checked = true;
+      closeTermsModal();
+      await executeOrderSubmission();
+    });
+
+    document.getElementById("submitOrderBtn").addEventListener("click", executeOrderSubmission);
+
+    document.getElementById("copyQuoteBtn").addEventListener("click", () => {
+      const ok = copyTextToClipboard(buildBookingSummaryText());
+      showToast(ok ? "已複製行程與車資試算明細！" : "複製失敗，請手動選取文字", ok ? "success" : "error");
+    });
+
+    document.getElementById("copySuccessOrderBtn").addEventListener("click", () => {
+      const text = lastSubmittedOrderText || buildBookingSummaryText();
+      const ok = copyTextToClipboard(text);
+      showToast(ok ? "已複製預約單號與明細，可貼給官方 LINE 客服！" : "複製失敗", ok ? "success" : "error");
+    });
+
+    initTimeSelectors();
+    populateCityAndDistricts(false);
     renderPublicRateTable();
-    initCloudSync();
+    updateQuoteUI();
+    initFirebase();
   </script>
 </body>
 </html>

@@ -26,7 +26,7 @@
         <div>
           <div class="text-base sm:text-lg font-black tracking-wide text-white leading-tight">遊俠親子機場接送｜營運管理後台</div>
           <div class="text-xs text-slate-400 font-semibold flex flex-wrap items-center gap-2 mt-0.5">
-            <span>獨立管理端・訂單／車資／每日營收</span>
+            <span>獨立管理端・訂單／車資／優惠／每日營收</span>
             <button type="button" id="cloudSyncBadge" title="點擊立即強制同步雲端資料庫" class="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700 font-semibold hover:opacity-85 transition cursor-pointer">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>連線中...
             </button>
@@ -87,9 +87,12 @@
       <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-xl font-black text-slate-900">遊俠親子機場接送｜營運管理中心</h2>
-          <p class="text-xs text-slate-500 mt-0.5">即時同步客戶前台線上預約單、調整桃竹苗車資費率、自訂 Logo 與檢視營收</p>
+          <p class="text-xs text-slate-500 mt-0.5">即時同步客戶前台線上預約單、調整桃竹苗車資費率與優惠、檢視營收</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="toggleCloudPauseBtn" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs sm:text-sm font-extrabold transition">
+            ⏸ 暫停雲端同步
+          </button>
           <button type="button" id="forceSyncBtn" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-extrabold transition">
             立即刷新雲端資料
           </button>
@@ -99,36 +102,46 @@
         </div>
       </div>
 
-      <!-- KPI 數據卡片 -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <!-- 雲端同步暫停提示橫幅 -->
+      <div id="cloudPausedBanner" class="hidden rounded-2xl bg-amber-100 border-2 border-amber-400 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="text-xs sm:text-sm font-extrabold text-amber-950">
+          ⏸ 雲端同步已暫停（安全編輯模式）：現在調整價格、優惠或整理訂單時，遠端快照不會覆蓋您尚未儲存的編輯。
+        </div>
+        <button type="button" id="resumeCloudFromBannerBtn" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shrink-0 transition">
+          ▶ 立即恢復雲端連線
+        </button>
+      </div>
+
+      <!-- KPI 營運統計卡片 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-          <div class="text-xs font-bold text-slate-500">今日預估／已收營收</div>
-          <div id="kpiTodayRev" class="text-2xl font-black text-emerald-600 mt-1">NT$ 0</div>
+          <div class="text-xs font-bold text-slate-500">今日用車訂單</div>
+          <div id="kpiTodayCount" class="text-2xl font-black text-slate-900 mt-1">0 筆</div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
           <div class="text-xs font-bold text-slate-500">待確認新預約單</div>
-          <div id="kpiPendingOrders" class="text-2xl font-black text-amber-600 mt-1">0 筆</div>
+          <div id="kpiPendingCount" class="text-2xl font-black text-amber-600 mt-1">0 筆</div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-          <div class="text-xs font-bold text-slate-500">總訂單數</div>
-          <div id="kpiTotalOrders" class="text-2xl font-black text-slate-900 mt-1">0 筆</div>
+          <div class="text-xs font-bold text-slate-500">本月預估／已排車營收</div>
+          <div id="kpiMonthRevenue" class="text-2xl font-black text-emerald-700 mt-1">NT$ 0</div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-          <div class="text-xs font-bold text-slate-500">累計有效總營收</div>
-          <div id="kpiAllRev" class="text-2xl font-black text-slate-900 mt-1">NT$ 0</div>
+          <div class="text-xs font-bold text-slate-500">已完工實收金額</div>
+          <div id="kpiCompletedRevenue" class="text-2xl font-black text-slate-900 mt-1">NT$ 0</div>
         </div>
       </div>
 
-      <!-- 後台功能分頁切換 -->
+      <!-- 後台三大功能分頁切換 -->
       <div class="flex flex-wrap gap-2">
-        <button type="button" data-admin-tab="orders" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-xs transition">
-          訂單管理
+        <button type="button" data-admin-tab="orders" class="admin-tab-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-900 text-white shadow-xs transition">
+          預約訂單與派車管理
         </button>
-        <button type="button" data-admin-tab="rates" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
-          車資費率・雲端同步與品牌 Logo
+        <button type="button" data-admin-tab="rates" class="admin-tab-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+          車資費率・優惠與品牌 Logo
         </button>
-        <button type="button" data-admin-tab="revenue" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
-          每日營收報表
+        <button type="button" data-admin-tab="revenue" class="admin-tab-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+          每日營收統計報表
         </button>
       </div>
 
@@ -188,6 +201,10 @@
               <input type="tel" id="mOrderPhone" placeholder="0912-345-678" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2" />
             </div>
             <div>
+              <label class="block font-bold mb-1">身分證前4碼（選填）</label>
+              <input type="text" id="mOrderIdPrefix" maxlength="4" placeholder="例如：A123" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 uppercase" />
+            </div>
+            <div>
               <label class="block font-bold mb-1">車型</label>
               <select id="mOrderCar" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2">
                 <option value="五人座">五人座</option>
@@ -205,6 +222,7 @@
             <div>
               <label class="block font-bold mb-1">收款方式</label>
               <select id="mOrderPayment" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2">
+                <option value="待確認">待確認</option>
                 <option value="現金">現金</option>
                 <option value="刷卡">刷卡</option>
                 <option value="轉帳">轉帳</option>
@@ -227,7 +245,7 @@
         </div>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="w-full text-left border-collapse min-w-[900px] text-xs sm:text-sm">
+          <table class="w-full text-left border-collapse min-w-[920px] text-xs sm:text-sm">
             <thead>
               <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold border-b border-slate-200">
                 <th class="py-3 px-3">用車時間／單號</th>
@@ -245,7 +263,7 @@
         </div>
       </div>
 
-      <!-- 分頁 2：車資費率、雲端同步設定與品牌 Logo 管理 -->
+      <!-- 分頁 2：車資費率、優惠調整與品牌 Logo 管理 -->
       <div id="adminTabRates" class="hidden bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
 
         <!-- 雲端狀態提示 -->
@@ -253,7 +271,7 @@
           <div>
             <div class="text-sm font-black text-emerald-950">Firebase 雲端資料庫已內建綁定（youxia-airport-shuttle）</div>
             <p class="text-xs text-emerald-800 mt-0.5">
-              客戶前台（index.html）與此管理後台（admin.html）共用同一個雲端資料庫，修改車資後請按「儲存所有費率與加價設定」即可同步。
+              客戶前台（index.html）與此管理後台（admin.html）共用同一個雲端資料庫，修改車資與優惠後請按「儲存所有費率、優惠與加價設定」即可同步。
             </p>
           </div>
           <button type="button" id="pushLocalToCloudBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0 transition">
@@ -293,9 +311,7 @@
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-black text-slate-900">平日加價規則費率設定（NTD）</h3>
-            <span class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
-              接機＋夜間自動折抵「早出晚歸也是很累的」-$50；單程滿 NT$ 2,000 自動折抵「感謝乾爹支持遊俠活下去」-$50
-            </span>
+            <span class="text-xs font-bold text-slate-500">調整後點擊下方「儲存所有費率、優惠與加價設定」即可同步前台</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -325,8 +341,86 @@
           </div>
         </div>
 
+        <!-- 優惠折扣規則設定 -->
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-black text-emerald-900">優惠折扣規則調整（前台試算器即時同步）</h3>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">可自由調整折扣金額、滿額門檻或啟用／停用</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <!-- 優惠 1：早出晚歸也是很累的 -->
+            <div class="bg-emerald-50/60 p-3.5 rounded-2xl border border-emerald-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-emerald-950 text-sm">1. 接機＋夜間優惠</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-emerald-800">
+                  <input type="checkbox" id="cfgEarlyLateEnabled" class="w-4 h-4 accent-emerald-600 rounded" />
+                  <span>啟用</span>
+                </label>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">優惠顯示名稱</label>
+                <input type="text" id="cfgEarlyLateName" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">折抵金額（NTD）</label>
+                <input type="number" id="cfgEarlyLateAmount" min="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+              </div>
+            </div>
+
+            <!-- 優惠 2：感謝乾爹支持遊俠活下去 -->
+            <div class="bg-emerald-50/60 p-3.5 rounded-2xl border border-emerald-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-emerald-950 text-sm">2. 單程滿額優惠</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-emerald-800">
+                  <input type="checkbox" id="cfgSponsorEnabled" class="w-4 h-4 accent-emerald-600 rounded" />
+                  <span>啟用</span>
+                </label>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">優惠顯示名稱</label>
+                <input type="text" id="cfgSponsorName" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">滿額門檻 (NTD)</label>
+                  <input type="number" id="cfgSponsorThreshold" min="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">折抵金額 (NTD)</label>
+                  <input type="number" id="cfgSponsorAmount" min="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 優惠 3：自訂全站加碼優惠 -->
+            <div class="bg-amber-50/60 p-3.5 rounded-2xl border border-amber-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-amber-950 text-sm">3. 自訂檔期／加碼優惠</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-amber-800">
+                  <input type="checkbox" id="cfgCustomPromoEnabled" class="w-4 h-4 accent-amber-600 rounded" />
+                  <span>啟用</span>
+                </label>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">自訂優惠名稱</label>
+                <input type="text" id="cfgCustomPromoName" placeholder="例如：暑假親子早鳥優惠" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">最低門檻 (0=不限)</label>
+                  <input type="number" id="cfgCustomPromoThreshold" min="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">折抵金額 (NTD)</label>
+                  <input type="number" id="cfgCustomPromoAmount" min="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- 區域車資編輯 -->
-        <div class="space-y-3">
+        <div class="space-y-3 pt-2 border-t border-slate-100">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2">
               <label for="adminRateCitySelect" class="text-sm font-black text-slate-900">編輯區域車資：</label>
@@ -338,7 +432,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="saveAllRatesBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
-                儲存所有費率與加價設定
+                儲存所有費率、優惠與加價設定
               </button>
               <button type="button" id="resetDefaultRatesBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
                 還原系統預設價目
@@ -442,6 +536,7 @@
     let auth = null;
     let currentUser = null;
     let cloudReady = false;
+    let cloudSyncPaused = false;
     let fsOps = null;
     let activeUnsubscribers = [];
     let keepAliveTimer = null;
@@ -455,87 +550,69 @@
         crossStopFee: 300,
         placardFee: 200
       },
+      discounts: {
+        earlyLateEnabled: true,
+        earlyLateName: "早出晚歸也是很累的",
+        earlyLateAmount: 50,
+        sponsorEnabled: true,
+        sponsorName: "感謝乾爹支持遊俠活下去",
+        sponsorThreshold: 2000,
+        sponsorAmount: 50,
+        customPromoEnabled: false,
+        customPromoName: "限時預約加碼優惠",
+        customPromoThreshold: 0,
+        customPromoAmount: 100
+      },
       rates: {
         "桃園市": [
-          { district: "大園區", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
-          { district: "蘆竹區", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
-          { district: "桃園區", tpe5: 800, tpe9: 1200, tsa5: 1000, tsa9: 1500 },
-          { district: "龜山區", tpe5: 800, tpe9: 1200, tsa5: 1000, tsa9: 1500 },
-          { district: "中壢區", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
-          { district: "平鎮區", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
-          { district: "八德區", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
-          { district: "觀音區", tpe5: 900, tpe9: 1250, tsa5: 1400, tsa9: 1900 },
-          { district: "新屋區", tpe5: 900, tpe9: 1250, tsa5: 1400, tsa9: 1900 },
-          { district: "楊梅區", tpe5: 950, tpe9: 1300, tsa5: 1400, tsa9: 1900 },
-          { district: "龍潭區", tpe5: 1000, tpe9: 1400, tsa5: 1500, tsa9: 2000 },
-          { district: "大溪區", tpe5: 1000, tpe9: 1400, tsa5: 1500, tsa9: 2000 }
+          { area: "大園、蘆竹", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500, remote: false },
+          { area: "桃園、龜山", tpe5: 800, tpe9: 1200, tsa5: 1000, tsa9: 1500, remote: false },
+          { area: "中壢、平鎮、八德", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600, remote: false },
+          { area: "觀音、新屋", tpe5: 900, tpe9: 1250, tsa5: 1400, tsa9: 1900, remote: false },
+          { area: "楊梅", tpe5: 950, tpe9: 1300, tsa5: 1400, tsa9: 1900, remote: false },
+          { area: "龍潭、大溪", tpe5: 1000, tpe9: 1400, tsa5: 1500, tsa9: 2000, remote: false }
         ],
         "新竹縣市": [
-          { district: "湖口鄉", tpe5: 1100, tpe9: 1600, tsa5: 1650, tsa9: 2100 },
-          { district: "新豐鄉", tpe5: 1100, tpe9: 1600, tsa5: 1650, tsa9: 2100 },
-          { district: "竹北市", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
-          { district: "新埔鎮", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
-          { district: "新竹市東區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250 },
-          { district: "新竹市北區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250 },
-          { district: "新竹市香山區", tpe5: 1300, tpe9: 1700, tsa5: 1800, tsa9: 2250 },
-          { district: "芎林鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
-          { district: "竹東鎮", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
-          { district: "寶山鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
-          { district: "關西鎮", tpe5: 1250, tpe9: 1750, tsa5: 1700, tsa9: 2200 }
+          { area: "湖口鄉", tpe5: 1100, tpe9: 1600, tsa5: 1650, tsa9: 2100, remote: false },
+          { area: "新豐鄉", tpe5: 1100, tpe9: 1600, tsa5: 1650, tsa9: 2100, remote: false },
+          { area: "竹北市", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200, remote: false },
+          { area: "新埔鎮", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200, remote: false },
+          { area: "新竹市東區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250, remote: false },
+          { area: "新竹市北區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250, remote: false },
+          { area: "新竹市香山區", tpe5: 1300, tpe9: 1700, tsa5: 1800, tsa9: 2250, remote: false },
+          { area: "芎林鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300, remote: false },
+          { area: "竹東鎮", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300, remote: false },
+          { area: "寶山鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300, remote: false },
+          { area: "關西鎮", tpe5: 1250, tpe9: 1750, tsa5: 1700, tsa9: 2200, remote: false }
         ],
         "苗栗縣": [
-          { district: "竹南鎮", tpe5: 1450, tpe9: 1950, tsa5: 2050, tsa9: 2550 },
-          { district: "頭份市", tpe5: 1450, tpe9: 1950, tsa5: 2050, tsa9: 2550 },
-          { district: "造橋鄉", tpe5: 1600, tpe9: 2100, tsa5: 2200, tsa9: 2700 },
-          { district: "後龍鎮", tpe5: 1600, tpe9: 2100, tsa5: 2200, tsa9: 2700 },
-          { district: "苗栗市", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
-          { district: "頭屋鄉", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
-          { district: "公館鄉", tpe5: 1700, tpe9: 2200, tsa5: 2300, tsa9: 2800 },
-          { district: "三灣鄉", tpe5: 1750, tpe9: 2250, tsa5: 2350, tsa9: 2850 },
-          { district: "南庄鄉（市區）", tpe5: 1750, tpe9: 2250, tsa5: 2350, tsa9: 2850 },
-          { district: "銅鑼鄉", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
-          { district: "西湖鄉", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
-          { district: "通霄鎮", tpe5: 1850, tpe9: 2350, tsa5: 2450, tsa9: 2950 },
-          { district: "三義鄉", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
-          { district: "苑裡鎮", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
-          { district: "大湖鄉", tpe5: 2000, tpe9: 2500, tsa5: 2600, tsa9: 3100 },
-          { district: "獅潭鄉", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 },
-          { district: "卓蘭鎮", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 },
-          { district: "泰安鄉（溫泉區）", tpe5: 2350, tpe9: 2850, tsa5: 2950, tsa9: 3450 }
+          { area: "竹南鎮、頭份市", tpe5: 1450, tpe9: 1950, tsa5: 1950, tsa9: 2450, remote: false },
+          { area: "苗栗市、公館鄉、造橋鄉", tpe5: 1650, tpe9: 2150, tsa5: 2150, tsa9: 2650, remote: false }
         ]
       }
     };
-
-    function getDateOffset(daysOffset = 0) {
-      const d = new Date();
-      d.setDate(d.getDate() + daysOffset);
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      return `${yyyy}-${mm}-${dd}`;
-    }
 
     function normalizeConfig(cfg) {
       const base = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
       if (!cfg || typeof cfg !== "object") return base;
       const sur = Object.assign({}, base.surcharges, cfg.surcharges || {});
       if (typeof sur.pickupFee !== "number") sur.pickupFee = 100;
-      return { surcharges: sur, rates: cfg.rates || base.rates };
+      const disc = Object.assign({}, base.discounts, cfg.discounts || {});
+      return { surcharges: sur, discounts: disc, rates: cfg.rates || base.rates };
     }
 
     function loadLocalConfig() {
       try {
         const raw = localStorage.getItem(LOCAL_CONFIG_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.rates && parsed.surcharges) return normalizeConfig(parsed);
-        }
+        if (raw) return normalizeConfig(JSON.parse(raw));
       } catch (_) {}
       return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     }
 
     function saveLocalConfig() {
-      try { localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(appConfig)); } catch (_) {}
+      try {
+        localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(appConfig));
+      } catch (_) {}
     }
 
     function loadLocalOrders() {
@@ -550,33 +627,41 @@
     }
 
     function saveLocalOrders() {
-      try { localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersList)); } catch (_) {}
+      try {
+        localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersList));
+      } catch (_) {}
     }
 
     let appConfig = loadLocalConfig();
     let ordersList = loadLocalOrders();
-    let state = {
-      adminLoggedIn: false,
-      adminTab: "orders",
-      orderStatusFilter: "ALL",
-      orderSearch: ""
-    };
+    let isAdminLoggedIn = false;
+    let currentOrderFilter = "ALL";
 
-    function formatCurrency(val) {
-      return "NT$ " + Number(val || 0).toLocaleString("zh-TW");
+    function fmtMoney(n) {
+      return "NT$ " + Number(n || 0).toLocaleString("zh-TW");
     }
 
-    function showToast(message, type = "info") {
+    function todayISO() {
+      const now = new Date();
+      const tzOffset = now.getTimezoneOffset() * 60000;
+      return new Date(now - tzOffset).toISOString().slice(0, 10);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg, type = "info") {
       const container = document.getElementById("toastContainer");
       if (!container) return;
       const el = document.createElement("div");
-      const colors = {
-        success: "bg-emerald-600 text-white",
-        error: "bg-rose-600 text-white",
-        info: "bg-slate-900 text-white"
-      };
-      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold transition-all duration-300 pointer-events-auto`;
-      el.textContent = message;
+      const bg = type === "error" ? "bg-rose-600" : (type === "success" ? "bg-emerald-700" : "bg-slate-900");
+      el.className = `${bg} text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-xl shadow-lg pointer-events-auto transition-all`;
+      el.textContent = msg;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = "0";
@@ -584,9 +669,32 @@
       }, 3200);
     }
 
+    function askConfirm(title, desc) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirmModal");
+        document.getElementById("confirmModalTitle").textContent = title;
+        document.getElementById("confirmModalDesc").textContent = desc;
+        modal.classList.remove("hidden");
+
+        const cleanup = (ans) => {
+          modal.classList.add("hidden");
+          document.getElementById("confirmModalOk").onclick = null;
+          document.getElementById("confirmModalCancel").onclick = null;
+          resolve(ans);
+        };
+        document.getElementById("confirmModalOk").onclick = () => cleanup(true);
+        document.getElementById("confirmModalCancel").onclick = () => cleanup(false);
+      });
+    }
+
     function updateSyncBadge(statusText, isOnline) {
       const badge = document.getElementById("cloudSyncBadge");
       if (!badge) return;
+      if (cloudSyncPaused) {
+        badge.className = "inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/50 font-bold hover:opacity-85 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>雲端同步已暫停（編輯保護中）</span>`;
+        return;
+      }
       if (isOnline) {
         badge.className = "inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-700 font-bold hover:opacity-85 transition cursor-pointer";
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span><span>${statusText}</span>`;
@@ -596,26 +704,46 @@
       }
     }
 
-    let confirmCallback = null;
-    const confirmModal = document.getElementById("confirmModal");
-    document.getElementById("confirmModalCancel").addEventListener("click", () => {
-      confirmModal.classList.add("hidden");
-      confirmCallback = null;
-    });
-    document.getElementById("confirmModalOk").addEventListener("click", async () => {
-      confirmModal.classList.add("hidden");
-      if (typeof confirmCallback === "function") {
-        const fn = confirmCallback;
-        confirmCallback = null;
-        await fn();
+    function cleanupCloudListeners() {
+      activeUnsubscribers.forEach((unsub) => {
+        try { if (typeof unsub === "function") unsub(); } catch (_) {}
+      });
+      activeUnsubscribers = [];
+      if (keepAliveTimer) {
+        clearInterval(keepAliveTimer);
+        keepAliveTimer = null;
       }
-    });
+    }
 
-    function openConfirmModal(title, desc, onConfirm) {
-      document.getElementById("confirmModalTitle").textContent = title;
-      document.getElementById("confirmModalDesc").textContent = desc;
-      confirmCallback = onConfirm;
-      confirmModal.classList.remove("hidden");
+    function setCloudSyncPaused(paused, notify = true) {
+      cloudSyncPaused = Boolean(paused);
+      const toggleBtn = document.getElementById("toggleCloudPauseBtn");
+      const banner = document.getElementById("cloudPausedBanner");
+
+      if (cloudSyncPaused) {
+        cleanupCloudListeners();
+        if (toggleBtn) {
+          toggleBtn.className = "px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 border border-amber-600 text-xs sm:text-sm font-black transition shadow-xs";
+          toggleBtn.textContent = "▶ 恢復雲端連線";
+        }
+        if (banner) banner.classList.remove("hidden");
+        updateSyncBadge("雲端同步已暫停", false);
+        if (notify) showToast("已暫停雲端背景同步，您現在可安心修改價格與設定（不會被遠端覆蓋）", "info");
+      } else {
+        if (toggleBtn) {
+          toggleBtn.className = "px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs sm:text-sm font-extrabold transition";
+          toggleBtn.textContent = "⏸ 暫停雲端同步";
+        }
+        if (banner) banner.classList.add("hidden");
+        if (cloudReady && currentUser && db && fsOps) {
+          startCloudListeners();
+          forcePullAndKeepAlive(false);
+          updateSyncBadge("雲端即時保持連線", true);
+          if (notify) showToast("已恢復雲端即時同步連線！", "success");
+        } else {
+          updateSyncBadge("本機快取模式", false);
+        }
+      }
     }
 
     async function saveConfig() {
@@ -632,445 +760,484 @@
       }
     }
 
-    async function saveBrandLogoToCloud(logoData) {
-      try { localStorage.setItem(LOCAL_LOGO_KEY, logoData || ""); } catch (_) {}
-      const previewEl = document.getElementById("adminLogoPreview");
-      if (previewEl) {
-        if (logoData) previewEl.src = logoData;
-        else previewEl.removeAttribute("src");
-      }
-      if (!cloudReady || !currentUser || !db || !fsOps) return;
-      try {
-        const logoRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
-        await fsOps.setDoc(logoRef, {
-          logoData: logoData || "",
-          updatedAt: Date.now()
-        });
-      } catch (err) {
-        console.error("儲存 Logo 至雲端失敗:", err);
-      }
-    }
-
-    async function saveOrderToCloud(orderObj) {
-      saveLocalOrders();
-      if (!cloudReady || !currentUser || !db || !fsOps || !orderObj || !orderObj.id) return;
-      try {
-        const orderRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderObj.id);
-        await fsOps.setDoc(orderRef, Object.assign({}, orderObj, { updatedAt: Date.now() }));
-      } catch (err) {
-        console.error("儲存訂單至雲端失敗:", err);
-      }
-    }
-
-    async function deleteOrderFromCloud(orderId) {
-      saveLocalOrders();
-      if (!cloudReady || !currentUser || !db || !fsOps || !orderId) return;
-      try {
-        const orderRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderId);
-        await fsOps.deleteDoc(orderRef);
-      } catch (err) {
-        console.error("從雲端刪除訂單失敗:", err);
-      }
-    }
-
-    function cleanupCloudListeners() {
-      activeUnsubscribers.forEach((unsub) => {
-        try { if (typeof unsub === "function") unsub(); } catch (_) {}
-      });
-      activeUnsubscribers = [];
-    }
-
     function startCloudListeners() {
-      if (!db || !currentUser || !fsOps) return;
+      if (!db || !currentUser || !fsOps || cloudSyncPaused) return;
       cleanupCloudListeners();
 
-      const handlePermError = (err) => {
-        if (err && err.code === "permission-denied") {
-          cleanupCloudListeners();
-          cloudReady = false;
-          updateSyncBadge("需發布 Firestore 規則", false);
-          showToast("Firebase Firestore 尚未發布讀寫規則，請至 Firebase 控制台「Firestore → 規則」發布權限！", "error");
-        } else {
-          console.warn("雲端監聽中斷:", err);
-        }
-      };
-
       const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
-      const unsubConfig = fsOps.onSnapshot(configRef, (snap) => {
-        if (snap.exists() && snap.data().payload) {
-          try {
-            const remoteCfg = JSON.parse(snap.data().payload);
-            if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
-              appConfig = normalizeConfig(remoteCfg);
-              saveLocalConfig();
-              if (state.adminLoggedIn && state.adminTab === "rates") renderAdminRatesEditor();
-            }
-          } catch (_) {}
-        }
-      }, handlePermError);
-      activeUnsubscribers.push(unsubConfig);
-
-      const logoRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
-      const unsubLogo = fsOps.onSnapshot(logoRef, (snap) => {
+      const unsubCfg = fsOps.onSnapshot(configRef, (snap) => {
+        if (cloudSyncPaused) return;
         if (snap.exists()) {
-          const data = snap.data().logoData || "";
-          const previewEl = document.getElementById("adminLogoPreview");
-          if (previewEl) {
-            if (data) previewEl.src = data;
-            else previewEl.removeAttribute("src");
+          const data = snap.data();
+          if (data && data.payload) {
+            try {
+              appConfig = normalizeConfig(JSON.parse(data.payload));
+              saveLocalConfig();
+              renderAdminRatesEditor();
+            } catch (_) {}
           }
         }
-      }, handlePermError);
-      activeUnsubscribers.push(unsubLogo);
+      }, (err) => {
+        console.warn("監聽車資設定錯誤:", err);
+      });
+      activeUnsubscribers.push(unsubCfg);
 
-      const ordersColRef = fsOps.collection(db, "artifacts", appId, "public", "data", "orders");
-      const unsubOrders = fsOps.onSnapshot(ordersColRef, (snapshot) => {
-        const remoteOrders = [];
-        snapshot.forEach((docSnap) => remoteOrders.push(docSnap.data()));
-        remoteOrders.sort((a, b) => {
-          const timeA = a.createdAt || a.updatedAt || 0;
-          const timeB = b.createdAt || b.updatedAt || 0;
-          if (timeB !== timeA) return timeB - timeA;
-          return String(b.date || "").localeCompare(String(a.date || ""));
+      const brandRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
+      const unsubBrand = fsOps.onSnapshot(brandRef, (snap) => {
+        if (cloudSyncPaused) return;
+        const dataUrl = snap.exists() ? (snap.data().dataUrl || "") : "";
+        const preview = document.getElementById("adminLogoPreview");
+        if (preview) {
+          if (dataUrl) {
+            preview.src = dataUrl;
+            localStorage.setItem(LOCAL_LOGO_KEY, dataUrl);
+          } else {
+            preview.removeAttribute("src");
+            localStorage.removeItem(LOCAL_LOGO_KEY);
+          }
+        }
+      }, (err) => {
+        console.warn("監聽品牌 Logo 錯誤:", err);
+      });
+      activeUnsubscribers.push(unsubBrand);
+
+      const ordersCol = fsOps.collection(db, "artifacts", appId, "public", "data", "orders");
+      const unsubOrders = fsOps.onSnapshot(ordersCol, (snapshot) => {
+        if (cloudSyncPaused) return;
+        const list = [];
+        snapshot.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() });
         });
-        ordersList = remoteOrders;
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        ordersList = list;
         saveLocalOrders();
-        if (state.adminLoggedIn) renderAdminDashboard();
-      }, handlePermError);
+        if (isAdminLoggedIn) {
+          refreshAdminDashboard();
+        }
+      }, (err) => {
+        console.warn("監聽訂單列表錯誤:", err);
+        updateSyncBadge("雲端權限待確認", false);
+      });
       activeUnsubscribers.push(unsubOrders);
     }
 
     async function forcePullAndKeepAlive(showNotify = false) {
+      if (cloudSyncPaused) {
+        if (showNotify) showToast("目前處於「暫停雲端同步」狀態，請先恢復連線再刷新", "info");
+        return;
+      }
       if (!cloudReady || !currentUser || !db || !fsOps) return;
       try {
-        updateSyncBadge("高速同步更新中...", true);
-        const [cfgSnap, ordersSnap] = await Promise.all([
-          fsOps.getDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config")),
-          fsOps.getDocs(fsOps.collection(db, "artifacts", appId, "public", "data", "orders"))
-        ]);
-
-        if (cfgSnap.exists() && cfgSnap.data().payload) {
-          const remoteCfg = JSON.parse(cfgSnap.data().payload);
-          if (remoteCfg && remoteCfg.rates && remoteCfg.surcharges) {
-            appConfig = normalizeConfig(remoteCfg);
+        const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
+        const cfgSnap = await fsOps.getDoc(configRef);
+        if (cfgSnap.exists()) {
+          const data = cfgSnap.data();
+          if (data && data.payload) {
+            appConfig = normalizeConfig(JSON.parse(data.payload));
             saveLocalConfig();
-            if (state.adminLoggedIn && state.adminTab === "rates") renderAdminRatesEditor();
+            renderAdminRatesEditor();
           }
         }
 
-        const freshOrders = [];
-        ordersSnap.forEach((d) => freshOrders.push(d.data()));
-        freshOrders.sort((a, b) => (b.createdAt || b.updatedAt || 0) - (a.createdAt || a.updatedAt || 0));
-        ordersList = freshOrders;
+        const ordersCol = fsOps.collection(db, "artifacts", appId, "public", "data", "orders");
+        const ordersSnap = await fsOps.getDocs(ordersCol);
+        const freshList = [];
+        ordersSnap.forEach((d) => freshList.push({ id: d.id, ...d.data() }));
+        freshList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        ordersList = freshList;
         saveLocalOrders();
-        if (state.adminLoggedIn) renderAdminDashboard();
+        if (isAdminLoggedIn) refreshAdminDashboard();
 
-        const nowTime = new Date().toTimeString().slice(0, 5);
-        updateSyncBadge(`雲端即時保持連線 (${nowTime})`, true);
-        if (showNotify) showToast("已與雲端完成雙向同步！", "success");
-      } catch (e) {
-        startCloudListeners();
+        updateSyncBadge("雲端即時保持連線", true);
+        if (showNotify) showToast("已從 Firebase 雲端同步最新訂單與設定！", "success");
+
+        if (keepAliveTimer) clearInterval(keepAliveTimer);
+        keepAliveTimer = setInterval(() => {
+          if (document.visibilityState === "visible" && cloudReady && !cloudSyncPaused) {
+            forcePullAndKeepAlive(false);
+          }
+        }, 15000);
+      } catch (err) {
+        console.error("強制刷新雲端資料失敗:", err);
+        if (showNotify) showToast("雲端資料刷新失敗，請稍後再試", "error");
       }
     }
 
-    async function initCloudSync() {
+    async function initFirebase() {
       try {
-        const [appMod, authMod, fsMod] = await Promise.all([
+        const [{ initializeApp, getApps }, { getAuth, signInAnonymously }, fsMod] = await Promise.all([
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
         ]);
         fsOps = fsMod;
-        const app = appMod.initializeApp(EMBEDDED_SITE_FIREBASE_CONFIG, "youxia-admin-" + Date.now());
-        db = fsMod.getFirestore(app);
-        auth = authMod.getAuth(app);
-        const cred = await authMod.signInAnonymously(auth);
-        currentUser = cred.user;
+        const existing = getApps();
+        const fbApp = existing.length ? existing[0] : initializeApp(EMBEDDED_SITE_FIREBASE_CONFIG);
+        auth = getAuth(fbApp);
+        db = fsMod.getFirestore(fbApp);
 
-        if (currentUser) {
-          cloudReady = true;
-          updateSyncBadge("雲端即時保持連線", true);
-          startCloudListeners();
-          if (keepAliveTimer) clearInterval(keepAliveTimer);
-          keepAliveTimer = setInterval(() => {
-            if (document.visibilityState === "visible" && cloudReady) forcePullAndKeepAlive(false);
-          }, 15000);
-        }
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+        cloudReady = true;
+        updateSyncBadge("雲端即時保持連線", true);
+        startCloudListeners();
+        forcePullAndKeepAlive(false);
       } catch (err) {
-        console.error("雲端初始化失敗:", err);
+        console.warn("Firebase 初始化降級至本機模式:", err);
+        cloudReady = false;
         updateSyncBadge("本機快取模式", false);
       }
     }
 
-    // ==================== 時間選單與登入控制 ====================
-    const mOrderHourSelect = document.getElementById("mOrderHourSelect");
-    const mOrderMinuteSelect = document.getElementById("mOrderMinuteSelect");
-    const mOrderDateInput = document.getElementById("mOrderDate");
-    const mOrderCnyHint = document.getElementById("mOrderCnyHint");
+    // 綁定頂部雲端控制按鈕
+    document.getElementById("toggleCloudPauseBtn").addEventListener("click", () => {
+      setCloudSyncPaused(!cloudSyncPaused, true);
+    });
+    document.getElementById("resumeCloudFromBannerBtn").addEventListener("click", () => {
+      setCloudSyncPaused(false, true);
+    });
+    document.getElementById("forceSyncBtn").addEventListener("click", () => forcePullAndKeepAlive(true));
+    document.getElementById("cloudSyncBadge").addEventListener("click", () => {
+      if (cloudSyncPaused) setCloudSyncPaused(false, true);
+      else forcePullAndKeepAlive(true);
+    });
 
-    const hoursHtml = Array.from({ length: 24 }, (_, i) => {
-      const val = String(i).padStart(2, "0");
-      return `<option value="${val}">${val} 時</option>`;
-    }).join("");
-    const minsHtml = Array.from({ length: 12 }, (_, i) => {
-      const val = String(i * 5).padStart(2, "0");
-      return `<option value="${val}">${val} 分</option>`;
-    }).join("");
-    mOrderHourSelect.innerHTML = hoursHtml;
-    mOrderMinuteSelect.innerHTML = minsHtml;
-    mOrderHourSelect.value = "09";
-    mOrderMinuteSelect.value = "00";
-    mOrderDateInput.value = getDateOffset(0);
-
-    function checkManualOrderCnyHint() {
-      if (!mOrderCnyHint) return;
-      mOrderCnyHint.classList.toggle("hidden", !isCny2027Period(mOrderDateInput.value));
-    }
-    mOrderDateInput.addEventListener("change", checkManualOrderCnyHint);
-
-    function syncManualOrderTime24h() {
-      document.getElementById("mOrderTime").value = `${mOrderHourSelect.value || "09"}:${mOrderMinuteSelect.value || "00"}`;
-    }
-    mOrderHourSelect.addEventListener("change", syncManualOrderTime24h);
-    mOrderMinuteSelect.addEventListener("change", syncManualOrderTime24h);
-
-    const adminLoginForm = document.getElementById("adminLoginForm");
-    const adminPwdInput = document.getElementById("adminPwdInput");
-    const adminPwdError = document.getElementById("adminPwdError");
-    const adminLoginBox = document.getElementById("adminLoginBox");
-    const adminDashboardBox = document.getElementById("adminDashboardBox");
-
-    adminLoginForm.addEventListener("submit", (e) => {
+    // 登入驗證
+    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (adminPwdInput.value.trim() === "blacK0719") {
-        state.adminLoggedIn = true;
-        adminPwdInput.value = "";
-        adminPwdError.classList.add("hidden");
-        adminLoginBox.classList.add("hidden");
-        adminDashboardBox.classList.remove("hidden");
-        renderAdminDashboard();
-        showToast("已登入遊俠營運管理後台", "success");
+      const pwd = document.getElementById("adminPwdInput").value.trim();
+      const errEl = document.getElementById("adminPwdError");
+      if (pwd === "blacK0719") {
+        isAdminLoggedIn = true;
+        errEl.classList.add("hidden");
+        document.getElementById("adminLoginBox").classList.add("hidden");
+        document.getElementById("adminDashboardBox").classList.remove("hidden");
+        initManualOrderSelectors();
+        renderAdminRatesEditor();
+        refreshAdminDashboard();
+        const savedLogo = localStorage.getItem(LOCAL_LOGO_KEY);
+        if (savedLogo) document.getElementById("adminLogoPreview").src = savedLogo;
+        showToast("管理員登入成功！", "success");
       } else {
-        adminPwdError.classList.remove("hidden");
-        adminPwdInput.value = "";
-        adminPwdInput.focus();
+        errEl.classList.remove("hidden");
       }
     });
 
     document.getElementById("adminLogoutBtn").addEventListener("click", () => {
-      state.adminLoggedIn = false;
-      adminPwdInput.value = "";
-      adminDashboardBox.classList.add("hidden");
-      adminLoginBox.classList.remove("hidden");
-      showToast("已鎖定登出管理後台", "info");
+      isAdminLoggedIn = false;
+      document.getElementById("adminPwdInput").value = "";
+      document.getElementById("adminDashboardBox").classList.add("hidden");
+      document.getElementById("adminLoginBox").classList.remove("hidden");
+      showToast("已安全鎖定登出後台", "info");
     });
 
-    document.getElementById("forceSyncBtn").addEventListener("click", () => forcePullAndKeepAlive(true));
-    document.getElementById("cloudSyncBadge").addEventListener("click", () => forcePullAndKeepAlive(true));
-
+    // 後台主分頁切換
     document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.adminTab = btn.dataset.adminTab;
+        const target = btn.dataset.adminTab;
         document.querySelectorAll(".admin-tab-btn").forEach((b) => {
-          const active = b.dataset.adminTab === state.adminTab;
-          b.className = active
-            ? "admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-xs transition"
-            : "admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition";
+          b.className = "admin-tab-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition";
         });
-        document.getElementById("adminTabOrders").classList.toggle("hidden", state.adminTab !== "orders");
-        document.getElementById("adminTabRates").classList.toggle("hidden", state.adminTab !== "rates");
-        document.getElementById("adminTabRevenue").classList.toggle("hidden", state.adminTab !== "revenue");
-        renderAdminDashboard();
+        btn.className = "admin-tab-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-900 text-white shadow-xs transition";
+
+        document.getElementById("adminTabOrders").classList.toggle("hidden", target !== "orders");
+        document.getElementById("adminTabRates").classList.toggle("hidden", target !== "rates");
+        document.getElementById("adminTabRevenue").classList.toggle("hidden", target !== "revenue");
+
+        if (target === "rates") renderAdminRatesEditor();
+        if (target === "revenue") renderAdminRevenueReport();
       });
     });
 
-    function renderAdminDashboard() {
-      const todayStr = getDateOffset(0);
-      const validStatuses = ["待確認", "已派車", "已完成"];
-      const validOrders = ordersList.filter((o) => validStatuses.includes(o.status));
-      const todayRev = validOrders.filter((o) => o.date === todayStr).reduce((sum, o) => sum + Number(o.amount || 0), 0);
-      const allRev = validOrders.reduce((sum, o) => sum + Number(o.amount || 0), 0);
-      const pendingCount = ordersList.filter((o) => o.status === "待確認").length;
-
-      document.getElementById("kpiTodayRev").textContent = formatCurrency(todayRev);
-      document.getElementById("kpiPendingOrders").textContent = `${pendingCount} 筆`;
-      document.getElementById("kpiTotalOrders").textContent = `${ordersList.length} 筆`;
-      document.getElementById("kpiAllRev").textContent = formatCurrency(allRev);
-
-      if (state.adminTab === "orders") renderAdminOrdersTable();
-      if (state.adminTab === "rates") renderAdminRatesEditor();
-      if (state.adminTab === "revenue") renderAdminRevenueReport();
-    }
-
-    function renderAdminOrdersTable() {
-      const kw = state.orderSearch.trim().toLowerCase();
-      const filtered = ordersList.filter((o) => {
-        const matchStatus = state.orderStatusFilter === "ALL" || o.status === state.orderStatusFilter;
-        const text = `${o.id} ${o.customerName} ${o.customerPhone} ${o.address} ${o.district} ${o.flightNo}`.toLowerCase();
-        const matchKw = !kw || text.includes(kw);
-        return matchStatus && matchKw;
-      });
-
-      const tbody = document.getElementById("adminOrdersTableBody");
-      tbody.innerHTML = filtered.map((o) => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-3">
-            <div class="font-extrabold text-slate-900">${o.date} ${o.time}</div>
-            <div class="text-[11px] text-slate-500 font-mono">${o.id}</div>
-            ${isCny2027Period(o.date) ? `<span class="inline-block mt-0.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">2027春節</span>` : ""}
-          </td>
-          <td class="py-3 px-3">
-            <div class="font-bold text-slate-900">${o.customerName}</div>
-            <div class="text-xs text-slate-600">${o.customerPhone}</div>
-            ${o.lineName ? `<div class="text-[11px] text-emerald-700 font-semibold">身分證前4碼: ${o.lineName}</div>` : ""}
-          </td>
-          <td class="py-3 px-3">
-            <div class="font-bold text-slate-800">${o.serviceType}｜${o.airport}</div>
-            <div class="text-xs text-slate-600">${o.city} ${o.district}・<span class="font-extrabold text-amber-700">${o.carType}</span></div>
-            ${o.flightNo ? `<div class="text-[11px] text-sky-700 font-bold">航班：${o.flightNo}</div>` : ""}
-          </td>
-          <td class="py-3 px-3 max-w-xs">
-            <div class="text-xs text-slate-800 font-medium">${o.address}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">${o.notes || ""}</div>
-          </td>
-          <td class="py-3 px-3">
-            <div class="font-black text-slate-900">${formatCurrency(o.amount)}</div>
-          </td>
-          <td class="py-3 px-3">
-            <select data-order-id="${o.id}" class="order-payment-select rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold">
-              <option value="待確認" ${(!o.payment || o.payment === "待確認") ? "selected" : ""}>待確認</option>
-              <option value="現金" ${o.payment === "現金" ? "selected" : ""}>現金</option>
-              <option value="刷卡" ${o.payment === "刷卡" ? "selected" : ""}>刷卡</option>
-              <option value="轉帳" ${o.payment === "轉帳" ? "selected" : ""}>轉帳</option>
-              <option value="LINE Pay" ${o.payment === "LINE Pay" ? "selected" : ""}>LINE Pay</option>
-            </select>
-          </td>
-          <td class="py-3 px-3">
-            <select data-order-id="${o.id}" class="order-status-select rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold">
-              <option value="待確認" ${o.status === "待確認" ? "selected" : ""}>待確認</option>
-              <option value="已派車" ${o.status === "已派車" ? "selected" : ""}>已派車</option>
-              <option value="已完成" ${o.status === "已完成" ? "selected" : ""}>已完成</option>
-              <option value="已取消" ${o.status === "已取消" ? "selected" : ""}>已取消</option>
-            </select>
-          </td>
-          <td class="py-3 px-3 text-right">
-            <button type="button" data-del-id="${o.id}" class="del-order-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">刪除</button>
-          </td>
-        </tr>
-      `).join("") || `<tr><td colspan="8" class="py-6 text-center text-slate-400">查無符合條件的預約訂單</td></tr>`;
-
-      tbody.querySelectorAll(".order-payment-select").forEach((sel) => {
-        sel.addEventListener("change", async () => {
-          const target = ordersList.find((x) => x.id === sel.dataset.orderId);
-          if (target) {
-            target.payment = sel.value;
-            await saveOrderToCloud(target);
-            showToast(`訂單 ${target.id} 收款方式已更新為「${target.payment}」`, "success");
-          }
-        });
-      });
-
-      tbody.querySelectorAll(".order-status-select").forEach((sel) => {
-        sel.addEventListener("change", async () => {
-          const target = ordersList.find((x) => x.id === sel.dataset.orderId);
-          if (target) {
-            target.status = sel.value;
-            await saveOrderToCloud(target);
-            renderAdminDashboard();
-            showToast(`訂單 ${target.id} 狀態已更新為「${target.status}」`, "success");
-          }
-        });
-      });
-
-      tbody.querySelectorAll(".del-order-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.delId;
-          openConfirmModal("刪除預約訂單", `確定要永久刪除訂單「${id}」嗎？此操作無法復原。`, async () => {
-            ordersList = ordersList.filter((x) => x.id !== id);
-            await deleteOrderFromCloud(id);
-            renderAdminDashboard();
-            showToast(`已刪除訂單 ${id}`, "info");
-          });
-        });
-      });
-    }
-
+    // 訂單狀態篩選與搜尋
     document.querySelectorAll(".order-filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.orderStatusFilter = btn.dataset.statusFilter;
+        currentOrderFilter = btn.dataset.statusFilter;
         document.querySelectorAll(".order-filter-btn").forEach((b) => {
-          const active = b.dataset.statusFilter === state.orderStatusFilter;
-          b.className = active
-            ? "order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white"
-            : "order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700";
+          b.className = "order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700";
         });
+        btn.className = "order-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white";
         renderAdminOrdersTable();
       });
     });
 
-    document.getElementById("adminOrderSearch").addEventListener("input", (e) => {
-      state.orderSearch = e.target.value;
-      renderAdminOrdersTable();
-    });
+    document.getElementById("adminOrderSearch").addEventListener("input", renderAdminOrdersTable);
 
-    const manualOrderCard = document.getElementById("manualOrderCard");
+    // 手動建單時間選單初始化
+    function initManualOrderSelectors() {
+      const dateInput = document.getElementById("mOrderDate");
+      if (dateInput && !dateInput.value) dateInput.value = todayISO();
+
+      const hSel = document.getElementById("mOrderHourSelect");
+      const mSel = document.getElementById("mOrderMinuteSelect");
+      if (hSel && !hSel.options.length) {
+        for (let h = 0; h < 24; h++) {
+          const val = String(h).padStart(2, "0");
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = `${val} 時`;
+          if (val === "09") opt.selected = true;
+          hSel.appendChild(opt);
+        }
+      }
+      if (mSel && !mSel.options.length) {
+        ["00", "10", "15", "20", "30", "40", "45", "50"].forEach((m) => {
+          const opt = document.createElement("option");
+          opt.value = m;
+          opt.textContent = `${m} 分`;
+          mSel.appendChild(opt);
+        });
+      }
+      const syncHiddenTime = () => {
+        document.getElementById("mOrderTime").value = `${hSel.value}:${mSel.value}`;
+      };
+      hSel.onchange = syncHiddenTime;
+      mSel.onchange = syncHiddenTime;
+
+      dateInput.onchange = () => {
+        const hint = document.getElementById("mOrderCnyHint");
+        if (hint) hint.classList.toggle("hidden", !isCny2027Period(dateInput.value));
+      };
+    }
+
     document.getElementById("openManualOrderBtn").addEventListener("click", () => {
-      manualOrderCard.classList.toggle("hidden");
-      checkManualOrderCnyHint();
+      document.getElementById("manualOrderCard").classList.toggle("hidden");
     });
     document.getElementById("cancelManualOrderBtn").addEventListener("click", () => {
-      manualOrderCard.classList.add("hidden");
+      document.getElementById("manualOrderCard").classList.add("hidden");
     });
-    document.getElementById("saveManualOrderBtn").addEventListener("click", async () => {
-      const dateVal = document.getElementById("mOrderDate").value || getDateOffset(0);
-      const timeVal = document.getElementById("mOrderTime").value || "09:00";
-      const [svc, air] = (document.getElementById("mOrderService").value || "送機|桃園國際機場 (TPE)").split("|");
-      const nameVal = document.getElementById("mOrderName").value.trim() || "電話／LINE 客戶";
-      const phoneVal = document.getElementById("mOrderPhone").value.trim() || "未填寫";
-      const carVal = document.getElementById("mOrderCar").value || "九人座";
-      const distVal = document.getElementById("mOrderDistrict").value.trim() || "桃竹苗區域";
-      const amtVal = Number(document.getElementById("mOrderAmount").value || 0);
-      const payVal = document.getElementById("mOrderPayment").value || "現金";
-      const addrVal = document.getElementById("mOrderAddress").value.trim() || "詳見備註";
-      const metaVal = document.getElementById("mOrderMeta").value.trim();
 
-      const orderId = "YX-" + dateVal.replace(/-/g, "") + "-" + String(Math.floor(100 + Math.random() * 900));
-      const newOrder = {
-        id: orderId,
-        date: dateVal,
-        time: timeVal,
-        customerName: nameVal,
-        customerPhone: phoneVal,
-        lineName: "",
-        serviceType: svc,
-        airport: air,
-        city: "",
-        district: distVal,
-        address: addrVal,
-        carType: carVal,
-        flightNo: "",
-        paxCount: 4,
-        luggage: "",
-        notes: metaVal,
-        amount: amtVal,
-        payment: payVal,
+    document.getElementById("saveManualOrderBtn").addEventListener("click", async () => {
+      const dateVal = document.getElementById("mOrderDate").value || todayISO();
+      const timeVal = document.getElementById("mOrderTime").value || "09:00";
+      const [serviceType, airportName] = document.getElementById("mOrderService").value.split("|");
+      const name = document.getElementById("mOrderName").value.trim() || "電話／LINE 客戶";
+      const phone = document.getElementById("mOrderPhone").value.trim() || "未填寫";
+      const idPrefix = document.getElementById("mOrderIdPrefix").value.trim().toUpperCase();
+      const carModel = document.getElementById("mOrderCar").value;
+      const district = document.getElementById("mOrderDistrict").value.trim() || "桃竹苗接送";
+      const totalAmount = Number(document.getElementById("mOrderAmount").value || 0);
+      const paymentMethod = document.getElementById("mOrderPayment").value || "待確認";
+      const address = document.getElementById("mOrderAddress").value.trim() || "詳見備註";
+      const meta = document.getElementById("mOrderMeta").value.trim();
+
+      const orderId = "YX" + Date.now().toString().slice(-6);
+      const orderPayload = {
+        orderNo: orderId,
+        rideDate: dateVal,
+        rideTime: timeVal,
+        serviceType,
+        airportName,
+        customerName: name,
+        customerPhone: phone,
+        idPrefix,
+        carModel,
+        district,
+        address,
+        totalAmount,
+        paymentMethod,
+        notes: meta,
         status: "已派車",
+        source: "後台人工建單",
         createdAt: Date.now()
       };
 
-      ordersList.unshift(newOrder);
-      await saveOrderToCloud(newOrder);
-      manualOrderCard.classList.add("hidden");
-      document.getElementById("mOrderName").value = "";
-      document.getElementById("mOrderPhone").value = "";
-      document.getElementById("mOrderAddress").value = "";
-      document.getElementById("mOrderMeta").value = "";
-      renderAdminDashboard();
-      showToast(`已新增訂單 ${orderId}`, "success");
+      ordersList.unshift({ id: orderId, ...orderPayload });
+      saveLocalOrders();
+      refreshAdminDashboard();
+      document.getElementById("manualOrderCard").classList.add("hidden");
+
+      if (cloudReady && currentUser && db && fsOps) {
+        try {
+          const docRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderId);
+          await fsOps.setDoc(docRef, orderPayload);
+          showToast(`已新增人工訂單 ${orderId} 並同步至雲端！`, "success");
+        } catch (err) {
+          console.error("手動建單寫入雲端失敗:", err);
+          showToast("已儲存至本機（雲端寫入異常）", "error");
+        }
+      } else {
+        showToast(`已新增人工訂單 ${orderId}（本機模式）`, "success");
+      }
     });
 
+    function refreshAdminDashboard() {
+      const today = todayISO();
+      const monthPrefix = today.slice(0, 7);
+
+      const todayOrders = ordersList.filter((o) => o.rideDate === today && o.status !== "已取消");
+      const pendingOrders = ordersList.filter((o) => o.status === "待確認");
+      const monthValid = ordersList.filter((o) => (o.rideDate || "").startsWith(monthPrefix) && o.status !== "已取消");
+      const completedOrders = ordersList.filter((o) => o.status === "已完成");
+
+      const monthSum = monthValid.reduce((acc, o) => acc + Number(o.totalAmount || 0), 0);
+      const completedSum = completedOrders.reduce((acc, o) => acc + Number(o.totalAmount || 0), 0);
+
+      document.getElementById("kpiTodayCount").textContent = `${todayOrders.length} 筆`;
+      document.getElementById("kpiPendingCount").textContent = `${pendingOrders.length} 筆`;
+      document.getElementById("kpiMonthRevenue").textContent = fmtMoney(monthSum);
+      document.getElementById("kpiCompletedRevenue").textContent = fmtMoney(completedSum);
+
+      renderAdminOrdersTable();
+      renderAdminRevenueReport();
+    }
+
+    function renderAdminOrdersTable() {
+      const tbody = document.getElementById("adminOrdersTableBody");
+      if (!tbody) return;
+      const kw = (document.getElementById("adminOrderSearch").value || "").trim().toLowerCase();
+
+      const filtered = ordersList.filter((o) => {
+        if (currentOrderFilter !== "ALL" && o.status !== currentOrderFilter) return false;
+        if (!kw) return true;
+        const hay = `${o.orderNo || o.id} ${o.customerName} ${o.customerPhone} ${o.district} ${o.address} ${o.flightNo || ""} ${o.notes || ""}`.toLowerCase();
+        return hay.includes(kw);
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 font-bold">目前沒有符合條件的預約訂單</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((o) => {
+        const oid = escapeHtml(o.id);
+        const orderNo = escapeHtml(o.orderNo || o.id);
+        const status = o.status || "待確認";
+        const payMethod = o.paymentMethod || "待確認";
+        const statusColor =
+          status === "已完成" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
+          status === "已派車" ? "bg-sky-50 text-sky-700 border-sky-200" :
+          status === "已取消" ? "bg-rose-50 text-rose-700 border-rose-200" :
+          "bg-amber-50 text-amber-800 border-amber-200";
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3 align-top">
+              <div class="font-black text-slate-900">${escapeHtml(o.rideDate)} ${escapeHtml(o.rideTime)}</div>
+              <div class="text-[11px] font-bold text-slate-400 mt-0.5">#${orderNo}</div>
+            </td>
+            <td class="py-3 px-3 align-top">
+              <div class="font-extrabold text-slate-900">${escapeHtml(o.customerName)}</div>
+              <div class="text-xs text-slate-600">${escapeHtml(o.customerPhone)}</div>
+              ${o.lineName ? `<div class="text-[11px] text-emerald-700 font-semibold">LINE: ${escapeHtml(o.lineName)}</div>` : ""}
+              ${o.idPrefix ? `<div class="text-[11px] text-slate-500 font-semibold">身分證前4碼: ${escapeHtml(o.idPrefix)}</div>` : ""}
+            </td>
+            <td class="py-3 px-3 align-top">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-slate-900 text-white mb-1">${escapeHtml(o.carModel)}</span>
+              <div class="font-bold text-slate-800">${escapeHtml(o.serviceType)}｜${escapeHtml(o.district)}</div>
+              <div class="text-xs text-slate-500">↔ ${escapeHtml(o.airportName)}</div>
+            </td>
+            <td class="py-3 px-3 align-top max-w-[230px]">
+              <div class="text-xs font-semibold text-slate-800 break-words">${escapeHtml(o.address)}</div>
+              <div class="text-[11px] text-slate-500 mt-1 space-y-0.5">
+                ${o.flightNo ? `<div>航班：${escapeHtml(o.flightNo)}</div>` : ""}
+                ${o.addonsSummary ? `<div>明細：${escapeHtml(o.addonsSummary)}</div>` : ""}
+                ${o.notes ? `<div class="text-amber-800 font-semibold">備註：${escapeHtml(o.notes)}</div>` : ""}
+              </div>
+            </td>
+            <td class="py-3 px-3 align-top">
+              <div class="font-black text-slate-900">${fmtMoney(o.totalAmount)}</div>
+            </td>
+            <td class="py-3 px-3 align-top">
+              <select data-pay-id="${oid}" class="order-payment-select rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800 outline-none focus:border-amber-500">
+                <option value="待確認" ${payMethod === "待確認" ? "selected" : ""}>待確認</option>
+                <option value="現金" ${payMethod === "現金" ? "selected" : ""}>現金</option>
+                <option value="刷卡" ${payMethod === "刷卡" ? "selected" : ""}>刷卡</option>
+                <option value="轉帳" ${payMethod === "轉帳" ? "selected" : ""}>轉帳</option>
+                <option value="LINE Pay" ${payMethod === "LINE Pay" ? "selected" : ""}>LINE Pay</option>
+              </select>
+            </td>
+            <td class="py-3 px-3 align-top">
+              <select data-status-id="${oid}" class="order-status-select rounded-lg border px-2 py-1 text-xs font-extrabold outline-none ${statusColor}">
+                <option value="待確認" ${status === "待確認" ? "selected" : ""}>待確認</option>
+                <option value="已派車" ${status === "已派車" ? "selected" : ""}>已派車</option>
+                <option value="已完成" ${status === "已完成" ? "selected" : ""}>已完成</option>
+                <option value="已取消" ${status === "已取消" ? "selected" : ""}>已取消</option>
+              </select>
+            </td>
+            <td class="py-3 px-3 align-top text-right">
+              <button type="button" data-del-id="${oid}" class="delete-order-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+                刪除
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      // 綁定收款方式變更
+      tbody.querySelectorAll(".order-payment-select").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          const id = sel.dataset.payId;
+          const val = sel.value;
+          const target = ordersList.find((x) => x.id === id);
+          if (!target) return;
+          target.paymentMethod = val;
+          saveLocalOrders();
+          if (cloudReady && currentUser && db && fsOps) {
+            try {
+              const docRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", id);
+              await fsOps.updateDoc(docRef, { paymentMethod: val });
+              showToast(`訂單 #${target.orderNo || id} 收款方式已更新為「${val}」`, "success");
+            } catch (err) {
+              console.error("更新收款方式失敗:", err);
+            }
+          } else {
+            showToast(`已更新收款方式為「${val}」`, "info");
+          }
+        });
+      });
+
+      // 綁定訂單狀態變更
+      tbody.querySelectorAll(".order-status-select").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          const id = sel.dataset.statusId;
+          const val = sel.value;
+          const target = ordersList.find((x) => x.id === id);
+          if (!target) return;
+          target.status = val;
+          saveLocalOrders();
+          refreshAdminDashboard();
+          if (cloudReady && currentUser && db && fsOps) {
+            try {
+              const docRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", id);
+              await fsOps.updateDoc(docRef, { status: val });
+              showToast(`訂單 #${target.orderNo || id} 狀態已更新為「${val}」`, "success");
+            } catch (err) {
+              console.error("更新訂單狀態失敗:", err);
+            }
+          } else {
+            showToast(`已更新狀態為「${val}」`, "info");
+          }
+        });
+      });
+
+      // 綁定刪除訂單
+      tbody.querySelectorAll(".delete-order-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delId;
+          const ok = await askConfirm("刪除預約訂單", `確定要永久刪除訂單 #${id} 嗎？此操作無法復原。`);
+          if (!ok) return;
+          ordersList = ordersList.filter((x) => x.id !== id);
+          saveLocalOrders();
+          refreshAdminDashboard();
+          if (cloudReady && currentUser && db && fsOps) {
+            try {
+              const docRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", id);
+              await fsOps.deleteDoc(docRef);
+              showToast(`已刪除訂單 #${id}`, "success");
+            } catch (err) {
+              console.error("雲端刪除訂單失敗:", err);
+            }
+          }
+        });
+      });
+    }
+
+    // 車資費率與優惠編輯器
     function renderAdminRatesEditor() {
       const sur = appConfig.surcharges || DEFAULT_CONFIG.surcharges;
+      const disc = appConfig.discounts || DEFAULT_CONFIG.discounts;
+
       document.getElementById("cfgPickupFee").value = sur.pickupFee ?? 100;
       document.getElementById("cfgNightFee").value = sur.nightFee ?? 150;
       document.getElementById("cfgExtraSeatFee").value = sur.extraSeatFee ?? 200;
@@ -1078,16 +1245,30 @@
       document.getElementById("cfgCrossStopFee").value = sur.crossStopFee ?? 300;
       document.getElementById("cfgPlacardFee").value = sur.placardFee ?? 200;
 
+      document.getElementById("cfgEarlyLateEnabled").checked = disc.earlyLateEnabled !== false;
+      document.getElementById("cfgEarlyLateName").value = disc.earlyLateName || "早出晚歸也是很累的";
+      document.getElementById("cfgEarlyLateAmount").value = disc.earlyLateAmount ?? 50;
+
+      document.getElementById("cfgSponsorEnabled").checked = disc.sponsorEnabled !== false;
+      document.getElementById("cfgSponsorName").value = disc.sponsorName || "感謝乾爹支持遊俠活下去";
+      document.getElementById("cfgSponsorThreshold").value = disc.sponsorThreshold ?? 2000;
+      document.getElementById("cfgSponsorAmount").value = disc.sponsorAmount ?? 50;
+
+      document.getElementById("cfgCustomPromoEnabled").checked = Boolean(disc.customPromoEnabled);
+      document.getElementById("cfgCustomPromoName").value = disc.customPromoName || "限時預約加碼優惠";
+      document.getElementById("cfgCustomPromoThreshold").value = disc.customPromoThreshold ?? 0;
+      document.getElementById("cfgCustomPromoAmount").value = disc.customPromoAmount ?? 100;
+
       const city = document.getElementById("adminRateCitySelect").value || "桃園市";
-      const list = appConfig.rates[city] || [];
+      const rows = (appConfig.rates && appConfig.rates[city]) || [];
       const tbody = document.getElementById("adminRateTableBody");
-      tbody.innerHTML = list.map((row, idx) => `
-        <tr>
-          <td class="py-2.5 px-3 font-bold text-slate-900">${row.district}</td>
-          <td class="py-2.5 px-3 text-center"><input type="number" data-idx="${idx}" data-key="tpe5" value="${row.tpe5}" class="w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold" /></td>
-          <td class="py-2.5 px-3 text-center"><input type="number" data-idx="${idx}" data-key="tpe9" value="${row.tpe9}" class="w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold" /></td>
-          <td class="py-2.5 px-3 text-center"><input type="number" data-idx="${idx}" data-key="tsa5" value="${row.tsa5}" class="w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold" /></td>
-          <td class="py-2.5 px-3 text-center"><input type="number" data-idx="${idx}" data-key="tsa9" value="${row.tsa9}" class="w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold" /></td>
+      tbody.innerHTML = rows.map((r, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(r.area)}</td>
+          <td class="py-2.5 px-3 text-center"><input type="number" data-idx="${idx}" data-key="tpe5" value="${r.tpe5}" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold" /></td>
+          <td class="py-2.5 px-3 text-center"><input type="number" data-idx="${idx}" data-key="tpe9" value="${r.tpe9}" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold" /></td>
+          <td class="py-2.5 px-3 text-center"><input type="number" data-idx="${idx}" data-key="tsa5" value="${r.tsa5}" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold" /></td>
+          <td class="py-2.5 px-3 text-center"><input type="number" data-idx="${idx}" data-key="tsa9" value="${r.tsa9}" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold" /></td>
         </tr>
       `).join("");
     }
@@ -1104,6 +1285,20 @@
         placardFee: Number(document.getElementById("cfgPlacardFee").value || 0)
       };
 
+      appConfig.discounts = {
+        earlyLateEnabled: document.getElementById("cfgEarlyLateEnabled").checked,
+        earlyLateName: document.getElementById("cfgEarlyLateName").value.trim() || "早出晚歸也是很累的",
+        earlyLateAmount: Math.max(0, Number(document.getElementById("cfgEarlyLateAmount").value || 0)),
+        sponsorEnabled: document.getElementById("cfgSponsorEnabled").checked,
+        sponsorName: document.getElementById("cfgSponsorName").value.trim() || "感謝乾爹支持遊俠活下去",
+        sponsorThreshold: Math.max(0, Number(document.getElementById("cfgSponsorThreshold").value || 0)),
+        sponsorAmount: Math.max(0, Number(document.getElementById("cfgSponsorAmount").value || 0)),
+        customPromoEnabled: document.getElementById("cfgCustomPromoEnabled").checked,
+        customPromoName: document.getElementById("cfgCustomPromoName").value.trim() || "限時預約加碼優惠",
+        customPromoThreshold: Math.max(0, Number(document.getElementById("cfgCustomPromoThreshold").value || 0)),
+        customPromoAmount: Math.max(0, Number(document.getElementById("cfgCustomPromoAmount").value || 0))
+      };
+
       const city = document.getElementById("adminRateCitySelect").value || "桃園市";
       document.getElementById("adminRateTableBody").querySelectorAll("input[type='number']").forEach((inp) => {
         const idx = Number(inp.dataset.idx);
@@ -1113,183 +1308,198 @@
         }
       });
 
+      if (cloudSyncPaused) {
+        setCloudSyncPaused(false, false);
+      }
       await saveConfig();
-      showToast("已儲存所有車資費率與加價設定並同步至雲端！", "success");
+      showToast("已儲存所有車資費率、優惠與加價設定並同步至雲端！", "success");
     });
 
-    document.getElementById("resetDefaultRatesBtn").addEventListener("click", () => {
-      openConfirmModal("還原系統預設價目", "確定要將所有區域車資與加價費率（含最新桃竹車資、接機 +$100、夜間 +$150）還原為系統預設值嗎？", async () => {
-        appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-        await saveConfig();
-        renderAdminRatesEditor();
-        showToast("已還原為最新系統預設價目表並同步雲端", "success");
-      });
+    document.getElementById("resetDefaultRatesBtn").addEventListener("click", async () => {
+      const ok = await askConfirm("還原系統預設價目與優惠", "確定要將所有縣市車資、加價與優惠設定還原為系統最新預設值並同步雲端嗎？");
+      if (!ok) return;
+      appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      renderAdminRatesEditor();
+      if (cloudSyncPaused) setCloudSyncPaused(false, false);
+      await saveConfig();
+      showToast("已還原系統預設價目與優惠並推送至雲端！", "success");
     });
 
     document.getElementById("pushLocalToCloudBtn").addEventListener("click", async () => {
       if (!cloudReady || !currentUser || !db || !fsOps) {
-        showToast("尚未連線至雲端資料庫，目前為本機快取模式", "error");
+        showToast("尚未連上 Firebase 雲端資料庫", "error");
         return;
       }
+      if (cloudSyncPaused) setCloudSyncPaused(false, false);
       await saveConfig();
-      for (const ord of ordersList) {
-        await saveOrderToCloud(ord);
+      for (const o of ordersList) {
+        try {
+          const docRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", o.id);
+          await fsOps.setDoc(docRef, o, { merge: true });
+        } catch (_) {}
       }
-      showToast(`已將本機 ${ordersList.length} 筆訂單與最新車資設定推送至雲端！`, "success");
+      showToast("已將本機費率、優惠與訂單完整推送至雲端！", "success");
     });
 
+    // Logo 上傳與還原
     document.getElementById("logoUploadInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       if (file.size > 800 * 1024) {
-        showToast("圖片檔案超過 800KB，請選擇較小的圖片檔", "error");
+        showToast("圖片檔案過大，請選擇小於 800KB 的圖片", "error");
         return;
       }
       const reader = new FileReader();
       reader.onload = async () => {
         const dataUrl = String(reader.result || "");
-        await saveBrandLogoToCloud(dataUrl);
-        showToast("已更新並同步品牌 Logo！", "success");
+        document.getElementById("adminLogoPreview").src = dataUrl;
+        localStorage.setItem(LOCAL_LOGO_KEY, dataUrl);
+        if (cloudReady && currentUser && db && fsOps) {
+          try {
+            const brandRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
+            await fsOps.setDoc(brandRef, { dataUrl, updatedAt: Date.now() });
+            showToast("新品牌 Logo 已上傳並同步至前台！", "success");
+          } catch (_) {}
+        }
       };
       reader.readAsDataURL(file);
     });
 
     document.getElementById("resetLogoBtn").addEventListener("click", async () => {
-      await saveBrandLogoToCloud("");
-      showToast("已還原為預設「遊俠 Youxia」標誌", "info");
+      document.getElementById("adminLogoPreview").removeAttribute("src");
+      localStorage.removeItem(LOCAL_LOGO_KEY);
+      if (cloudReady && currentUser && db && fsOps) {
+        try {
+          const brandRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
+          await fsOps.setDoc(brandRef, { dataUrl: "", updatedAt: Date.now() });
+        } catch (_) {}
+      }
+      showToast("已還原預設品牌標誌", "info");
     });
 
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(appConfig, null, 2)], { type: "application/json" });
+    // JSON / 全站備份匯出與匯入
+    function downloadJsonFile(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `遊俠車資設定備份_${getDateOffset(0)}.json`;
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      downloadJsonFile(appConfig, `遊俠車資與優惠設定_${todayISO()}.json`);
     });
 
     document.getElementById("importJsonInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
         try {
-          const parsed = JSON.parse(String(reader.result || "{}"));
-          if (parsed && parsed.rates && parsed.surcharges) {
-            appConfig = normalizeConfig(parsed);
-            await saveConfig();
-            renderAdminRatesEditor();
-            showToast("已匯入車資設定並同步至雲端！", "success");
-          } else {
-            showToast("JSON 格式不正確", "error");
-          }
+          appConfig = normalizeConfig(JSON.parse(String(reader.result || "{}")));
+          renderAdminRatesEditor();
+          await saveConfig();
+          showToast("已匯入車資與優惠設定並同步！", "success");
         } catch (_) {
-          showToast("無法解析 JSON 檔案", "error");
+          showToast("JSON 格式錯誤，匯入失敗", "error");
         }
       };
       reader.readAsText(file);
     });
 
     document.getElementById("exportFullCloudBackupBtn").addEventListener("click", () => {
-      let logoData = "";
-      try { logoData = localStorage.getItem(LOCAL_LOGO_KEY) || ""; } catch (_) {}
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        config: appConfig,
-        orders: ordersList,
-        logoData
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `遊俠全站完整備份_${getDateOffset(0)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("已匯出全站完整備份檔", "success");
+      downloadJsonFile({ exportedAt: new Date().toISOString(), config: appConfig, orders: ordersList }, `遊俠全站完整備份_${todayISO()}.json`);
+      showToast("已下載全站完整備份檔", "success");
     });
 
     document.getElementById("importFullCloudBackupInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
         try {
           const parsed = JSON.parse(String(reader.result || "{}"));
-          if (parsed && parsed.config && Array.isArray(parsed.orders)) {
+          if (parsed.config) {
             appConfig = normalizeConfig(parsed.config);
-            ordersList = parsed.orders;
+            renderAdminRatesEditor();
             await saveConfig();
-            for (const ord of ordersList) {
-              await saveOrderToCloud(ord);
-            }
-            if (typeof parsed.logoData === "string") {
-              await saveBrandLogoToCloud(parsed.logoData);
-            }
-            renderAdminDashboard();
-            showToast("已從備份檔完整還原並同步至雲端！", "success");
-          } else {
-            showToast("備份檔格式不符", "error");
           }
+          if (Array.isArray(parsed.orders)) {
+            ordersList = parsed.orders;
+            saveLocalOrders();
+            refreshAdminDashboard();
+          }
+          showToast("已從備份檔還原資料！", "success");
         } catch (_) {
-          showToast("讀取備份檔失敗", "error");
+          showToast("備份檔解析失敗", "error");
         }
       };
       reader.readAsText(file);
     });
 
-    function getDailyRevenueSummary() {
-      const validStatuses = ["待確認", "已派車", "已完成"];
+    // 每日營收統計報表
+    function renderAdminRevenueReport() {
+      const tbody = document.getElementById("adminRevenueTableBody");
+      if (!tbody) return;
       const map = {};
       ordersList.forEach((o) => {
-        if (!validStatuses.includes(o.status)) return;
-        const d = o.date || "未指定日期";
-        if (!map[d]) {
-          map[d] = { date: d, count: 0, c5: 0, c9: 0, paidRev: 0, totalRev: 0 };
-        }
+        if (o.status === "已取消") return;
+        const d = o.rideDate || "未指定日期";
+        if (!map[d]) map[d] = { count: 0, c5: 0, c9: 0, completedAmt: 0, totalAmt: 0 };
         map[d].count += 1;
-        if (String(o.carType || "").includes("五")) map[d].c5 += 1;
+        if ((o.carModel || "").includes("五")) map[d].c5 += 1;
         else map[d].c9 += 1;
-        const amt = Number(o.amount || 0);
-        map[d].totalRev += amt;
-        if (o.status === "已完成") map[d].paidRev += amt;
+        const amt = Number(o.totalAmount || 0);
+        map[d].totalAmt += amt;
+        if (o.status === "已完成") map[d].completedAmt += amt;
       });
-      return Object.values(map).sort((a, b) => b.date.localeCompare(a.date));
-    }
 
-    function renderAdminRevenueReport() {
-      const rows = getDailyRevenueSummary();
-      const tbody = document.getElementById("adminRevenueTableBody");
-      tbody.innerHTML = rows.map((r) => `
+      const dates = Object.keys(map).sort((a, b) => b.localeCompare(a));
+      if (!dates.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-bold">目前尚無有效營收紀錄</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = dates.map((d) => `
         <tr class="hover:bg-slate-50">
-          <td class="py-3 px-4 font-bold text-slate-900">${r.date}</td>
-          <td class="py-3 px-4 text-center font-semibold">${r.count} 趟</td>
-          <td class="py-3 px-4 text-center">${r.c5} 趟</td>
-          <td class="py-3 px-4 text-center">${r.c9} 趟</td>
-          <td class="py-3 px-4 text-center text-emerald-700 font-bold">${formatCurrency(r.paidRev)}</td>
-          <td class="py-3 px-4 text-right font-black text-slate-900">${formatCurrency(r.totalRev)}</td>
+          <td class="py-3 px-4 font-black text-slate-900">${escapeHtml(d)}</td>
+          <td class="py-3 px-4 text-center font-bold">${map[d].count} 趟</td>
+          <td class="py-3 px-4 text-center text-slate-600">${map[d].c5} 趟</td>
+          <td class="py-3 px-4 text-center text-slate-600">${map[d].c9} 趟</td>
+          <td class="py-3 px-4 text-center font-bold text-emerald-700">${fmtMoney(map[d].completedAmt)}</td>
+          <td class="py-3 px-4 text-right font-black text-slate-900">${fmtMoney(map[d].totalAmt)}</td>
         </tr>
-      `).join("") || `<tr><td colspan="6" class="py-6 text-center text-slate-400">尚無有效營收資料</td></tr>`;
+      `).join("");
     }
 
     document.getElementById("exportRevenueCsvBtn").addEventListener("click", () => {
-      const rows = getDailyRevenueSummary();
-      const csvRows = [["用車日期", "有效趟次", "五人座趟次", "九人座趟次", "已完工實收", "當日總營收"]];
-      rows.forEach((r) => {
-        csvRows.push([r.date, r.count, r.c5, r.c9, r.paidRev, r.totalRev]);
+      const rows = [["用車日期", "訂單編號", "客戶姓名", "聯絡電話", "服務路線", "車型", "車資金額", "收款方式", "訂單狀態"]];
+      ordersList.forEach((o) => {
+        rows.push([
+          o.rideDate || "",
+          o.orderNo || o.id || "",
+          o.customerName || "",
+          o.customerPhone || "",
+          `${o.serviceType || ""} ${o.district || ""} <-> ${o.airportName || ""}`,
+          o.carModel || "",
+          o.totalAmount || 0,
+          o.paymentMethod || "待確認",
+          o.status || "待確認"
+        ]);
       });
-      const csv = "\uFEFF" + csvRows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `遊俠每日營收報表_${getDateOffset(0)}.csv`;
+      a.download = `遊俠營收與訂單報表_${todayISO()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
 
-    initCloudSync();
+    initFirebase();
   </script>
 </body>
 </html>
