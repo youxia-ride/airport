@@ -555,12 +555,9 @@
               <span>線上預約申請已送出！</span>
             </div>
             <div id="bookingSuccessInfo" class="text-xs text-emerald-900 space-y-1 bg-white/80 rounded-xl p-3 border border-emerald-200"></div>
-            <button type="button" id="copySuccessOrderBtn" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs sm:text-sm transition shadow-xs">
-              複製預約單號與明細
+            <button type="button" id="copyAndNotifyLineBtn" class="line-btn w-full py-3 px-4 rounded-xl text-white font-black text-xs sm:text-sm text-center shadow-xs transition flex items-center justify-center gap-1.5">
+              <span>📋 一鍵複製明細並通知官方 LINE →</span>
             </button>
-            <a href="https://lin.ee/6LxJBnB" target="_blank" rel="noopener noreferrer" class="line-btn w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm text-center block shadow-xs">
-              立即前往官方 LINE 通知客服加速確認 →
-            </a>
           </div>
         </aside>
       </div>
@@ -594,34 +591,34 @@
               </tr>
             </thead>
             <tbody id="publicRateTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-          </table>
-        </div>
+        </table>
+      </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 text-xs">
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-            <div class="font-extrabold text-slate-800 mb-1">接機與夜間加價規則</div>
-            <p id="rulePickupNightText" class="text-slate-600 leading-relaxed">接機加收 <span id="rulePickup" class="font-bold text-amber-700">NT$ 100</span>、夜間 (23:00–06:00) 加收 <span id="ruleNight" class="font-bold text-amber-700">NT$ 150</span>；同時符合享「早出晚歸也是很累的」優惠 <span class="font-bold text-emerald-700">-NT$ 50</span>。</p>
-          </div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-            <div class="font-extrabold text-slate-800 mb-1">兒童安全座椅／增高墊</div>
-            <p class="text-slate-600 leading-relaxed">第 1 張免費提供，第 2 張起每張加收 <span id="ruleExtraSeat" class="font-bold text-amber-700">NT$ 200</span>。</p>
-          </div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-            <div class="font-extrabold text-slate-800 mb-1">順路增停點加價</div>
-            <p class="text-slate-600 leading-relaxed">同行政區加點 <span id="ruleSameStop" class="font-bold text-amber-700">NT$ 150</span>／點，跨行政區 <span id="ruleCrossStop" class="font-bold text-amber-700">NT$ 300</span>／點。</p>
-          </div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-            <div class="font-extrabold text-slate-800 mb-1">舉牌接機與專屬優惠</div>
-            <p id="rulePromoText" class="text-slate-600 leading-relaxed">舉牌接機單趟加收 <span id="rulePlacard" class="font-bold text-amber-700">NT$ 200</span>；單程滿 NT$ 2,000 以上再享「感謝乾爹支持遊俠活下去」優惠 <span class="font-bold text-emerald-700">-NT$ 50</span>。</p>
-          </div>
-          <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-3.5">
-            <div class="font-extrabold text-rose-900 mb-1">2027春節期間加價</div>
-            <p class="text-rose-800 leading-relaxed">2027/02/02–02/12 期間，五人座加收 <span class="font-bold">NT$ 400</span>、九人座加收 <span class="font-bold">NT$ 600</span>。</p>
-          </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 text-xs">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="font-extrabold text-slate-800 mb-1">接機與夜間加價規則</div>
+          <p id="rulePickupNightText" class="text-slate-600 leading-relaxed">接機加收 <span id="rulePickup" class="font-bold text-amber-700">NT$ 100</span>、夜間 (23:00–06:00) 加收 <span id="ruleNight" class="font-bold text-amber-700">NT$ 150</span>。</p>
         </div>
-      </section>
-    </div>
-  </main>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="font-extrabold text-slate-800 mb-1">兒童安全座椅／增高墊</div>
+          <p class="text-slate-600 leading-relaxed">第 1 張免費提供，第 2 張起每張加收 <span id="ruleExtraSeat" class="font-bold text-amber-700">NT$ 200</span>。</p>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="font-extrabold text-slate-800 mb-1">順路增停點加價</div>
+          <p class="text-slate-600 leading-relaxed">同行政區加點 <span id="ruleSameStop" class="font-bold text-amber-700">NT$ 150</span>／點，跨行政區 <span id="ruleCrossStop" class="font-bold text-amber-700">NT$ 300</span>／點。</p>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="font-extrabold text-slate-800 mb-1">舉牌接機服務</div>
+          <p id="rulePromoText" class="text-slate-600 leading-relaxed">舉牌接機單趟加收 <span id="rulePlacard" class="font-bold text-amber-700">NT$ 200</span>。</p>
+        </div>
+        <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-3.5">
+          <div class="font-extrabold text-rose-900 mb-1">2027春節期間加價</div>
+          <p class="text-rose-800 leading-relaxed">2027/02/02–02/12 期間，五人座加收 <span class="font-bold">NT$ 400</span>、九人座加收 <span class="font-bold">NT$ 600</span>。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
 
   <!-- ==================== 網頁最下方頁尾（純客戶前台版） ==================== -->
   <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-12">
@@ -748,46 +745,59 @@
           { district: "公館鄉", price5: 2050, price9: 2750, tsaPrice5: 2750, tsaPrice9: 3400 },
           { district: "銅鑼鄉", price5: 2150, price9: 2850, tsaPrice5: 2850, tsaPrice9: 3500 },
           { district: "三義鄉", price5: 2250, price9: 3000, tsaPrice5: 3000, tsaPrice9: 3650 },
-          { district: "苑裡鎮", price5: 2250, price9: 3000, tsaPrice5: 3000, tsaPrice9: 3650 },
-          { district: "通霄鎮", price5: 2200, price9: 2950, tsaPrice5: 2950, tsaPrice9: 3600 }
+          { district: "西湖鄉", price5: 2150, price9: 2850, tsaPrice5: 2850, tsaPrice9: 3500 },
+          { district: "通霄鎮", price5: 2350, price9: 3100, tsaPrice5: 3100, tsaPrice9: 3750 },
+          { district: "苑裡鎮", price5: 2450, price9: 3200, tsaPrice5: 3200, tsaPrice9: 3850 },
+          { district: "南庄鄉", price5: 2050, price9: 2750, tsaPrice5: 2750, tsaPrice9: 3400 },
+          { district: "三灣鄉", price5: 1950, price9: 2600, tsaPrice5: 2600, tsaPrice9: 3250 },
+          { district: "大湖鄉", price5: 2350, price9: 3100, tsaPrice5: 3100, tsaPrice9: 3750 },
+          { district: "獅潭鄉", price5: 2250, price9: 3000, tsaPrice5: 3000, tsaPrice9: 3650 },
+          { district: "卓蘭鎮", price5: 2650, price9: 3450, tsaPrice5: 3450, tsaPrice9: 4100 },
+          { district: "泰安鄉", price5: 2800, price9: 3600, tsaPrice5: 3600, tsaPrice9: 4250 }
         ]
       }
     };
 
-    // 將合併的行政區字串拆分為獨立行政區，方便客戶精準選取
+    // 將合併的行政區字串拆分為獨立行政區，方便客戶精準選取，並相容後台欄位名稱 (area, tpe5, tpe9, tsa5, tsa9)
     function expandIndependentDistricts(rawRates) {
       const source = rawRates && typeof rawRates === "object" ? rawRates : DEFAULT_CONFIG.rates;
       const result = {};
       let changed = false;
       Object.keys(DEFAULT_CONFIG.rates).forEach((city) => {
-        const list = Array.isArray(source[city]) ? source[city] : DEFAULT_CONFIG.rates[city];
+        const list = Array.isArray(source[city]) && source[city].length > 0 ? source[city] : DEFAULT_CONFIG.rates[city];
         const expanded = [];
         list.forEach((row) => {
           if (!row || typeof row !== "object") return;
-          const distStr = String(row.district || "").trim();
+          const distStr = String(row.district ?? row.area ?? "").trim();
+          if (!distStr) return;
+          const p5 = Number(row.price5 ?? row.tpe5 ?? 0);
+          const p9 = Number(row.price9 ?? row.tpe9 ?? 0);
+          const tp5 = Number(row.tsaPrice5 ?? row.tsa5 ?? 0);
+          const tp9 = Number(row.tsaPrice9 ?? row.tsa9 ?? 0);
+
           const parts = distStr.split(/[、,]/).map((s) => s.trim()).filter(Boolean);
           if (parts.length > 1) {
             changed = true;
             parts.forEach((p) => {
               expanded.push({
                 district: p,
-                price5: Number(row.price5 || 0),
-                price9: Number(row.price9 || 0),
-                tsaPrice5: Number(row.tsaPrice5 || 0),
-                tsaPrice9: Number(row.tsaPrice9 || 0)
+                price5: p5,
+                price9: p9,
+                tsaPrice5: tp5,
+                tsaPrice9: tp9
               });
             });
           } else {
             expanded.push({
               district: distStr,
-              price5: Number(row.price5 || 0),
-              price9: Number(row.price9 || 0),
-              tsaPrice5: Number(row.tsaPrice5 || 0),
-              tsaPrice9: Number(row.tsaPrice9 || 0)
+              price5: p5,
+              price9: p9,
+              tsaPrice5: tp5,
+              tsaPrice9: tp9
             });
           }
         });
-        result[city] = expanded;
+        result[city] = expanded.length > 0 ? expanded : DEFAULT_CONFIG.rates[city];
       });
       return { rates: result, changed };
     }
@@ -1147,10 +1157,7 @@
 
       const rulePickupNightEl = document.getElementById("rulePickupNightText");
       if (rulePickupNightEl) {
-        const earlyLateRulePart = (disc.earlyLateEnabled !== false && Number(disc.earlyLateAmount || 0) > 0)
-          ? `；同時符合享「${disc.earlyLateName || "早出晚歸也是很累的"}」優惠 <span class="font-bold text-emerald-700">-${formatCurrency(disc.earlyLateAmount)}</span>。`
-          : `。`;
-        rulePickupNightEl.innerHTML = `接機加收 <span class="font-bold text-amber-700">${formatCurrency(sur.pickupFee ?? 100)}</span>、夜間 (23:00–06:00) 加收 <span class="font-bold text-amber-700">${formatCurrency(sur.nightFee ?? 150)}</span>${earlyLateRulePart}`;
+        rulePickupNightEl.innerHTML = `接機加收 <span class="font-bold text-amber-700">${formatCurrency(sur.pickupFee ?? 100)}</span>、夜間 (23:00–06:00) 加收 <span class="font-bold text-amber-700">${formatCurrency(sur.nightFee ?? 150)}</span>。`;
       }
       document.getElementById("ruleExtraSeat").textContent = formatCurrency(sur.extraSeatFee ?? 200);
       document.getElementById("ruleSameStop").textContent = formatCurrency(sur.sameStopFee ?? 150);
@@ -1158,15 +1165,7 @@
 
       const rulePromoEl = document.getElementById("rulePromoText");
       if (rulePromoEl) {
-        const promoParts = [`舉牌接機單趟加收 <span class="font-bold text-amber-700">${formatCurrency(sur.placardFee ?? 200)}</span>`];
-        if (disc.sponsorEnabled !== false && Number(disc.sponsorAmount || 0) > 0) {
-          promoParts.push(`單程滿 ${formatCurrency(disc.sponsorThreshold ?? 2000)} 以上享「${disc.sponsorName || "感謝乾爹支持遊俠活下去"}」優惠 <span class="font-bold text-emerald-700">-${formatCurrency(disc.sponsorAmount)}</span>`);
-        }
-        if (disc.customPromoEnabled && Number(disc.customPromoAmount || 0) > 0) {
-          const threshText = Number(disc.customPromoThreshold || 0) > 0 ? `滿 ${formatCurrency(disc.customPromoThreshold)} ` : "";
-          promoParts.push(`${threshText}享「${disc.customPromoName || "限時預約加碼優惠"}」<span class="font-bold text-emerald-700">-${formatCurrency(disc.customPromoAmount)}</span>`);
-        }
-        rulePromoEl.innerHTML = promoParts.join("；") + "。";
+        rulePromoEl.innerHTML = `舉牌接機單趟加收 <span class="font-bold text-amber-700">${formatCurrency(sur.placardFee ?? 200)}</span>。`;
       }
 
       document.getElementById("summaryCarBadge").textContent = q.carType === "五人座" ? "舒適五人座" : "商務九人座";
@@ -1562,10 +1561,11 @@
       showToast(ok ? "已複製行程與車資試算明細！" : "複製失敗，請手動選取文字", ok ? "success" : "error");
     });
 
-    document.getElementById("copySuccessOrderBtn").addEventListener("click", () => {
+    document.getElementById("copyAndNotifyLineBtn").addEventListener("click", () => {
       const text = lastSubmittedOrderText || buildBookingSummaryText();
       const ok = copyTextToClipboard(text);
-      showToast(ok ? "已複製預約單號與明細，可貼給官方 LINE 客服！" : "複製失敗", ok ? "success" : "error");
+      showToast(ok ? "已複製預約明細，正在開啟官方 LINE 客服..." : "正在開啟官方 LINE 客服...", "success");
+      window.open("https://lin.ee/6LxJBnB", "_blank", "noopener,noreferrer");
     });
 
     initTimeSelectors();
