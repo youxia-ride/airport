@@ -359,7 +359,7 @@
                   </div>
                   <div class="flex items-center gap-2">
                     <button type="button" id="infantMinusBtn" class="w-8 h-8 rounded-xl bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">-</button>
-                    <span id="infantSeatCount" class="w-6 text-center text-sm font-black">1</span>
+                    <span id="infantSeatCount" class="w-6 text-center text-sm font-black">0</span>
                     <button type="button" id="infantPlusBtn" class="w-8 h-8 rounded-xl bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">+</button>
                   </div>
                 </div>
@@ -561,64 +561,8 @@
           </div>
         </aside>
       </div>
-
-      <!-- ==================== 桃園、新竹、苗栗各區域車資表 ==================== -->
-      <section id="rateTableSection" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-black text-slate-900">桃園・新竹・苗栗 各區域機場接送車資表（單趟送機基本車資）</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">點擊任一區域列即可自動帶入上方預約試算器（接機 +$100、夜間 +$150、接機夜間合計 +$250）</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-              <button type="button" data-pub-city="桃園市" class="pub-city-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition">桃園市</button>
-              <button type="button" data-pub-city="新竹縣市" class="pub-city-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">新竹縣市</button>
-              <button type="button" data-pub-city="苗栗縣" class="pub-city-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">苗栗縣</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="w-full text-left border-collapse min-w-[640px]">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold border-b border-slate-200">
-                <th class="py-3 px-4">接送區域</th>
-                <th class="py-3 px-4 text-center">桃園機場 (五人座)</th>
-                <th class="py-3 px-4 text-center">桃園機場 (九人座)</th>
-                <th class="py-3 px-4 text-center">松山機場 (五人座)</th>
-                <th class="py-3 px-4 text-center">松山機場 (九人座)</th>
-                <th class="py-3 px-4 text-right">操作</th>
-              </tr>
-            </thead>
-            <tbody id="publicRateTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-        </table>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 text-xs">
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-          <div class="font-extrabold text-slate-800 mb-1">接機與夜間加價規則</div>
-          <p id="rulePickupNightText" class="text-slate-600 leading-relaxed">接機加收 <span id="rulePickup" class="font-bold text-amber-700">NT$ 100</span>、夜間 (23:00–06:00) 加收 <span id="ruleNight" class="font-bold text-amber-700">NT$ 150</span>。</p>
-        </div>
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-          <div class="font-extrabold text-slate-800 mb-1">兒童安全座椅／增高墊</div>
-          <p class="text-slate-600 leading-relaxed">第 1 張免費提供，第 2 張起每張加收 <span id="ruleExtraSeat" class="font-bold text-amber-700">NT$ 200</span>。</p>
-        </div>
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-          <div class="font-extrabold text-slate-800 mb-1">順路增停點加價</div>
-          <p class="text-slate-600 leading-relaxed">同行政區加點 <span id="ruleSameStop" class="font-bold text-amber-700">NT$ 150</span>／點，跨行政區 <span id="ruleCrossStop" class="font-bold text-amber-700">NT$ 300</span>／點。</p>
-        </div>
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-          <div class="font-extrabold text-slate-800 mb-1">舉牌接機服務</div>
-          <p id="rulePromoText" class="text-slate-600 leading-relaxed">舉牌接機單趟加收 <span id="rulePlacard" class="font-bold text-amber-700">NT$ 200</span>。</p>
-        </div>
-        <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-3.5">
-          <div class="font-extrabold text-rose-900 mb-1">2027春節期間加價</div>
-          <p class="text-rose-800 leading-relaxed">2027/02/02–02/12 期間，五人座加收 <span class="font-bold">NT$ 400</span>、九人座加收 <span class="font-bold">NT$ 600</span>。</p>
-        </div>
-      </div>
-    </section>
-  </div>
-</main>
+    </div>
+  </main>
 
   <!-- ==================== 網頁最下方頁尾（純客戶前台版） ==================== -->
   <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-12">
@@ -845,11 +789,10 @@
 
     let appConfig = loadLocalConfig();
     let ordersList = loadLocalOrders();
-    let activePubCity = "桃園市";
     let lastSubmittedOrderText = "";
 
     const state = {
-      infantSeats: 1,
+      infantSeats: 0,
       boosterSeats: 0,
       sameStops: 0,
       crossStops: 0
@@ -1155,19 +1098,6 @@
         }
       }
 
-      const rulePickupNightEl = document.getElementById("rulePickupNightText");
-      if (rulePickupNightEl) {
-        rulePickupNightEl.innerHTML = `接機加收 <span class="font-bold text-amber-700">${formatCurrency(sur.pickupFee ?? 100)}</span>、夜間 (23:00–06:00) 加收 <span class="font-bold text-amber-700">${formatCurrency(sur.nightFee ?? 150)}</span>。`;
-      }
-      document.getElementById("ruleExtraSeat").textContent = formatCurrency(sur.extraSeatFee ?? 200);
-      document.getElementById("ruleSameStop").textContent = formatCurrency(sur.sameStopFee ?? 150);
-      document.getElementById("ruleCrossStop").textContent = formatCurrency(sur.crossStopFee ?? 300);
-
-      const rulePromoEl = document.getElementById("rulePromoText");
-      if (rulePromoEl) {
-        rulePromoEl.innerHTML = `舉牌接機單趟加收 <span class="font-bold text-amber-700">${formatCurrency(sur.placardFee ?? 200)}</span>。`;
-      }
-
       document.getElementById("summaryCarBadge").textContent = q.carType === "五人座" ? "舒適五人座" : "商務九人座";
       document.getElementById("quoteTotalDisplay").textContent = formatCurrency(q.total);
       document.getElementById("summaryRouteText").textContent = `${q.city} ${q.district} ${q.serviceType === "送機" ? "→" : "←"} ${q.airportText}（${q.serviceType}）`;
@@ -1210,35 +1140,6 @@
         rows.push(`<div class="flex justify-between text-xs text-emerald-800 bg-emerald-100/80 rounded-lg px-2 py-1 font-bold"><span>${q.customPromoName}${threshLabel}</span><span class="font-extrabold">-${formatCurrency(q.customPromoDiscount)}</span></div>`);
       }
       document.getElementById("quoteBreakdownList").innerHTML = rows.join("");
-    }
-
-    function renderPublicRateTable() {
-      const tbody = document.getElementById("publicRateTableBody");
-      if (!tbody) return;
-      const list = (appConfig.rates && appConfig.rates[activePubCity]) || [];
-      tbody.innerHTML = list.map((row, idx) => `
-        <tr class="hover:bg-amber-50/50 transition cursor-pointer" data-pub-idx="${idx}">
-          <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(row.district)}</td>
-          <td class="py-3 px-4 text-center font-semibold">${formatCurrency(row.price5)}</td>
-          <td class="py-3 px-4 text-center font-extrabold text-slate-900">${formatCurrency(row.price9)}</td>
-          <td class="py-3 px-4 text-center font-semibold">${formatCurrency(row.tsaPrice5)}</td>
-          <td class="py-3 px-4 text-center font-extrabold text-slate-900">${formatCurrency(row.tsaPrice9)}</td>
-          <td class="py-3 px-4 text-right">
-            <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">套用試算</span>
-          </td>
-        </tr>
-      `).join("");
-
-      tbody.querySelectorAll("tr[data-pub-idx]").forEach((tr) => {
-        tr.addEventListener("click", () => {
-          const idx = tr.dataset.pubIdx;
-          citySelect.value = activePubCity;
-          populateDistricts(activePubCity, idx);
-          updateQuoteUI();
-          document.getElementById("clientBookingForm").scrollIntoView({ behavior: "smooth", block: "start" });
-          showToast(`已帶入「${activePubCity} ${list[idx]?.district || ""}」至試算器`, "info");
-        });
-      });
     }
 
     function buildBookingSummaryText(orderNo = "") {
@@ -1394,7 +1295,6 @@
           appConfig = normalizeConfig(JSON.parse(snap.data().payload));
           saveLocalConfig();
           populateCityAndDistricts(true);
-          renderPublicRateTable();
           updateQuoteUI();
         }
         if (notify) showToast("已同步最新雲端車資與優惠設定", "success");
@@ -1431,7 +1331,6 @@
               appConfig = normalizeConfig(JSON.parse(snap.data().payload));
               saveLocalConfig();
               populateCityAndDistricts(true);
-              renderPublicRateTable();
               updateQuoteUI();
             } catch (_) {}
           }
@@ -1518,17 +1417,6 @@
       updateQuoteUI();
     });
 
-    document.querySelectorAll(".pub-city-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activePubCity = btn.dataset.pubCity;
-        document.querySelectorAll(".pub-city-tab").forEach((b) => {
-          b.className = "pub-city-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
-        });
-        btn.className = "pub-city-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition";
-        renderPublicRateTable();
-      });
-    });
-
     // 服務須知 Modal 控制
     const serviceTermsModal = document.getElementById("serviceTermsModal");
     const modalTermsAgreeCheck = document.getElementById("modalTermsAgreeCheck");
@@ -1570,7 +1458,6 @@
 
     initTimeSelectors();
     populateCityAndDistricts(false);
-    renderPublicRateTable();
     updateQuoteUI();
     initFirebase();
   </script>
