@@ -289,15 +289,15 @@
           <input type="text" id="pickupAddress" required placeholder="請輸入完整縣市、路名、巷弄門牌" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500" />
         </div>
 
-        <!-- 乘車人數、行李件數與尺寸（選填） -->
+        <!-- 乘車人數、行李件數與尺寸（必填） -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label for="passengerCount" class="block text-xs font-bold text-slate-600 mb-1">乘車人數（選填）</label>
-            <input type="number" id="passengerCount" min="1" max="9" placeholder="例如：4" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500" />
+            <label for="passengerCount" class="block text-xs font-bold text-slate-600 mb-1">乘車人數 *</label>
+            <input type="number" id="passengerCount" min="1" max="9" required placeholder="例如：4" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500" />
           </div>
           <div>
-            <label for="luggageInfo" class="block text-xs font-bold text-slate-600 mb-1">行李件數與尺寸（選填）</label>
-            <input type="text" id="luggageInfo" placeholder="例如：28吋2件、登機箱1件、推車1台" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500" />
+            <label for="luggageInfo" class="block text-xs font-bold text-slate-600 mb-1">行李件數與尺寸 *</label>
+            <input type="text" id="luggageInfo" required placeholder="例如：28吋2件、登機箱1件、推車1台" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500" />
           </div>
         </div>
 
@@ -794,7 +794,7 @@
         `8.聯絡人姓名與電話：${order.customerName}/${order.customerPhone}`,
         order.idPrefix ? `9.身分證字號前四碼：${order.idPrefix}` : "",
         order.notes ? `備註：${order.notes}` : "",
-        `${order.serviceType}單程 ${order.totalAmount} 元（含過路費油資）`
+        `${order.serviceType}單程 ${order.totalAmount} 元（含乘客險）`
       ].filter(Boolean).join("\n");
     }
 
@@ -804,9 +804,10 @@
       const address = document.getElementById("pickupAddress").value.trim();
       const passengers = document.getElementById("passengerCount")?.value.trim() || "";
       const luggage = document.getElementById("luggageInfo")?.value.trim() || "";
-      if (!name || !phone || !address) {
-        showToast("請填寫聯絡人姓名、電話與地址", "error");
-        document.getElementById(!name ? "customerName" : (!phone ? "customerPhone" : "pickupAddress")).focus();
+      if (!name || !phone || !address || !passengers || !luggage) {
+        showToast("請完整填寫姓名、電話、地址、乘車人數與行李資訊", "error");
+        const focusId = !name ? "customerName" : (!phone ? "customerPhone" : (!address ? "pickupAddress" : (!passengers ? "passengerCount" : "luggageInfo")));
+        document.getElementById(focusId)?.focus();
         return;
       }
       if (!document.getElementById("agreeTermsCheck").checked) {
