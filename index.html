@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>遊俠親子機場接送 Youxia｜桃竹苗線上預約・車資試算・營運管理後台</title>
+  <title>遊俠親子機場接送 Youxia｜線上預約與即時估價</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
+    html { scroll-behavior: smooth; }
     body {
       font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f8fafc;
@@ -20,42 +21,38 @@
     .line-btn:hover {
       background-color: #05b34c;
     }
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-24 sm:pb-0">
 
-  <!-- ==================== 頂部品牌導覽列（手機精簡響應式設計） ==================== -->
+  <!-- ==================== 頂部品牌導覽列（手機極簡單行） ==================== -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
-      <a href="#top" class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <img id="headerLogoImg" alt="遊俠 Youxia Logo" class="hidden h-9 sm:h-12 w-auto object-contain rounded-lg shrink-0" />
-        <svg id="headerLogoSvg" viewBox="0 0 360 155" class="h-9 sm:h-12 w-auto shrink-0" aria-label="遊俠 Youxia 品牌標誌">
-          <text x="16" y="72" fill="#1e242b" font-family="'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-weight="900" font-size="68" letter-spacing="4">遊俠</text>
-          <text x="20" y="116" fill="#1e242b" font-family="'Inter', 'Arial', sans-serif" font-weight="700" font-size="40" letter-spacing="1.5">Youxia</text>
-          <path d="M 22 122 Q 155 162 292 98 L 301 110 Q 158 175 22 122 Z" fill="#e08a1e" />
-          <g transform="translate(278, 72)">
-            <polygon points="0,24 68,4 22,32" fill="#52565c" />
-            <polygon points="22,32 68,4 38,56 31,39" fill="#52565c" />
-            <polygon points="15,27 56,11 23,34" fill="#ffffff" />
-            <polygon points="21,31 28,39 24,43" fill="#52565c" />
-          </g>
-        </svg>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="text-sm sm:text-lg font-black tracking-tight text-slate-900 truncate">遊俠親子機場接送</span>
-            <button type="button" id="cloudSyncBadge" title="點擊立即強制同步雲端資料庫" class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold hover:opacity-85 transition cursor-pointer shrink-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span><span class="hidden sm:inline">本機快取模式</span><span class="sm:hidden">連線</span>
-            </button>
-          </div>
-          <div class="hidden sm:block text-xs text-amber-600 font-bold mt-0.5">
-            桃竹苗專業車隊・合法租賃・免費兒童座椅
-          </div>
+    <div class="max-w-3xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- 自訂 Logo（若後台未上傳則顯示預設 YX 標誌） -->
+        <img id="siteLogoImg" alt="遊俠親子機場接送" class="h-9 w-auto rounded-lg object-contain hidden shrink-0" />
+        <div id="siteLogoFallback" class="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 font-black text-sm flex items-center justify-center shrink-0">
+          YX
         </div>
-      </a>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-base font-black tracking-tight text-slate-900 leading-tight truncate">
+            <span class="sm:hidden">遊俠接送</span>
+            <span class="hidden sm:inline">遊俠親子機場接送 Youxia</span>
+          </div>
+          <div class="hidden sm:block text-[11px] text-slate-500 font-semibold">桃竹苗專業車隊・合法租賃車・首張座椅免費</div>
+        </div>
+      </div>
 
-      <div class="flex items-center shrink-0">
-        <a href="https://lin.ee/6LxJBnB" target="_blank" rel="noopener noreferrer" class="line-btn text-white text-xs sm:text-sm font-extrabold px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl shadow-xs transition flex items-center gap-1">
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 5.92 2 10.75c0 4.32 3.55 7.93 8.36 8.63.33.07.77.22.88.5.1.26.07.66.03.92l-.14.85c-.04.26-.2 1.02.89.56 1.09-.46 5.89-3.47 8.04-5.94 1.48-1.63 1.94-3.28 1.94-5.52C22 5.92 17.52 2 12 2z"/></svg>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="cloudSyncBadge" class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold border border-slate-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>連線中</span>
+        </span>
+        <a href="https://lin.ee/6LxJBnB" target="_blank" rel="noopener noreferrer" class="line-btn inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-white font-extrabold text-xs sm:text-sm shadow-xs transition">
           <span>LINE 詢價</span>
         </a>
       </div>
@@ -63,527 +60,398 @@
   </header>
 
   <!-- ==================== 全域通知 Toast ==================== -->
-  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
-  <!-- ==================== 自訂確認視窗 Modal ==================== -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-      <h3 id="confirmModalTitle" class="text-lg font-extrabold text-slate-900 mb-2">確認操作</h3>
-      <p id="confirmModalDesc" class="text-sm text-slate-600 mb-5">確定要執行此操作嗎？</p>
-      <div class="flex justify-end gap-2.5">
-        <button id="confirmModalCancel" type="button" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">取消</button>
-        <button id="confirmModalOk" type="button" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition">確定執行</button>
+  <!-- ==================== 服務須知 Modal ==================== -->
+  <div id="termsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-black text-slate-900">遊俠接送｜服務須知與安心保證</h3>
+        <button type="button" id="closeTermsBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
       </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <p><strong>1. 費用透明：</strong>車資已含過路費與油資，無隱藏加價。接機加收 NT$ 100、夜間時段（23:00–06:00）加收 NT$ 150。</p>
+        <p><strong>2. 兒童安全座椅：</strong>第 1 張安全座椅或增高墊免費提供，第 2 張起每張加收 NT$ 200（首乘客人可選擇「第二張免費」禮遇）。</p>
+        <p><strong>3. 準時保證與航班追蹤：</strong>約定時間未到，車資直接折 200 元；接機班機延誤我們主動追蹤，落地後免費等候 60 分鐘。</p>
+        <p><strong>4. 增停點說明：</strong>同行政區或順路增停點，首乘客人可享「免費增停一點」禮遇；跨行政區增停則另行計費。</p>
+        <p><strong>5. 2027 春節加價：</strong>2027/02/02–2027/02/12 期間，5 人座每趟加收 NT$ 400、9 人座每趟加收 NT$ 600，系統會自動帶入。</p>
+      </div>
+      <button type="button" id="agreeTermsBtn" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">
+        我已了解並同意
+      </button>
     </div>
   </div>
 
-  <!-- ==================== 遊俠接送｜服務須知同意彈窗 Modal ==================== -->
-  <div id="serviceTermsModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+  <!-- ==================== 主內容區（首頁心動版） ==================== -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 sm:py-7 space-y-5 sm:space-y-6">
+
+    <!-- 1. 主視覺（實拍照片背景＋核心價值） -->
+    <section class="relative overflow-hidden rounded-3xl shadow-md border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 text-white">
+      <!-- 實拍背景圖：上傳至 GitHub 後，將您的 9 人座＋安全座椅實拍命名為 hero.jpg 放在同資料夾即可自動顯示 -->
+      <img
+        src="./hero.jpg"
+        onerror="this.style.display='none'"
+        alt="遊俠 9 人座車內兒童安全座椅實拍"
+        class="absolute inset-0 w-full h-full object-cover opacity-55"
+      />
+      <div class="relative z-10 w-full p-6 sm:p-10 bg-gradient-to-t from-slate-950/90 via-slate-900/60 to-slate-900/35">
+        <div class="space-y-2.5 max-w-2xl">
+          <div class="text-xs sm:text-sm font-extrabold text-amber-300 tracking-wide">
+            桃園・新竹・苗栗 親子機場接送
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+            帶小孩出國，車子我們幫你準備好
+          </h1>
+        </div>
+
+        <!-- 首乘禮遇三選一（整合於主視覺區內） -->
+        <div class="mt-6 pt-5 border-t border-white/15 space-y-3">
+          <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <h2 class="text-base sm:text-lg font-black text-amber-300">第一次訂車？首乘禮遇三選一</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-3 flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <div>
+                <div class="text-xs sm:text-sm font-black text-white">免費增停同區一點</div>
+                <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">順路接家人朋友，不加價</div>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-3 flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <div>
+                <div class="text-xs sm:text-sm font-black text-white">第二張兒童安全座椅免費</div>
+                <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">第一張本來就免費，雙寶家庭最划算</div>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-3 flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <div>
+                <div class="text-xs sm:text-sm font-black text-white">有空位免費升級 9 人座</div>
+                <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">大空間放推車行李，坐起來更舒服</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+            <span class="text-emerald-300">準時保證：遲到車資直接折 200</span>
+            <span class="text-amber-300">訂車時在 LINE 說「首乘」即可</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 好評兩則（淺綠底卡片） -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-2 shadow-xs">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-amber-500 text-sm tracking-widest leading-none">★★★★★</div>
+          <div class="text-xs font-black text-emerald-800">金玲兒</div>
+        </div>
+        <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+          「價格合理、司機很準時，還會幫忙搬行李、車子乾淨無異味、開車也很穩，孩子一路睡得很安穩。出發前還會貼心提醒護照、手機有沒有帶，推薦給爸爸媽媽們」
+        </p>
+      </div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-2 shadow-xs">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-amber-500 text-sm tracking-widest leading-none">★★★★★</div>
+          <div class="text-xs font-black text-emerald-800">極光</div>
+        </div>
+        <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+          「第一次的接送服務、司機的問候、提醒、聯繫及車內外的整潔、味道，尤其是無菸車，我非常滿意，物超所值。下一次出國仍會繼續搭乘遊俠機場接送」
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. 價格卡兩張並排 -->
+    <section class="max-w-xl mx-auto w-full space-y-2">
+      <div class="grid grid-cols-2 gap-3 sm:gap-4">
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 text-center shadow-xs">
+          <div class="text-xs sm:text-sm font-bold text-slate-600">新竹地區 → 桃園機場・5 人座</div>
+          <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1">1,100 <span class="text-sm font-bold text-slate-500">起</span></div>
+        </div>
+        <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-4 text-center shadow-xs">
+          <div class="text-xs sm:text-sm font-bold text-amber-900">新竹地區 → 桃園機場・9 人座</div>
+          <div class="text-xl sm:text-2xl font-black text-amber-700 mt-1">1,600 <span class="text-sm font-bold text-amber-800/70">起</span></div>
+        </div>
+      </div>
+      <p class="text-center text-xs font-bold text-slate-500">
+        依上車地區試算，竹北 5 人座 1,200／9 人座 1,700
+      </p>
+    </section>
+
+    <!-- 6. 核心單欄：唯一極簡一屏訂車區 -->
+    <section id="bookingSection" class="max-w-2xl mx-auto w-full bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200 space-y-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-black text-slate-900">機場接送訂車</h2>
+      </div>
+
+      <!-- 預約成功卡片（送出後顯示） -->
+      <div id="bookingSuccessCard" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-400 p-4 sm:p-5 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-sm sm:text-base font-black text-emerald-900">✅ 預約單已建立！</div>
+            <div class="text-xs font-bold text-emerald-800 mt-0.5">預約單號：<span id="successOrderNo" class="font-black text-slate-900">YX000000</span></div>
+          </div>
+          <button type="button" id="newOrderResetBtn" class="text-xs font-bold text-emerald-800 underline shrink-0">再訂一筆</button>
+        </div>
+        <pre id="successOrderPreview" class="text-xs bg-white rounded-xl border border-emerald-200 p-3 whitespace-pre-wrap font-sans text-slate-800 leading-relaxed max-h-56 overflow-y-auto"></pre>
+        <button type="button" id="copyAndNotifyLineBtn" class="line-btn w-full py-3.5 px-4 rounded-xl text-white font-black text-sm shadow-sm transition">
+          📋 一鍵複製明細並通知官方 LINE →
+        </button>
+      </div>
+
+      <form id="bookingForm" class="space-y-4">
+        <!-- 送機 / 接機 切換 -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 border border-slate-200">
+          <button type="button" id="btnServiceDropoff" class="py-2.5 px-3 rounded-xl font-black text-sm bg-slate-900 text-white shadow-xs transition">
+            送機
+          </button>
+          <button type="button" id="btnServicePickup" class="py-2.5 px-3 rounded-xl font-black text-sm text-slate-600 hover:bg-white/60 transition">
+            接機 (+100)
+          </button>
+        </div>
+
+        <!-- 縣市 / 行政區 -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="citySelect" class="block text-xs font-bold text-slate-600 mb-1">縣市</label>
+            <select id="citySelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500">
+              <option value="桃園市">桃園市</option>
+              <option value="新竹縣市" selected>新竹縣市</option>
+              <option value="苗栗縣">苗栗縣</option>
+            </select>
+          </div>
+          <div>
+            <label for="districtSelect" class="block text-xs font-bold text-slate-600 mb-1">行政區</label>
+            <select id="districtSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500"></select>
+          </div>
+        </div>
+
+        <!-- 機場航廈 -->
         <div>
-          <h3 class="text-base sm:text-lg font-black tracking-wide text-amber-400">遊俠接送｜服務須知</h3>
-          <p class="text-xs text-slate-300 mt-0.5">為保障乘客與駕駛雙方權益，請於預約前詳閱以下服務規定</p>
+          <label for="airportSelect" class="block text-xs font-bold text-slate-600 mb-1">機場航廈</label>
+          <select id="airportSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500">
+            <option value="TPE|桃園機場第一航廈">桃園機場第一航廈</option>
+            <option value="TPE|桃園機場第二航廈">桃園機場第二航廈</option>
+            <option value="TSA|台北松山機場">台北松山機場</option>
+          </select>
         </div>
-        <button type="button" id="closeServiceTermsBtn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition" aria-label="關閉">✕</button>
-      </div>
 
-      <div id="serviceTermsScrollBox" class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-        <!-- 一、等候及超時收費 -->
+        <!-- 車型兩張卡並排 -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="btnCar5" class="rounded-2xl border-2 border-amber-500 bg-amber-50/70 p-3.5 text-center transition">
+            <div class="text-xs font-bold text-slate-600">5 人座</div>
+            <div id="cardPrice5" class="text-lg sm:text-xl font-black text-amber-700 mt-0.5">NT$ 1,200</div>
+          </button>
+          <button type="button" id="btnCar9" class="rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-center transition">
+            <div class="text-xs font-bold text-slate-600">9 人座</div>
+            <div id="cardPrice9" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">NT$ 1,700</div>
+          </button>
+        </div>
+
+        <!-- 日期 ＋ 時間 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="min-w-0">
+            <label for="rideDate" class="block text-xs font-bold text-slate-600 mb-1">用車日期 *</label>
+            <input type="date" id="rideDate" class="block w-full max-w-full min-w-0 appearance-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">時間（接機填班機落地時間）*</label>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="rideHour" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2.5 text-sm font-bold outline-none focus:border-amber-500"></select>
+              <select id="rideMinute" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2.5 text-sm font-bold outline-none focus:border-amber-500"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 航班編號（接機時顯示） -->
+        <div id="flightNoWrap" class="hidden">
+          <label for="flightNo" class="block text-xs font-bold text-slate-600 mb-1">航班編號（接機追蹤用）</label>
+          <input type="text" id="flightNo" placeholder="例如：BR198 / CI100" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold uppercase outline-none focus:border-amber-500" />
+        </div>
+
+        <!-- 聯絡人姓名、電話、地址（必填） -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="customerName" class="block text-xs font-bold text-slate-600 mb-1">聯絡人姓名 *</label>
+            <input type="text" id="customerName" required placeholder="例如：王先生／陳小姐" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label for="customerPhone" class="block text-xs font-bold text-slate-600 mb-1">聯絡電話 *</label>
+            <input type="tel" id="customerPhone" required placeholder="例如：0912-345-678" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500" />
+          </div>
+        </div>
+
+        <div>
+          <label id="addressLabel" for="pickupAddress" class="block text-xs font-bold text-slate-600 mb-1">上車地址 *</label>
+          <input type="text" id="pickupAddress" required placeholder="請輸入完整縣市、路名、巷弄門牌" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500" />
+        </div>
+
+        <!-- 乘車人數、行李件數與尺寸（選填） -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="passengerCount" class="block text-xs font-bold text-slate-600 mb-1">乘車人數（選填）</label>
+            <input type="number" id="passengerCount" min="1" max="9" placeholder="例如：4" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label for="luggageInfo" class="block text-xs font-bold text-slate-600 mb-1">行李件數與尺寸（選填）</label>
+            <input type="text" id="luggageInfo" placeholder="例如：28吋2件、登機箱1件、推車1台" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-amber-500" />
+          </div>
+        </div>
+
+        <!-- 抽屜收合：兒童安全座椅、增停點、舉牌接機、其他需求備註 -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/80 overflow-hidden">
+          <button type="button" id="toggleAddonsBtn" class="w-full px-4 py-3 flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-800 hover:bg-slate-100/80 transition">
+            <span>＋ 安全座椅、增停點、舉牌接機、備註（選填）</span>
+            <span id="toggleAddonsArrow" class="text-xs font-bold text-slate-500">展開 ▾</span>
+          </button>
+          <div id="addonsPanel" class="hidden px-4 pb-4 pt-3 border-t border-slate-200/80 space-y-3">
+            <!-- 兒童安全座椅 / 成長型增高墊 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="rounded-xl bg-white border border-slate-200 p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">嬰兒／幼童安全座椅</div>
+                  <div class="text-[11px] text-slate-500">0～4 歲（後向／前向式）</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" id="infantMinus" class="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-black text-slate-700">-</button>
+                  <span id="infantCount" class="w-5 text-center text-sm font-black text-slate-900">0</span>
+                  <button type="button" id="infantPlus" class="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-black text-slate-700">+</button>
+                </div>
+              </div>
+              <div class="rounded-xl bg-white border border-slate-200 p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">成長型增高墊</div>
+                  <div class="text-[11px] text-slate-500">4～12 歲適用</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" id="boosterMinus" class="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-black text-slate-700">-</button>
+                  <span id="boosterCount" class="w-5 text-center text-sm font-black text-slate-900">0</span>
+                  <button type="button" id="boosterPlus" class="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-black text-slate-700">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 沿途增停點加購（合計最多 2 點） -->
+            <div class="rounded-xl bg-white border border-slate-200 p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900">沿途增停點加購（合計最多 2 點）</div>
+                <span id="totalStopsBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">0 / 2 點</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-800">同行政區增停點</div>
+                  <div id="sameStopFeeHint" class="text-[11px] text-slate-500">+NT$ 150／點</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" id="sameStopMinus" class="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-black text-slate-700">-</button>
+                  <span id="sameStopCount" class="w-5 text-center text-sm font-black text-slate-900">0</span>
+                  <button type="button" id="sameStopPlus" class="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-black text-slate-700">+</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-800">跨行政區增停點</div>
+                  <div id="crossStopFeeHint" class="text-[11px] text-slate-500">+NT$ 300／點</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" id="crossStopMinus" class="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-black text-slate-700">-</button>
+                  <span id="crossStopCount" class="w-5 text-center text-sm font-black text-slate-900">0</span>
+                  <button type="button" id="crossStopPlus" class="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-black text-slate-700">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 舉牌接機 -->
+            <label class="flex items-center justify-between gap-2 pt-1 cursor-pointer">
+              <div>
+                <div class="font-bold text-slate-800 text-xs sm:text-sm">舉牌接機 (+NT$ 200)</div>
+                <div class="text-[11px] text-slate-500">入境大廳專人舉牌迎接</div>
+              </div>
+              <input type="checkbox" id="placardCheck" class="w-5 h-5 accent-amber-500 rounded" />
+            </label>
+            <!-- 選填資料 -->
+            <div class="pt-2 border-t border-slate-200/80">
+              <label for="orderNotes" class="block text-[11px] font-bold text-slate-600 mb-1">其他需求備註（選填）</label>
+              <textarea id="orderNotes" rows="2" placeholder="例如：第二點地址、小孩年齡..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-amber-500"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 同意服務須知 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="agreeTermsCheck" checked class="w-4 h-4 accent-amber-500 rounded shrink-0" />
+            <span>我已閱讀並同意 <button type="button" id="openTermsBtn" class="text-amber-700 underline font-extrabold">遊俠接送｜服務須知</button></span>
+          </label>
+          <span class="text-xs font-bold text-emerald-700">第一次訂車時在 LINE 說「首乘」即可</span>
+        </div>
+
+        <!-- 總價條（固定顯示） -->
+        <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-300 whitespace-nowrap">總車資</div>
+              <div id="quoteBreakdownLine" class="text-[11px] text-slate-400 truncate mt-0.5">基本車資 NT$ 1,200</div>
+            </div>
+            <div id="quoteTotalPrice" class="text-2xl font-black text-amber-400 whitespace-nowrap shrink-0">NT$ 1,200</div>
+          </div>
+          <div class="pt-1.5 border-t border-white/10 text-[11px] font-bold text-emerald-300 text-center sm:text-left">
+            含過路費油資・無隱藏加價・合法租賃車＋乘客險
+          </div>
+        </div>
+
+        <!-- 9. 大按鈕：送出預約・LINE 確認 -->
         <div class="space-y-2">
-          <h4 class="font-black text-slate-900 text-sm sm:text-base border-l-4 border-amber-500 pl-2.5">一、等候及超時收費</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
-              <div class="font-extrabold text-slate-900">送機服務</div>
-              <ul class="list-disc pl-4 space-y-1 text-xs">
-                <li>免費等候 <strong>15 分鐘</strong>。</li>
-                <li>超過免費時間，每 15 分鐘加收 <strong>新台幣 100 元</strong>，不足 15 分鐘以 15 分鐘計算。</li>
-                <li>最長等候 60 分鐘，超過後得停止服務並協調後續處理。</li>
-              </ul>
-            </div>
-            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
-              <div class="font-extrabold text-slate-900">接機服務</div>
-              <ul class="list-disc pl-4 space-y-1 text-xs">
-                <li>航班實際抵達後，免費等候 <strong>60 分鐘</strong>，包含通關及領取行李時間。</li>
-                <li>超過免費時間，每 30 分鐘加收 <strong>新台幣 100 元</strong>，不足 30 分鐘以 30 分鐘計算。</li>
-                <li>最長等候 120 分鐘，超過後由雙方協調是否繼續服務。</li>
-                <li>航班延誤依航空公司公布的實際抵達時間計算，不因航班延誤額外收取等待費。</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- 二、取消及修改訂單 -->
-        <div class="space-y-2.5">
-          <h4 class="font-black text-slate-900 text-sm sm:text-base border-l-4 border-amber-500 pl-2.5">二、取消及修改訂單</h4>
-          <p class="text-xs text-slate-600">取消時間以遊俠接送收到乘客取消通知的時間為準，取消費用依下列標準計算：</p>
-          <div class="overflow-x-auto rounded-xl border border-slate-200">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-100 text-slate-800 font-extrabold border-b border-slate-200">
-                  <th class="py-2 px-3">取消時間</th>
-                  <th class="py-2 px-3">取消費用</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr><td class="py-2 px-3 font-medium">預約前 24 小時以上</td><td class="py-2 px-3 font-extrabold text-emerald-700">免費</td></tr>
-                <tr><td class="py-2 px-3 font-medium">預約前 12～24 小時</td><td class="py-2 px-3 font-bold">訂單金額 10%</td></tr>
-                <tr><td class="py-2 px-3 font-medium">預約前 6～12 小時</td><td class="py-2 px-3 font-bold">訂單金額 20%</td></tr>
-                <tr><td class="py-2 px-3 font-medium">預約前 3～6 小時</td><td class="py-2 px-3 font-bold text-amber-700">訂單金額 30%</td></tr>
-                <tr><td class="py-2 px-3 font-medium">預約前 3 小時內</td><td class="py-2 px-3 font-bold text-rose-700">訂單金額 50%</td></tr>
-                <tr><td class="py-2 px-3 font-medium">司機已出發或抵達</td><td class="py-2 px-3 font-bold text-rose-700">依實際已發生且合理的必要成本核算</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1 text-xs">
-            <div class="font-extrabold text-slate-900">訂單修改規定</div>
-            <ul class="list-disc pl-4 space-y-1">
-              <li>預約時間 24 小時前，可免費申請修改一次。</li>
-              <li>預約時間 24 小時內修改，須視司機排班及車輛調度情況確認。</li>
-              <li>修改上下車地點、目的地或機場，將重新計算接送費用。</li>
-              <li>所有訂單修改均須經遊俠接送確認後才生效。</li>
-              <li>因航班延誤而調整接機時間，不收取修改費。</li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- 三、客戶資料錯誤及空車費 -->
-        <div class="space-y-1.5">
-          <h4 class="font-black text-slate-900 text-sm sm:text-base border-l-4 border-rose-500 pl-2.5">三、客戶資料錯誤及空車費</h4>
-          <ol class="list-decimal pl-5 space-y-1 text-xs">
-            <li>客戶預約時，請務必確認接送日期、時間、地點、航班及聯絡電話等資料正確。</li>
-            <li>如因客戶自行填錯日期、時間、地址或其他預約資訊，或因客戶自身疏失導致司機已出發或抵達，卻無法完成接送服務，將收取 <strong>新台幣 800 元空車費</strong>。</li>
-            <li>如因客戶未確認預約日期、記錯接送時間或未依約出現，造成司機空車往返，亦適用上述規定。</li>
-            <li>如屬遊俠接送或司機自身因素造成錯誤或無法履約，不收取空車費。</li>
-            <li>收取空車費前，遊俠接送應提供相關預約及聯繫紀錄，並向客戶說明原因。</li>
-            <li>同一事件不重複收取空車費及取消費。</li>
-          </ol>
-        </div>
-
-        <!-- 四、退款及特殊狀況 -->
-        <div class="space-y-1.5">
-          <h4 class="font-black text-slate-900 text-sm sm:text-base border-l-4 border-amber-500 pl-2.5">四、退款及特殊狀況</h4>
-          <ul class="list-disc pl-5 space-y-1 text-xs">
-            <li><strong>航班取消：</strong>經確認後，可協調免費取消或改期。</li>
-            <li><strong>航班延誤：</strong>依航班實際抵達時間調整接機安排，不收取因航班延誤產生的修改費。</li>
-            <li><strong>天災及不可抗力：</strong>如颱風、重大天災等情況，雙方協調取消、改期或退款。</li>
-            <li><strong>業者無法履約：</strong>因遊俠接送自身因素無法提供服務，已收款項全額退還。</li>
-            <li><strong>退款時間：</strong>原則上於確認退款後 7 個工作日內辦理，實際入帳時間依金融機構作業為準。</li>
-            <li>取消及退款費用以合理且必要的成本為原則，特殊情況得由雙方協調處理。</li>
-          </ul>
-        </div>
-
-        <!-- 五、預約注意事項 -->
-        <div class="space-y-1.5">
-          <h4 class="font-black text-slate-900 text-sm sm:text-base border-l-4 border-amber-500 pl-2.5">五、預約注意事項</h4>
-          <ol class="list-decimal pl-5 space-y-1 text-xs">
-            <li>客戶送出預約後，須經遊俠接送確認才算正式成立。</li>
-            <li>請提供正確的接送日期、時間、航班及聯絡資訊。</li>
-            <li>如需修改或取消訂單，請透過 LINE 或原預約聯絡方式提出。</li>
-            <li>接機費、夜間費及超時等候費依公告規定分別計算。</li>
-          </ol>
-        </div>
-
-        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center text-xs font-extrabold text-amber-900">
-          遊俠接送 Youxia｜準時、安全、舒適，讓每一趟旅程安心出發。
-        </div>
-      </div>
-
-      <div class="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 space-y-3 shrink-0">
-        <label class="flex items-start gap-2.5 cursor-pointer select-none">
-          <input type="checkbox" id="modalTermsAgreeCheck" class="mt-0.5 w-4 h-4 accent-amber-600 rounded shrink-0" />
-          <span class="text-xs sm:text-sm font-extrabold text-slate-900">
-            我已詳閱並完全同意上述「遊俠接送｜服務須知」（含等候超時、取消修改與空車費規範）
-          </span>
-        </label>
-        <div class="flex items-center justify-end gap-2.5">
-          <button type="button" id="cancelServiceTermsBtn" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs sm:text-sm transition">
-            返回修改
-          </button>
-          <button type="button" id="confirmServiceTermsSubmitBtn" disabled class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-950 font-black text-xs sm:text-sm shadow-xs transition">
-            同意並正式送出預約單
+          <button type="button" id="submitOrderBtn" class="line-btn w-full py-4 px-5 rounded-2xl text-white font-black text-base sm:text-lg shadow-md transition active:scale-[0.99]">
+            送出預約・LINE 確認
           </button>
         </div>
-      </div>
-    </div>
-  </div>
+      </form>
+    </section>
 
-  <!-- ==================== 主內容區 ==================== -->
-  <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
-
-    <!-- ==================== 前台視圖：客戶線上預約與車資表 ==================== -->
-    <div id="clientView" class="space-y-6">
-
-      <!-- 品牌特色橫幅 -->
-      <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-700/60">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div class="space-y-2 max-w-2xl">
-            <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
-              桃園・新竹・苗栗 專屬親子機場接送
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
-              安全準時・免費兒童安全座椅・透明公開車資
-            </h1>
-            <p class="text-sm sm:text-base text-slate-300">
-              提供舒適寬敞五人座與進口商務九人座車型，第 1 張兒童安全座椅／增高墊免費提供，線上即時試算並可一鍵傳送官方 LINE 專人確認。
-            </p>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5 text-xs sm:text-sm shrink-0">
-            <div class="bg-white/10 backdrop-blur-xs rounded-2xl p-3 border border-white/10">
-              <div class="font-extrabold text-amber-400">首張座椅免費</div>
-              <div class="text-slate-300 text-xs mt-0.5">安全椅／增高墊</div>
-            </div>
-            <div class="bg-white/10 backdrop-blur-xs rounded-2xl p-3 border border-white/10">
-              <div class="font-extrabold text-emerald-400">合法租賃車隊</div>
-              <div class="text-slate-300 text-xs mt-0.5">含高額乘客險・專業職業駕照</div>
-            </div>
-            <div class="bg-white/10 backdrop-blur-xs rounded-2xl p-3 border border-white/10">
-              <div class="font-extrabold text-sky-400">五人座／九人座</div>
-              <div class="text-slate-300 text-xs mt-0.5">大行李箱與嬰兒推車輕鬆放</div>
-            </div>
-            <div class="bg-white/10 backdrop-blur-xs rounded-2xl p-3 border border-white/10">
-              <div class="font-extrabold text-rose-300">航班動態追蹤</div>
-              <div class="text-slate-300 text-xs mt-0.5">接機享落地後 60 分鐘免費等</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2027年春節機場接送加價公告橫幅 -->
-      <section class="bg-gradient-to-r from-rose-50 via-amber-50 to-rose-50 border-2 border-rose-300/90 rounded-3xl p-4 sm:p-5 shadow-xs">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black tracking-wide">重要公告</span>
-              <h2 class="text-base sm:text-lg font-black text-rose-900">2027年春節機場接送加價公告</h2>
-            </div>
-            <div class="text-xs sm:text-sm text-slate-800 font-bold flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
-              <span>📅 加價期間：<span class="text-rose-700 font-black">2027/02/02 ～ 2027/02/12</span></span>
-              <span>💰 加價金額：<span class="text-rose-700 font-black">5人座每趟加收 400 元，9人座每趟加收 600 元</span></span>
-            </div>
-            <p class="text-xs text-slate-600 font-medium">春節期間車輛調度有限，建議旅客提早預約（選擇上述日期區間時，系統將自動帶入春節加價金額）。</p>
-          </div>
-          <button type="button" id="applyCnyDemoDateBtn" class="shrink-0 self-start md:self-center px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition">
-            預約 2027 春節檔期 →
-          </button>
-        </div>
-      </section>
-
-      <!-- 核心雙欄：左側預約表單 + 右側即時試算與 LINE 詢價 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- 左側：客戶線上預約表單（7 欄） -->
-        <section class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200">
-          <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
-            <div>
-              <h2 class="text-lg sm:text-xl font-black text-slate-900">客戶線上預約與車資試算</h2>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">選擇接送區域與車型，系統自動計算即時車資明細</p>
-            </div>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">24H 線上填單</span>
-          </div>
-
-          <form id="clientBookingForm" class="space-y-6" novalidate>
-            <!-- 步驟 1：行程與車型 -->
-            <div class="space-y-4">
-              <div class="flex items-center gap-2 text-sm font-extrabold text-slate-800">
-                <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center">1</span>
-                <span>選擇接送路線與車型</span>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label for="serviceTypeSelect" class="block text-xs font-bold text-slate-700 mb-1">服務類型 *（接機 +$100）</label>
-                  <select id="serviceTypeSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none">
-                    <option value="送機">送機（住家／指定地點 → 機場）</option>
-                    <option value="接機">接機（機場 → 住家／指定地點 +$100）</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="airportSelect" class="block text-xs font-bold text-slate-700 mb-1">機場航廈 *</label>
-                  <select id="airportSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none">
-                    <option value="TPE">桃園國際機場第一航廈 (TPE)</option>
-                    <option value="TPE">桃園國際機場第二航廈 (TPE)</option>
-                    <option value="TSA">台北松山機場 (TSA)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="citySelect" class="block text-xs font-bold text-slate-700 mb-1">接送縣市 *</label>
-                  <select id="citySelect" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none"></select>
-                </div>
-
-                <div>
-                  <label for="districtSelect" class="block text-xs font-bold text-slate-700 mb-1">接送行政區 *</label>
-                  <select id="districtSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none"></select>
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label class="block text-xs font-bold text-slate-700 mb-1.5">選擇車型 *</label>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="cursor-pointer">
-                      <input type="radio" name="carType" value="五人座" class="peer sr-only" />
-                      <div class="rounded-2xl border-2 border-slate-200 p-3.5 peer-checked:border-amber-500 peer-checked:bg-amber-50/60 transition">
-                        <div class="flex items-center justify-between">
-                          <span class="font-extrabold text-sm text-slate-900">舒適五人座</span>
-                          <span id="car5BadgePrice" class="text-sm font-black text-amber-600">NT$ 1,200</span>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-1">建議 1～4 位乘客・約 2～3 件 28 吋行李・小資頂客首選</p>
-                      </div>
-                    </label>
-                    <label class="cursor-pointer">
-                      <input type="radio" name="carType" value="九人座" class="peer sr-only" checked />
-                      <div class="rounded-2xl border-2 border-slate-200 p-3.5 peer-checked:border-amber-500 peer-checked:bg-amber-50/60 transition">
-                        <div class="flex items-center justify-between">
-                          <span class="font-extrabold text-sm text-slate-900">商務九人座</span>
-                          <span id="car9BadgePrice" class="text-sm font-black text-amber-600">NT$ 1,700</span>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-1">建議 5～8 位乘客・約 7～8 件 28 吋行李・大空間行李與家庭親子首選</p>
-                      </div>
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 步驟 2：親子安全座椅與加價服務 -->
-            <div class="space-y-4 pt-4 border-t border-slate-100">
-              <div class="flex items-center gap-2 text-sm font-extrabold text-slate-800">
-                <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center">2</span>
-                <span>兒童安全座椅、增停點與加購服務</span>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="flex items-center justify-between rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-2.5">
-                  <div>
-                    <div class="text-xs font-extrabold text-slate-800">嬰兒／幼童安全座椅</div>
-                    <div class="text-[11px] text-slate-500">0～4 歲（後向／前向式）</div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <button type="button" id="infantMinusBtn" class="w-8 h-8 rounded-xl bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">-</button>
-                    <span id="infantSeatCount" class="w-6 text-center text-sm font-black">0</span>
-                    <button type="button" id="infantPlusBtn" class="w-8 h-8 rounded-xl bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">+</button>
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-2.5">
-                  <div>
-                    <div class="text-xs font-extrabold text-slate-800">成長型增高墊</div>
-                    <div class="text-[11px] text-slate-500">4～12 歲適用</div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <button type="button" id="boosterMinusBtn" class="w-8 h-8 rounded-xl bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">-</button>
-                    <span id="boosterSeatCount" class="w-6 text-center text-sm font-black">0</span>
-                    <button type="button" id="boosterPlusBtn" class="w-8 h-8 rounded-xl bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">+</button>
-                  </div>
-                </div>
-              </div>
-              <p class="text-xs text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
-                親子優惠：第 1 張安全座椅或增高墊免費提供，第 2 張起每張加收 <span id="hintExtraSeatFee">NT$ 200</span>。
-              </p>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-slate-800">沿途增停點加購（合計最多 2 點）</span>
-                    <span id="totalStopCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0 / 2 點</span>
-                  </div>
-
-                  <div class="flex items-center justify-between gap-2">
-                    <div>
-                      <div class="text-xs font-bold text-slate-800">同行政區增停點</div>
-                      <div class="text-[11px] text-slate-500">+<span id="labelSameStopFee">NT$ 150</span>／點</div>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                      <button type="button" id="sameStopMinusBtn" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">-</button>
-                      <span id="sameStopCount" class="w-5 text-center text-xs sm:text-sm font-black">0</span>
-                      <button type="button" id="sameStopPlusBtn" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">+</button>
-                    </div>
-                  </div>
-
-                  <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
-                    <div>
-                      <div class="text-xs font-bold text-slate-800">跨行政區增停點</div>
-                      <div class="text-[11px] text-slate-500">+<span id="labelCrossStopFee">NT$ 300</span>／點</div>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                      <button type="button" id="crossStopMinusBtn" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">-</button>
-                      <span id="crossStopCount" class="w-5 text-center text-xs sm:text-sm font-black">0</span>
-                      <button type="button" id="crossStopPlusBtn" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">+</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="flex flex-col justify-end gap-2">
-                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 cursor-pointer hover:bg-slate-100 transition">
-                    <input type="checkbox" id="placardCheck" class="w-4 h-4 accent-amber-600 rounded" />
-                    <span class="text-xs sm:text-sm font-bold text-slate-800">舉牌接機服務 (+<span id="labelPlacardFee">NT$ 200</span>)</span>
-                  </label>
-                  <div id="nightSurchargeInfo" class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                    <span class="text-xs sm:text-sm font-bold text-slate-800">夜間加價 23:00–06:00 (+<span id="labelNightFee">NT$ 150</span>)</span>
-                    <span id="nightSurchargeStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0">依時間自動判斷</span>
-                  </div>
-                  <div id="cnySurchargeInfo" class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                    <span class="text-xs sm:text-sm font-bold text-slate-800">2027春節加價 02/02–02/12</span>
-                    <span id="cnySurchargeStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0">依日期自動判斷</span>
-                  </div>
-                </div>
-              </div>
-
-              <div id="placardTextBox" class="hidden">
-                <label for="placardTextInput" class="block text-xs font-bold text-amber-800 mb-1">舉牌顯示文字（貴賓姓名／公司名稱）</label>
-                <input type="text" id="placardTextInput" placeholder="例如：Welcome Mr. Lin / 遊俠貴賓" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 px-3.5 py-2 text-sm focus:border-amber-500 outline-none" />
-              </div>
-            </div>
-
-            <!-- 步驟 3：用車時間與聯絡資訊 -->
-            <div class="space-y-4 pt-4 border-t border-slate-100">
-              <div class="flex items-center gap-2 text-sm font-extrabold text-slate-800">
-                <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center">3</span>
-                <span>填寫用車日期與聯絡人資料</span>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label for="rideDateInput" class="block text-xs font-bold text-slate-700 mb-1">用車日期 *（2027/02/02–02/12 自動計春節加價）</label>
-                  <input type="date" id="rideDateInput" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-amber-500 outline-none" />
-                </div>
-
-                <div>
-                  <label for="rideHourSelect" class="block text-xs font-bold text-slate-700 mb-1">上車時間*(接機請填寫班機降落時間)（23:00–06:00 自動計夜間 +$150）</label>
-                  <div class="grid grid-cols-2 gap-2">
-                    <select id="rideHourSelect" aria-label="小時（24小時制）" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold focus:border-amber-500 outline-none"></select>
-                    <select id="rideMinuteSelect" aria-label="分鐘" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold focus:border-amber-500 outline-none"></select>
-                  </div>
-                  <input type="hidden" id="rideTimeInput" value="08:00" />
-                </div>
-
-                <div>
-                  <label for="passengerNameInput" class="block text-xs font-bold text-slate-700 mb-1">聯絡人姓名 *</label>
-                  <input type="text" id="passengerNameInput" placeholder="請輸入您的稱呼或全名" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-amber-500 outline-none" />
-                </div>
-
-                <div>
-                  <label for="passengerPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">聯絡電話 *</label>
-                  <input type="tel" id="passengerPhoneInput" placeholder="例如：0912-345-678" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-amber-500 outline-none" />
-                </div>
-
-                <div>
-                  <label for="身分證前4碼" class="block text-xs font-bold text-slate-700 mb-1">身分證前4碼含英文</label>
-                  <input type="text" id="身分證前4碼" maxlength="4" placeholder="例如：A123（配合交通法規）" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm uppercase focus:border-amber-500 outline-none" />
-                </div>
-
-                <div>
-                  <label for="flightNoInput" class="block text-xs font-bold text-slate-700 mb-1">航班編號（接機必填）</label>
-                  <input type="text" id="flightNoInput" placeholder="例如：BR198 / CI100" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-amber-500 outline-none" />
-                </div>
-
-                <div>
-                  <label for="paxCountInput" class="block text-xs font-bold text-slate-700 mb-1">總乘車人數（大人＋小孩）</label>
-                  <input type="number" id="paxCountInput" min="1" max="8" value="4" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-amber-500 outline-none" />
-                </div>
-
-                <div>
-                  <label for="luggageInput" class="block text-xs font-bold text-slate-700 mb-1">行李件數與尺寸</label>
-                  <input type="text" id="luggageInput" placeholder="例如：29吋x2、登機箱x2、推車x1" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-amber-500 outline-none" />
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label for="addressInput" class="block text-xs font-bold text-slate-700 mb-1">上車／下車詳細地址(複數地址請照上下車順需填寫) *</label>
-                  <input type="text" id="addressInput" placeholder="請輸入完整門牌地址（例如：新竹縣竹北市光明六路東二段 88 號）" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-amber-500 outline-none" />
-                  <div id="extraStopAddressBox" class="hidden mt-3 space-y-2.5">
-                    <div id="extraStop1Wrap">
-                      <label for="extraStopAddressInput1" class="block text-xs font-bold text-amber-800 mb-1">增停點 1 地址</label>
-                      <input type="text" id="extraStopAddressInput1" placeholder="例如：新竹縣竹北市自強北路 100 號" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 px-3.5 py-2 text-sm focus:border-amber-500 outline-none" />
-                    </div>
-                    <div id="extraStop2Wrap" class="hidden">
-                      <label for="extraStopAddressInput2" class="block text-xs font-bold text-amber-800 mb-1">增停點 2 地址</label>
-                      <input type="text" id="extraStopAddressInput2" placeholder="請填寫第 2 個順路增停地點" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 px-3.5 py-2 text-sm focus:border-amber-500 outline-none" />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label for="notesInput" class="block text-xs font-bold text-slate-700 mb-1">其他特殊需求備註</label>
-                  <textarea id="notesInput" rows="2" placeholder="例如：孩童年齡約 1 歲半需後向式座椅、有大型高爾夫球具等" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-amber-500 outline-none"></textarea>
-                </div>
-              </div>
-            </div>
-          </form>
-        </section>
-
-        <!-- 右側：即時車資試算明細與送出（5 欄） -->
-        <aside class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200">
-            <div class="bg-slate-900 text-white rounded-2xl p-5 mb-5">
-              <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
-                <span>預估單趟總車資</span>
-                <span id="summaryCarBadge" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">商務九人座</span>
-              </div>
-              <div id="quoteTotalDisplay" class="text-3xl sm:text-4xl font-black text-amber-400 tracking-tight">NT$ 1,700</div>
-              <div id="summaryRouteText" class="text-xs text-slate-300 mt-2 leading-relaxed">
-                新竹縣市 竹北市 → 桃園國際機場第一航廈 (TPE)（送機）
-              </div>
-            </div>
-
-            <div class="space-y-2.5 text-sm mb-5">
-              <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">費用試算明細（基本車資＋接機費＋夜間費）</div>
-              <div id="quoteBreakdownList" class="space-y-2 text-slate-700 bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80"></div>
-            </div>
-
-            <div class="mb-4 space-y-2">
-              <label class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50/80 border border-amber-200 cursor-pointer select-none">
-                <input type="checkbox" id="bookingAgreeCheckbox" class="mt-0.5 w-4 h-4 accent-amber-600 rounded shrink-0" />
-                <span class="text-xs font-bold text-slate-800 leading-relaxed">
-                  我瞭解此表單為預約申請，須經客服確認才成立，並同意<button type="button" id="openServiceTermsLinkBtn" class="text-amber-700 underline hover:text-amber-900 font-black mx-0.5">遊俠接送｜服務須知</button>。
-                </span>
-              </label>
-            </div>
-
-            <div class="space-y-2.5">
-              <button type="button" id="submitOrderBtn" class="w-full py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-slate-950 font-black text-sm sm:text-base shadow-sm transition">
-                送出線上預約單
-              </button>
-
-              <button type="button" id="copyQuoteBtn" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
-                僅複製行程與車資試算明細
-              </button>
-            </div>
-          </div>
-
-          <div id="bookingSuccessCard" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-3xl p-5 shadow-sm space-y-3">
-            <div class="flex items-center gap-2 text-emerald-800 font-black text-base">
-              <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">✓</span>
-              <span>線上預約申請已送出！</span>
-            </div>
-            <div id="bookingSuccessInfo" class="text-xs text-emerald-900 space-y-1 bg-white/80 rounded-xl p-3 border border-emerald-200"></div>
-            <button type="button" id="copyAndNotifyLineBtn" class="line-btn w-full py-3 px-4 rounded-xl text-white font-black text-xs sm:text-sm text-center shadow-xs transition flex items-center justify-center gap-1.5">
-              <span>📋 一鍵複製明細並通知官方 LINE →</span>
-            </button>
-          </div>
-        </aside>
-      </div>
-    </div>
+    <!-- 7. 2027 春節加價提醒橫幅（極簡單條提醒） -->
+    <section class="bg-rose-50/90 border border-rose-200 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <p class="text-xs sm:text-sm font-bold text-rose-900 leading-relaxed">
+        2027 春節 2/2–2/12 加價：5 人座每趟 +400、9 人座 +600，系統自動帶入，建議提早預約。
+      </p>
+      <a href="#bookingSection" class="text-xs font-extrabold text-rose-700 underline shrink-0">立即預約 →</a>
+    </section>
   </main>
 
-  <!-- ==================== 網頁最下方頁尾（純客戶前台版） ==================== -->
-  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-12">
-    <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="text-center sm:text-left space-y-1">
-        <div class="text-sm font-black text-white">遊俠親子機場接送 Youxia｜桃竹苗專業車隊</div>
-        <div class="text-xs text-slate-400">
-          官方 LINE 客服：<a href="https://lin.ee/6LxJBnB" target="_blank" rel="noopener noreferrer" class="text-emerald-400 font-bold underline hover:text-emerald-300">https://lin.ee/6LxJBnB</a>
-        </div>
+  <!-- ==================== 頁尾 ==================== -->
+  <footer class="bg-slate-900 text-slate-300 mt-8">
+    <div class="max-w-3xl mx-auto px-4 py-6 text-center space-y-2">
+      <div class="text-sm font-black text-white">遊俠親子機場接送 Youxia｜桃竹苗專業車隊</div>
+      <div class="text-xs">
+        官方 LINE 客服：<a href="https://lin.ee/6LxJBnB" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline font-bold">@096zsktj</a>
       </div>
-
-      <a href="#top" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-xs transition">
-        回到頂部預約估價 ↑
-      </a>
+      <div class="pt-2">
+        <a href="#" class="inline-block px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs transition">
+          回到頂部預約估價 ↑
+        </a>
+      </div>
     </div>
   </footer>
 
-  <!-- ==================== 應用程式完整邏輯 ==================== -->
+  <!-- ==================== 手機版固定底部送出列 ==================== -->
+  <div class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-3.5 py-2.5 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+    <div class="flex items-center justify-between gap-3">
+      <div class="shrink-0">
+        <div class="text-[10px] font-bold text-slate-500">總車資</div>
+        <div id="stickyMobilePrice" class="text-lg font-black text-slate-900 leading-tight">NT$ 1,200</div>
+      </div>
+      <button type="button" id="stickyMobileSubmitBtn" class="line-btn flex-1 py-3 px-4 rounded-xl text-white font-black text-sm shadow-sm whitespace-nowrap transition active:scale-[0.98]">
+        送出預約・LINE 確認
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 前台應用程式邏輯 ==================== -->
   <script>
+    const LINE_OA_URL = "https://lin.ee/6LxJBnB";
     const appId = typeof __app_id !== "undefined" ? __app_id : "youxia-airport-shuttle";
     const LOCAL_CONFIG_KEY = "youxia_local_config_v2";
     const LOCAL_ORDERS_KEY = "youxia_local_orders_v1";
@@ -600,36 +468,10 @@
       measurementId: "G-RJZXW490YY"
     };
 
-    // 2027年春節機場接送加價設定（2027/02/02 ~ 2027/02/12）
     const CNY_2027_START = "2027-02-02";
     const CNY_2027_END = "2027-02-12";
-    const CNY_2027_FEE_5 = 400;
-    const CNY_2027_FEE_9 = 600;
-
     function isCny2027Period(dateStr) {
-      if (!dateStr || typeof dateStr !== "string") return false;
-      return dateStr >= CNY_2027_START && dateStr <= CNY_2027_END;
-    }
-
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let cloudReady = false;
-    let fsOps = null;
-    let activeUnsubscribers = [];
-    let keepAliveTimer = null;
-
-    function updateSyncBadge(statusText, isOnline) {
-      const badge = document.getElementById("cloudSyncBadge");
-      if (!badge) return;
-      const mobileShort = isOnline ? "已連線" : "本機";
-      if (isOnline) {
-        badge.className = "inline-flex items-center gap-1 text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold hover:bg-emerald-100 transition cursor-pointer shrink-0";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span><span class="hidden sm:inline">${statusText}</span><span class="sm:hidden">${mobileShort}</span>`;
-      } else {
-        badge.className = "inline-flex items-center gap-1 text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold hover:bg-amber-100 transition cursor-pointer shrink-0";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span class="hidden sm:inline">${statusText}</span><span class="sm:hidden">${mobileShort}</span>`;
-      }
+      return Boolean(dateStr && dateStr >= CNY_2027_START && dateStr <= CNY_2027_END);
     }
 
     const DEFAULT_CONFIG = {
@@ -656,106 +498,65 @@
       },
       rates: {
         "桃園市": [
-          { district: "大園區", price5: 700, price9: 1100, tsaPrice5: 1000, tsaPrice9: 1500 },
-          { district: "蘆竹區", price5: 700, price9: 1100, tsaPrice5: 1000, tsaPrice9: 1500 },
-          { district: "桃園區", price5: 800, price9: 1200, tsaPrice5: 1000, tsaPrice9: 1500 },
-          { district: "龜山區", price5: 800, price9: 1200, tsaPrice5: 1000, tsaPrice9: 1500 },
-          { district: "中壢區", price5: 850, price9: 1250, tsaPrice5: 1100, tsaPrice9: 1600 },
-          { district: "平鎮區", price5: 850, price9: 1250, tsaPrice5: 1100, tsaPrice9: 1600 },
-          { district: "八德區", price5: 850, price9: 1250, tsaPrice5: 1100, tsaPrice9: 1600 },
-          { district: "觀音區", price5: 900, price9: 1250, tsaPrice5: 1400, tsaPrice9: 1900 },
-          { district: "新屋區", price5: 900, price9: 1250, tsaPrice5: 1400, tsaPrice9: 1900 },
-          { district: "楊梅區", price5: 950, price9: 1300, tsaPrice5: 1400, tsaPrice9: 1900 },
-          { district: "龍潭區", price5: 1000, price9: 1400, tsaPrice5: 1500, tsaPrice9: 2000 },
-          { district: "大溪區", price5: 1000, price9: 1400, tsaPrice5: 1500, tsaPrice9: 2000 }
+          { area: "大園、蘆竹", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
+          { area: "桃園、龜山", tpe5: 800, tpe9: 1200, tsa5: 1000, tsa9: 1500 },
+          { area: "中壢、平鎮、八德", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 },
+          { area: "觀音、新屋", tpe5: 900, tpe9: 1250, tsa5: 1400, tsa9: 1900 },
+          { area: "楊梅", tpe5: 950, tpe9: 1300, tsa5: 1400, tsa9: 1900 },
+          { area: "龍潭、大溪", tpe5: 1000, tpe9: 1400, tsa5: 1500, tsa9: 2000 }
         ],
         "新竹縣市": [
-          { district: "湖口鄉", price5: 1100, price9: 1600, tsaPrice5: 1650, tsaPrice9: 2100 },
-          { district: "新豐鄉", price5: 1100, price9: 1600, tsaPrice5: 1650, tsaPrice9: 2100 },
-          { district: "竹北市", price5: 1200, price9: 1700, tsaPrice5: 1700, tsaPrice9: 2200 },
-          { district: "新埔鎮", price5: 1200, price9: 1700, tsaPrice5: 1700, tsaPrice9: 2200 },
-          { district: "新竹市東區", price5: 1200, price9: 1700, tsaPrice5: 1700, tsaPrice9: 2250 },
-          { district: "新竹市北區", price5: 1200, price9: 1700, tsaPrice5: 1700, tsaPrice9: 2250 },
-          { district: "新竹市香山區", price5: 1300, price9: 1700, tsaPrice5: 1800, tsaPrice9: 2250 },
-          { district: "芎林鄉", price5: 1400, price9: 1850, tsaPrice5: 1850, tsaPrice9: 2300 },
-          { district: "竹東鎮", price5: 1400, price9: 1850, tsaPrice5: 1850, tsaPrice9: 2300 },
-          { district: "寶山鄉", price5: 1400, price9: 1850, tsaPrice5: 1850, tsaPrice9: 2300 },
-          { district: "關西鎮", price5: 1250, price9: 1750, tsaPrice5: 1700, tsaPrice9: 2200 }
+          { area: "湖口鄉", tpe5: 1100, tpe9: 1600, tsa5: 1650, tsa9: 2100 },
+          { area: "新豐鄉", tpe5: 1100, tpe9: 1600, tsa5: 1650, tsa9: 2100 },
+          { area: "竹北市", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
+          { area: "新埔鎮", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
+          { area: "新竹市東區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250 },
+          { area: "新竹市北區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250 },
+          { area: "新竹市香山區", tpe5: 1300, tpe9: 1700, tsa5: 1800, tsa9: 2250 },
+          { area: "芎林鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
+          { area: "竹東鎮", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
+          { area: "寶山鄉", tpe5: 1400, tpe9: 1850, tsa5: 1850, tsa9: 2300 },
+          { area: "關西鎮", tpe5: 1250, tpe9: 1750, tsa5: 1700, tsa9: 2200 }
         ],
         "苗栗縣": [
-          { district: "竹南鎮", price5: 1450, price9: 1950, tsaPrice5: 2200, tsaPrice9: 2800 },
-          { district: "頭份市", price5: 1450, price9: 1950, tsaPrice5: 2200, tsaPrice9: 2800 },
-          { district: "造橋鄉", price5: 1600, price9: 2100, tsaPrice5: 2450, tsaPrice9: 3100 },
-          { district: "後龍鎮", price5: 1600, price9: 2100, tsaPrice5: 2450, tsaPrice9: 3100 },
-          { district: "苗栗市", price5: 1700, price9: 2200, tsaPrice5: 2450, tsaPrice9: 3100 },
-          { district: "公館鄉", price5: 1700, price9: 2200, tsaPrice5: 2750, tsaPrice9: 3400 },
-          { district: "三灣鄉", price5: 1750, price9: 2250, tsaPrice5: 2600, tsaPrice9: 3250 },
-          { district: "南庄鄉", price5: 1750, price9: 2250, tsaPrice5: 2750, tsaPrice9: 3400 },
-          { district: "銅鑼鄉", price5: 1850, price9: 2350, tsaPrice5: 2850, tsaPrice9: 3500 },
-          { district: "通霄鎮", price5: 1850, price9: 2350, tsaPrice5: 3100, tsaPrice9: 3750 },
-          { district: "三義鄉", price5: 2000, price9: 2500, tsaPrice5: 3000, tsaPrice9: 3650 },
-          { district: "苑裡鎮", price5: 2000, price9: 2500, tsaPrice5: 3200, tsaPrice9: 3850 },
-          { district: "大湖鄉", price5: 2000, price9: 2500, tsaPrice5: 3100, tsaPrice9: 3750 },
-          { district: "頭屋鄉", price5: 1950, price9: 2600, tsaPrice5: 2600, tsaPrice9: 3250 },
-          { district: "西湖鄉", price5: 2150, price9: 2850, tsaPrice5: 2850, tsaPrice9: 3500 },
-          { district: "獅潭鄉", price5: 2250, price9: 3000, tsaPrice5: 3000, tsaPrice9: 3650 },
-          { district: "卓蘭鎮", price5: 2650, price9: 3450, tsaPrice5: 3450, tsaPrice9: 4100 },
-          { district: "泰安鄉", price5: 2800, price9: 3600, tsaPrice5: 3600, tsaPrice9: 4250 }
+          { area: "竹南鎮", tpe5: 1450, tpe9: 1950, tsa5: 2200, tsa9: 2800 },
+          { area: "頭份市", tpe5: 1450, tpe9: 1950, tsa5: 2200, tsa9: 2800 },
+          { area: "造橋鄉", tpe5: 1600, tpe9: 2100, tsa5: 2450, tsa9: 3100 },
+          { area: "後龍鎮", tpe5: 1600, tpe9: 2100, tsa5: 2450, tsa9: 3100 },
+          { area: "苗栗市", tpe5: 1700, tpe9: 2200, tsa5: 2450, tsa9: 3100 },
+          { area: "公館鄉", tpe5: 1700, tpe9: 2200, tsa5: 2750, tsa9: 3400 },
+          { area: "三灣鄉", tpe5: 1750, tpe9: 2250, tsa5: 2600, tsa9: 3250 },
+          { area: "南庄鄉", tpe5: 1750, tpe9: 2250, tsa5: 2750, tsa9: 3400 },
+          { area: "銅鑼鄉", tpe5: 1850, tpe9: 2350, tsa5: 2850, tsa9: 3500 },
+          { area: "通霄鎮", tpe5: 1850, tpe9: 2350, tsa5: 3100, tsa9: 3750 },
+          { area: "三義鄉", tpe5: 2000, tpe9: 2500, tsa5: 3000, tsa9: 3650 },
+          { area: "苑裡鎮", tpe5: 2000, tpe9: 2500, tsa5: 3200, tsa9: 3850 },
+          { area: "大湖鄉", tpe5: 2000, tpe9: 2500, tsa5: 3100, tsa9: 3750 },
+          { area: "頭屋鄉", tpe5: 1950, tpe9: 2600, tsa5: 2600, tsa9: 3250 },
+          { area: "西湖鄉", tpe5: 2150, tpe9: 2850, tsa5: 2850, tsa9: 3500 },
+          { area: "獅潭鄉", tpe5: 2250, tpe9: 3000, tsa5: 3000, tsa9: 3650 },
+          { area: "卓蘭鎮", tpe5: 2650, tpe9: 3450, tsa5: 3450, tsa9: 4100 },
+          { area: "泰安鄉", tpe5: 2800, tpe9: 3600, tsa5: 3600, tsa9: 4250 }
         ]
       }
     };
-
-    // 將合併的行政區字串拆分為獨立行政區，方便客戶精準選取，並相容後台欄位名稱 (area, tpe5, tpe9, tsa5, tsa9)
-    function expandIndependentDistricts(rawRates) {
-      const source = rawRates && typeof rawRates === "object" ? rawRates : DEFAULT_CONFIG.rates;
-      const result = {};
-      let changed = false;
-      Object.keys(DEFAULT_CONFIG.rates).forEach((city) => {
-        const list = Array.isArray(source[city]) && source[city].length > 0 ? source[city] : DEFAULT_CONFIG.rates[city];
-        const expanded = [];
-        list.forEach((row) => {
-          if (!row || typeof row !== "object") return;
-          const distStr = String(row.district ?? row.area ?? "").trim();
-          if (!distStr) return;
-          const p5 = Number(row.price5 ?? row.tpe5 ?? 0);
-          const p9 = Number(row.price9 ?? row.tpe9 ?? 0);
-          const tp5 = Number(row.tsaPrice5 ?? row.tsa5 ?? 0);
-          const tp9 = Number(row.tsaPrice9 ?? row.tsa9 ?? 0);
-
-          const parts = distStr.split(/[、,]/).map((s) => s.trim()).filter(Boolean);
-          if (parts.length > 1) {
-            changed = true;
-            parts.forEach((p) => {
-              expanded.push({
-                district: p,
-                price5: p5,
-                price9: p9,
-                tsaPrice5: tp5,
-                tsaPrice9: tp9
-              });
-            });
-          } else {
-            expanded.push({
-              district: distStr,
-              price5: p5,
-              price9: p9,
-              tsaPrice5: tp5,
-              tsaPrice9: tp9
-            });
-          }
-        });
-        result[city] = expanded.length > 0 ? expanded : DEFAULT_CONFIG.rates[city];
-      });
-      return { rates: result, changed };
-    }
 
     function normalizeConfig(cfg) {
       const base = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
       if (!cfg || typeof cfg !== "object") return base;
       const sur = Object.assign({}, base.surcharges, cfg.surcharges || {});
-      if (typeof sur.pickupFee !== "number") sur.pickupFee = 100;
       const disc = Object.assign({}, base.discounts, cfg.discounts || {});
-      const rates = expandIndependentDistricts(cfg.rates || base.rates).rates;
+      const rates = {};
+      Object.keys(base.rates).forEach((city) => {
+        const list = Array.isArray(cfg.rates?.[city]) && cfg.rates[city].length > 0 ? cfg.rates[city] : base.rates[city];
+        rates[city] = list.map((r) => ({
+          area: String(r.area ?? r.district ?? "").trim(),
+          tpe5: Number(r.tpe5 ?? r.price5 ?? 0),
+          tpe9: Number(r.tpe9 ?? r.price9 ?? 0),
+          tsa5: Number(r.tsa5 ?? r.tsaPrice5 ?? 0),
+          tsa9: Number(r.tsa9 ?? r.tsaPrice9 ?? 0)
+        }));
+      });
       return { surcharges: sur, discounts: disc, rates };
     }
 
@@ -767,549 +568,321 @@
       return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     }
 
-    function saveLocalConfig() {
-      try {
-        localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(appConfig));
-      } catch (_) {}
-    }
-
-    function loadLocalOrders() {
-      try {
-        const raw = localStorage.getItem(LOCAL_ORDERS_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (_) {}
-      return [];
-    }
-
-    function saveLocalOrders() {
-      try {
-        localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersList));
-      } catch (_) {}
-    }
-
     let appConfig = loadLocalConfig();
-    let ordersList = loadLocalOrders();
-    let lastSubmittedOrderText = "";
+    let db = null;
+    let fsOps = null;
+    let cloudReady = false;
+    let lastCreatedOrderText = "";
 
     const state = {
+      serviceType: "送機",
+      carModel: "五人座",
       infantSeats: 0,
       boosterSeats: 0,
       sameStops: 0,
-      crossStops: 0
+      crossStops: 0,
+      placard: false
     };
 
-    const serviceTypeSelect = document.getElementById("serviceTypeSelect");
-    const airportSelect = document.getElementById("airportSelect");
-    const citySelect = document.getElementById("citySelect");
-    const districtSelect = document.getElementById("districtSelect");
-    const placardCheck = document.getElementById("placardCheck");
-    const rideDateInput = document.getElementById("rideDateInput");
-    const rideHourSelect = document.getElementById("rideHourSelect");
-    const rideMinuteSelect = document.getElementById("rideMinuteSelect");
-    const rideTimeInput = document.getElementById("rideTimeInput");
-
-    function formatCurrency(val) {
-      return "NT$ " + Number(val || 0).toLocaleString("zh-TW");
+    function fmtMoney(n) {
+      return "NT$ " + Number(n || 0).toLocaleString("zh-TW");
     }
 
     function todayISO() {
       const now = new Date();
-      const tzOffset = now.getTimezoneOffset() * 60000;
-      return new Date(now - tzOffset).toISOString().slice(0, 10);
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     }
 
     function showToast(msg, type = "info") {
-      const container = document.getElementById("toastContainer");
-      if (!container) return;
+      const c = document.getElementById("toastContainer");
+      if (!c) return;
       const el = document.createElement("div");
       const bg = type === "error" ? "bg-rose-600" : (type === "success" ? "bg-emerald-700" : "bg-slate-900");
-      el.className = `${bg} text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-xl shadow-lg pointer-events-auto transition-all`;
+      el.className = `${bg} text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg pointer-events-auto transition`;
       el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 2800);
     }
 
-    function isNightTime24h() {
-      const timeStr = rideTimeInput ? rideTimeInput.value : "08:00";
-      const [hStr, mStr] = (timeStr || "08:00").split(":");
-      const h = Number(hStr || 0);
-      const m = Number(mStr || 0);
-      if (h === 23) return true;
-      if (h >= 0 && h < 6) return true;
-      if (h === 6 && m === 0) return true;
-      return false;
-    }
-
-    function initTimeSelectors() {
-      if (rideDateInput && !rideDateInput.value) {
-        rideDateInput.value = todayISO();
-      }
-      if (rideHourSelect && !rideHourSelect.options.length) {
-        for (let h = 0; h < 24; h++) {
-          const val = String(h).padStart(2, "0");
-          const opt = document.createElement("option");
-          opt.value = val;
-          opt.textContent = `${val} 時`;
-          if (val === "08") opt.selected = true;
-          rideHourSelect.appendChild(opt);
-        }
-      }
-      if (rideMinuteSelect && !rideMinuteSelect.options.length) {
-        ["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"].forEach((m) => {
-          const opt = document.createElement("option");
-          opt.value = m;
-          opt.textContent = `${m} 分`;
-          rideMinuteSelect.appendChild(opt);
-        });
-      }
-      const syncTime = () => {
-        if (rideTimeInput && rideHourSelect && rideMinuteSelect) {
-          rideTimeInput.value = `${rideHourSelect.value}:${rideMinuteSelect.value}`;
-        }
-        updateQuoteUI();
-      };
-      if (rideHourSelect) rideHourSelect.addEventListener("change", syncTime);
-      if (rideMinuteSelect) rideMinuteSelect.addEventListener("change", syncTime);
-    }
-
-    function populateCityAndDistricts(preserveSelection = false) {
-      const prevCity = citySelect.value;
-      const prevDistIdx = districtSelect.value;
-      const cities = Object.keys(appConfig.rates || DEFAULT_CONFIG.rates);
-      citySelect.innerHTML = cities.map((c) => `<option value="${c}">${c}</option>`).join("");
-      if (preserveSelection && cities.includes(prevCity)) {
-        citySelect.value = prevCity;
-      } else if (cities.includes("新竹縣市")) {
-        citySelect.value = "新竹縣市";
-      }
-      populateDistricts(citySelect.value, preserveSelection ? prevDistIdx : null);
-    }
-
-    function populateDistricts(city, preferredIdxOrName = null) {
-      const list = (appConfig.rates && appConfig.rates[city]) || [];
-      districtSelect.innerHTML = list.map((item, idx) => `<option value="${idx}">${item.district}</option>`).join("");
-      if (preferredIdxOrName !== null) {
-        if (typeof preferredIdxOrName === "string" && isNaN(Number(preferredIdxOrName))) {
-          const found = list.findIndex((x) => x.district === preferredIdxOrName);
-          if (found >= 0) districtSelect.value = String(found);
-        } else if (list[Number(preferredIdxOrName)]) {
-          districtSelect.value = String(preferredIdxOrName);
-        }
-      } else if (city === "新竹縣市") {
-        const zbIdx = list.findIndex((x) => x.district === "竹北市");
-        if (zbIdx >= 0) districtSelect.value = String(zbIdx);
-      }
-    }
-
-    function calculateQuote() {
-      const city = citySelect.value || "新竹縣市";
-      const list = (appConfig.rates && appConfig.rates[city]) || DEFAULT_CONFIG.rates["新竹縣市"];
-      const idx = Math.min(list.length - 1, Math.max(0, Number(districtSelect.value || 0)));
-      const row = list[idx] || list[0];
-
-      const airportCode = airportSelect.value || "TPE";
-      const airportText = airportSelect.options[airportSelect.selectedIndex]?.text || "桃園國際機場第一航廈 (TPE)";
-      const serviceType = serviceTypeSelect.value || "送機";
-      const carRadio = document.querySelector('input[name="carType"]:checked');
-      const carType = carRadio ? carRadio.value : "九人座";
-
-      const price5 = airportCode === "TSA" ? Number(row.tsaPrice5 || 0) : Number(row.price5 || 0);
-      const price9 = airportCode === "TSA" ? Number(row.tsaPrice9 || 0) : Number(row.price9 || 0);
-      const baseFare = carType === "五人座" ? price5 : price9;
-
-      const sur = appConfig.surcharges || DEFAULT_CONFIG.surcharges;
-      const disc = appConfig.discounts || DEFAULT_CONFIG.discounts;
-      const pickupFee = serviceType === "接機" ? Number(sur.pickupFee ?? 100) : 0;
-      const nightChecked = isNightTime24h();
-      const nightFee = nightChecked ? Number(sur.nightFee ?? 150) : 0;
-
-      const earlyLateEligible = pickupFee > 0 && nightFee > 0 && disc.earlyLateEnabled !== false && Number(disc.earlyLateAmount || 0) > 0;
-      const earlyLateName = disc.earlyLateName || "早出晚歸也是很累的";
-      const earlyLateDiscount = earlyLateEligible ? Number(disc.earlyLateAmount || 0) : 0;
-
-      const totalSeats = state.infantSeats + state.boosterSeats;
-      const paidSeats = Math.max(0, totalSeats - 1);
-      const seatFee = paidSeats * Number(sur.extraSeatFee ?? 200);
-
-      const sameStopCount = Number(state.sameStops || 0);
-      const crossStopCount = Number(state.crossStops || 0);
-      const totalStops = sameStopCount + crossStopCount;
-      const sameStopFee = sameStopCount * Number(sur.sameStopFee ?? 150);
-      const crossStopFee = crossStopCount * Number(sur.crossStopFee ?? 300);
-      const stopFee = sameStopFee + crossStopFee;
-      const placardFee = placardCheck.checked ? Number(sur.placardFee ?? 200) : 0;
-
-      const selectedDate = rideDateInput ? rideDateInput.value : "";
-      const cnyActive = isCny2027Period(selectedDate);
-      const cnyFee = cnyActive ? (carType === "五人座" ? CNY_2027_FEE_5 : CNY_2027_FEE_9) : 0;
-
-      const subtotalBeforePromos = baseFare + pickupFee + nightFee - earlyLateDiscount + seatFee + stopFee + placardFee + cnyFee;
-
-      const sponsorThreshold = Number(disc.sponsorThreshold ?? 2000);
-      const sponsorEligible = disc.sponsorEnabled !== false && Number(disc.sponsorAmount || 0) > 0 && subtotalBeforePromos >= sponsorThreshold;
-      const sponsorName = disc.sponsorName || "感謝乾爹支持遊俠活下去";
-      const sponsorDiscount = sponsorEligible ? Number(disc.sponsorAmount || 0) : 0;
-
-      const customPromoThreshold = Number(disc.customPromoThreshold ?? 0);
-      const customPromoEligible = Boolean(disc.customPromoEnabled) && Number(disc.customPromoAmount || 0) > 0 && subtotalBeforePromos >= customPromoThreshold;
-      const customPromoName = disc.customPromoName || "限時預約加碼優惠";
-      const customPromoDiscount = customPromoEligible ? Number(disc.customPromoAmount || 0) : 0;
-
-      const total = Math.max(0, subtotalBeforePromos - sponsorDiscount - customPromoDiscount);
-
-      return {
-        city,
-        district: row.district,
-        airportCode,
-        airportText,
-        serviceType,
-        carType,
-        price5,
-        price9,
-        baseFare,
-        pickupFee,
-        earlyLateName,
-        earlyLateDiscount,
-        sponsorName,
-        sponsorThreshold,
-        sponsorDiscount,
-        customPromoName,
-        customPromoThreshold,
-        customPromoDiscount,
-        infantSeats: state.infantSeats,
-        boosterSeats: state.boosterSeats,
-        totalSeats,
-        seatFee,
-        sameStopCount,
-        crossStopCount,
-        totalStops,
-        sameStopFee,
-        crossStopFee,
-        stopFee,
-        placardChecked: placardCheck.checked,
-        placardText: document.getElementById("placardTextInput").value.trim(),
-        placardFee,
-        nightChecked,
-        nightFee,
-        cnyActive,
-        cnyFee,
-        total
-      };
-    }
-
-    function buildAddonSummary(q) {
-      const parts = [];
-      if (q.pickupFee > 0 && q.nightFee > 0) {
-        const discountNote = q.earlyLateDiscount > 0 ? `，${q.earlyLateName}優惠 -$${q.earlyLateDiscount}` : "";
-        parts.push(`接機夜間加價 (接機+$${q.pickupFee}、夜間+$${q.nightFee}，合計 +$${q.pickupFee + q.nightFee}${discountNote})`);
-      } else {
-        if (q.pickupFee > 0) parts.push(`接機加價 (+$${q.pickupFee})`);
-        if (q.nightChecked) parts.push(`夜間加價 (+$${q.nightFee})`);
-      }
-      if (q.cnyActive) {
-        parts.push(`2027春節加價 (${q.carType} +$${q.cnyFee})`);
-      }
-      if (q.infantSeats > 0) parts.push(`嬰幼座椅 ${q.infantSeats} 張`);
-      if (q.boosterSeats > 0) parts.push(`增高墊 ${q.boosterSeats} 張`);
-      if (q.totalSeats > 0) {
-        parts.push(q.seatFee === 0 ? "(首張免費)" : `(座椅加購 +$${q.seatFee})`);
-      }
-      const stopAddrs = [
-        document.getElementById("extraStopAddressInput1")?.value.trim() || "",
-        document.getElementById("extraStopAddressInput2")?.value.trim() || ""
-      ].filter(Boolean);
-      if (q.sameStopCount > 0) {
-        parts.push(`同區增停 ${q.sameStopCount} 點 (+$${q.sameStopFee})`);
-      }
-      if (q.crossStopCount > 0) {
-        parts.push(`跨區增停 ${q.crossStopCount} 點 (+$${q.crossStopFee})`);
-      }
-      if (stopAddrs.length > 0) {
-        parts.push(`增停地址：${stopAddrs.join("／")}`);
-      }
-      if (q.placardChecked) {
-        parts.push(`舉牌接機 (+$${q.placardFee})${q.placardText ? "[" + q.placardText + "]" : ""}`);
-      }
-      if (q.sponsorDiscount > 0) {
-        parts.push(`${q.sponsorName} (-$${q.sponsorDiscount})`);
-      }
-      if (q.customPromoDiscount > 0) {
-        parts.push(`${q.customPromoName} (-$${q.customPromoDiscount})`);
-      }
-      return parts.join("、") || "無額外加購";
-    }
-
-    function updateQuoteUI() {
-      const q = calculateQuote();
-      const sur = appConfig.surcharges || DEFAULT_CONFIG.surcharges;
-      const disc = appConfig.discounts || DEFAULT_CONFIG.discounts;
-
-      document.getElementById("car5BadgePrice").textContent = formatCurrency(q.price5);
-      document.getElementById("car9BadgePrice").textContent = formatCurrency(q.price9);
-      document.getElementById("hintExtraSeatFee").textContent = formatCurrency(sur.extraSeatFee ?? 200);
-      document.getElementById("labelSameStopFee").textContent = formatCurrency(sur.sameStopFee ?? 150);
-      document.getElementById("labelCrossStopFee").textContent = formatCurrency(sur.crossStopFee ?? 300);
-      document.getElementById("labelPlacardFee").textContent = formatCurrency(sur.placardFee ?? 200);
-      document.getElementById("labelNightFee").textContent = formatCurrency(sur.nightFee ?? 150);
-
-      document.getElementById("infantSeatCount").textContent = String(state.infantSeats);
-      document.getElementById("boosterSeatCount").textContent = String(state.boosterSeats);
-      document.getElementById("sameStopCount").textContent = String(state.sameStops);
-      document.getElementById("crossStopCount").textContent = String(state.crossStops);
-      document.getElementById("totalStopCountBadge").textContent = `${q.totalStops} / 2 點`;
-
-      const extraStopBox = document.getElementById("extraStopAddressBox");
-      const extraStop2Wrap = document.getElementById("extraStop2Wrap");
-      if (extraStopBox) extraStopBox.classList.toggle("hidden", q.totalStops === 0);
-      if (extraStop2Wrap) extraStop2Wrap.classList.toggle("hidden", q.totalStops < 2);
-
-      document.getElementById("placardTextBox").classList.toggle("hidden", !placardCheck.checked);
-
-      const nightBadge = document.getElementById("nightSurchargeStatusBadge");
-      if (nightBadge) {
-        if (q.nightChecked) {
-          nightBadge.className = "text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 shrink-0";
-          nightBadge.textContent = `已計夜間 +${formatCurrency(q.nightFee)}`;
-        } else {
-          nightBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0";
-          nightBadge.textContent = "非夜間時段";
-        }
-      }
-
-      const cnyBadge = document.getElementById("cnySurchargeStatusBadge");
-      if (cnyBadge) {
-        if (q.cnyActive) {
-          cnyBadge.className = "text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-600 text-white shrink-0";
-          cnyBadge.textContent = `春節加價 +${formatCurrency(q.cnyFee)}`;
-        } else {
-          cnyBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0";
-          cnyBadge.textContent = "非春節期間";
-        }
-      }
-
-      document.getElementById("summaryCarBadge").textContent = q.carType === "五人座" ? "舒適五人座" : "商務九人座";
-      document.getElementById("quoteTotalDisplay").textContent = formatCurrency(q.total);
-      document.getElementById("summaryRouteText").textContent = `${q.city} ${q.district} ${q.serviceType === "送機" ? "→" : "←"} ${q.airportText}（${q.serviceType}）`;
-
-      const rows = [
-        `<div class="flex justify-between"><span>基本車資（${q.city} ${q.district}・${q.carType}）</span><span class="font-bold">${formatCurrency(q.baseFare)}</span></div>`
-      ];
-      if (q.pickupFee > 0) {
-        rows.push(`<div class="flex justify-between"><span>接機服務費（含航班追蹤與等候）</span><span class="font-bold text-amber-700">+${formatCurrency(q.pickupFee)}</span></div>`);
-      }
-      if (q.nightFee > 0) {
-        rows.push(`<div class="flex justify-between"><span>夜間時段加價（23:00–06:00）</span><span class="font-bold text-amber-700">+${formatCurrency(q.nightFee)}</span></div>`);
-      }
-      if (q.pickupFee > 0 && q.nightFee > 0) {
-        rows.push(`<div class="flex justify-between text-xs text-amber-800 bg-amber-100/70 rounded-lg px-2 py-1"><span>└ 接機＋夜間加價合計</span><span class="font-extrabold">+${formatCurrency(q.pickupFee + q.nightFee)}</span></div>`);
-        if (q.earlyLateDiscount > 0) {
-          rows.push(`<div class="flex justify-between text-xs text-emerald-800 bg-emerald-100/80 rounded-lg px-2 py-1"><span>└ ${q.earlyLateName}（接機＋夜間專屬優惠）</span><span class="font-extrabold">-${formatCurrency(q.earlyLateDiscount)}</span></div>`);
-        }
-      }
-      if (q.cnyFee > 0) {
-        rows.push(`<div class="flex justify-between text-rose-700 font-bold"><span>2027春節期間加價（02/02–02/12・${q.carType}）</span><span>+${formatCurrency(q.cnyFee)}</span></div>`);
-      }
-      if (q.totalSeats > 0) {
-        rows.push(`<div class="flex justify-between"><span>兒童座椅／增高墊（共 ${q.totalSeats} 張，首張免費）</span><span class="font-bold text-emerald-700">${q.seatFee === 0 ? "免費" : "+" + formatCurrency(q.seatFee)}</span></div>`);
-      }
-      if (q.sameStopCount > 0) {
-        rows.push(`<div class="flex justify-between"><span>同行政區增停點（${q.sameStopCount} 點）</span><span class="font-bold text-amber-700">+${formatCurrency(q.sameStopFee)}</span></div>`);
-      }
-      if (q.crossStopCount > 0) {
-        rows.push(`<div class="flex justify-between"><span>跨行政區增停點（${q.crossStopCount} 點）</span><span class="font-bold text-amber-700">+${formatCurrency(q.crossStopFee)}</span></div>`);
-      }
-      if (q.placardFee > 0) {
-        rows.push(`<div class="flex justify-between"><span>機場舉牌接機服務</span><span class="font-bold text-amber-700">+${formatCurrency(q.placardFee)}</span></div>`);
-      }
-      if (q.sponsorDiscount > 0) {
-        rows.push(`<div class="flex justify-between text-xs text-emerald-800 bg-emerald-100/80 rounded-lg px-2 py-1 font-bold"><span>${q.sponsorName}（單程滿 ${formatCurrency(q.sponsorThreshold)} 優惠）</span><span class="font-extrabold">-${formatCurrency(q.sponsorDiscount)}</span></div>`);
-      }
-      if (q.customPromoDiscount > 0) {
-        const threshLabel = q.customPromoThreshold > 0 ? `（滿 ${formatCurrency(q.customPromoThreshold)} 優惠）` : "（專屬優惠）";
-        rows.push(`<div class="flex justify-between text-xs text-emerald-800 bg-emerald-100/80 rounded-lg px-2 py-1 font-bold"><span>${q.customPromoName}${threshLabel}</span><span class="font-extrabold">-${formatCurrency(q.customPromoDiscount)}</span></div>`);
-      }
-      document.getElementById("quoteBreakdownList").innerHTML = rows.join("");
-    }
-
-    function buildBookingSummaryText(orderNo = "") {
-      const q = calculateQuote();
-      const rideDate = rideDateInput.value || "未填寫";
-      const rideTime = rideTimeInput.value || "08:00";
-      const name = document.getElementById("passengerNameInput").value.trim() || "未填寫";
-      const phone = document.getElementById("passengerPhoneInput").value.trim() || "未填寫";
-      const idPrefix = document.getElementById("身分證前4碼").value.trim().toUpperCase() || "未填寫";
-      const flightNo = document.getElementById("flightNoInput").value.trim() || "無";
-      const pax = document.getElementById("paxCountInput").value || "4";
-      const luggage = document.getElementById("luggageInput").value.trim() || "未填寫";
-      const address = document.getElementById("addressInput").value.trim() || "未填寫";
-      const notes = document.getElementById("notesInput").value.trim() || "無";
-
-      const lines = [
-        `【遊俠親子機場接送 Youxia｜線上預約明細】`,
-        orderNo ? `・預約單號：#${orderNo}` : "",
-        `・服務類型：${q.serviceType}（${q.airportText}）`,
-        `・接送區域：${q.city} ${q.district}`,
-        `・預約車型：${q.carType}`,
-        `・用車時間：${rideDate} ${rideTime}`,
-        `・航班編號：${flightNo}`,
-        `・聯絡人：${name}（${phone}／身分證前4碼：${idPrefix}）`,
-        `・人數／行李：${pax} 人｜${luggage}`,
-        `・接送地址：${address}`,
-        `・明細項目：${buildAddonSummary(q)}`,
-        `・備註需求：${notes}`,
-        `・預估單趟總車資：${formatCurrency(q.total)}`
-      ].filter(Boolean);
-      return lines.join("\n");
-    }
-
-    function copyTextToClipboard(text) {
+    function copyTextFallback(text) {
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.style.position = "fixed";
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      let ok = false;
       try {
-        ok = document.execCommand("copy");
-      } catch (_) {}
+        document.execCommand("copy");
+        showToast("已複製完整預約明細！", "success");
+      } catch (_) {
+        showToast("複製失敗，請長按文字複製", "error");
+      }
       document.body.removeChild(ta);
-      return ok;
+    }
+
+    function updateSyncBadge(text, online) {
+      const badge = document.getElementById("cloudSyncBadge");
+      if (!badge) return;
+      if (online) {
+        badge.className = "inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>${text}</span>`;
+      } else {
+        badge.className = "inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold border border-slate-200";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>${text}</span>`;
+      }
+    }
+
+    function populateDistricts(preferred = "") {
+      const city = document.getElementById("citySelect").value;
+      const distSel = document.getElementById("districtSelect");
+      const list = appConfig.rates[city] || [];
+      distSel.innerHTML = list.map((r) => `<option value="${r.area}">${r.area}</option>`).join("");
+      if (preferred && list.some((r) => r.area === preferred)) distSel.value = preferred;
+      else if (city === "新竹縣市" && list.some((r) => r.area === "竹北市")) distSel.value = "竹北市";
+    }
+
+    function initTimeSelects() {
+      const dateInp = document.getElementById("rideDate");
+      if (dateInp && !dateInp.value) dateInp.value = todayISO();
+      const hSel = document.getElementById("rideHour");
+      const mSel = document.getElementById("rideMinute");
+      if (hSel) {
+        for (let h = 0; h < 24; h++) {
+          const v = String(h).padStart(2, "0");
+          const opt = document.createElement("option");
+          opt.value = v;
+          opt.textContent = `${v} 時`;
+          if (v === "08") opt.selected = true;
+          hSel.appendChild(opt);
+        }
+      }
+      if (mSel) {
+        ["00", "10", "15", "20", "30", "40", "45", "50"].forEach((m) => {
+          const opt = document.createElement("option");
+          opt.value = m;
+          opt.textContent = `${m} 分`;
+          mSel.appendChild(opt);
+        });
+      }
+    }
+
+    function calculateQuote() {
+      const city = document.getElementById("citySelect")?.value || "新竹縣市";
+      const area = document.getElementById("districtSelect")?.value || "竹北市";
+      const [airportCode, airportName] = (document.getElementById("airportSelect")?.value || "TPE|桃園機場第一航廈").split("|");
+      const rideDate = document.getElementById("rideDate")?.value || todayISO();
+      const rideHour = Number(document.getElementById("rideHour")?.value || 8);
+      const rideMin = document.getElementById("rideMinute")?.value || "00";
+
+      const list = appConfig.rates[city] || [];
+      const row = list.find((r) => r.area === area) || list[0] || { tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 };
+
+      const base5 = airportCode === "TSA" ? Number(row.tsa5 || 0) : Number(row.tpe5 || 0);
+      const base9 = airportCode === "TSA" ? Number(row.tsa9 || 0) : Number(row.tpe9 || 0);
+      const basePrice = state.carModel === "九人座" ? base9 : base5;
+
+      const sur = appConfig.surcharges || DEFAULT_CONFIG.surcharges;
+      const disc = appConfig.discounts || DEFAULT_CONFIG.discounts;
+
+      const isPickup = state.serviceType === "接機";
+      const isNight = rideHour >= 23 || rideHour < 6;
+      const isCny = isCny2027Period(rideDate);
+
+      let total = basePrice;
+      const lines = [`基本車資 ${fmtMoney(basePrice)}`];
+
+      if (isPickup && sur.pickupFee) {
+        total += sur.pickupFee;
+        lines.push(`接機 +${sur.pickupFee}`);
+      }
+      if (isNight && sur.nightFee) {
+        total += sur.nightFee;
+        lines.push(`夜間 +${sur.nightFee}`);
+      }
+      if (isCny) {
+        const cnyFee = state.carModel === "九人座" ? 600 : 400;
+        total += cnyFee;
+        lines.push(`2027春節 +${cnyFee}`);
+      }
+
+      const totalSeats = state.infantSeats + state.boosterSeats;
+      const chargedSeats = Math.max(0, totalSeats - 1);
+      if (chargedSeats > 0) {
+        const seatFee = chargedSeats * (sur.extraSeatFee || 200);
+        total += seatFee;
+        lines.push(`第2張起座椅 +${seatFee}`);
+      }
+      if (state.sameStops > 0) {
+        const fee = state.sameStops * (sur.sameStopFee || 150);
+        total += fee;
+        lines.push(`同區增停 +${fee}`);
+      }
+      if (state.crossStops > 0) {
+        const fee = state.crossStops * (sur.crossStopFee || 300);
+        total += fee;
+        lines.push(`跨區增停 +${fee}`);
+      }
+      if (state.placard && sur.placardFee) {
+        total += sur.placardFee;
+        lines.push(`舉牌接機 +${sur.placardFee}`);
+      }
+
+      if (disc.earlyLateEnabled && isPickup && isNight && disc.earlyLateAmount > 0) {
+        total -= disc.earlyLateAmount;
+        lines.push(`${disc.earlyLateName} -${disc.earlyLateAmount}`);
+      }
+      if (disc.sponsorEnabled && total >= (disc.sponsorThreshold || 2000) && disc.sponsorAmount > 0) {
+        total -= disc.sponsorAmount;
+        lines.push(`${disc.sponsorName} -${disc.sponsorAmount}`);
+      }
+      if (disc.customPromoEnabled && total >= (disc.customPromoThreshold || 0) && disc.customPromoAmount > 0) {
+        total -= disc.customPromoAmount;
+        lines.push(`${disc.customPromoName} -${disc.customPromoAmount}`);
+      }
+
+      total = Math.max(0, total);
+      return { city, area, airportName, rideDate, rideTime: `${String(rideHour).padStart(2, "0")}:${rideMin}`, base5, base9, total, lines };
+    }
+
+    function updateQuoteUI() {
+      const q = calculateQuote();
+      const setElText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setElText("cardPrice5", fmtMoney(q.base5));
+      setElText("cardPrice9", fmtMoney(q.base9));
+      setElText("quoteTotalPrice", fmtMoney(q.total));
+      setElText("stickyMobilePrice", fmtMoney(q.total));
+      setElText("quoteBreakdownLine", q.lines.join("・"));
+
+      const sub = document.getElementById("bookingDynamicSubtitle");
+      if (sub) {
+        const routeText = state.serviceType === "接機" ? `${q.airportName} → ${q.area}` : `${q.area} → ${q.airportName}`;
+        sub.textContent = `${routeText}・首張安全座椅免費`;
+      }
+
+      setElText("infantCount", state.infantSeats);
+      setElText("boosterCount", state.boosterSeats);
+      setElText("sameStopCount", state.sameStops);
+      setElText("crossStopCount", state.crossStops);
+      setElText("totalStopsBadge", `${state.sameStops + state.crossStops} / 2 點`);
+      const sur = appConfig.surcharges || DEFAULT_CONFIG.surcharges;
+      setElText("sameStopFeeHint", `+NT$ ${sur.sameStopFee ?? 150}／點`);
+      setElText("crossStopFeeHint", `+NT$ ${sur.crossStopFee ?? 300}／點`);
+    }
+
+    function buildOrderCopyText(order) {
+      const isPickup = order.serviceType === "接機";
+      const fromPlace = isPickup ? order.airportName : order.address;
+      const toPlace = isPickup ? order.address : order.airportName;
+      const seatText = (order.infantSeats + order.boosterSeats) > 0
+        ? `是（安全座椅 ${order.infantSeats} 張／增高墊 ${order.boosterSeats} 張）`
+        : "否";
+      return [
+        `「遊俠親子機場接送-預約單」`,
+        `單號：#${order.orderNo}`,
+        `◎${order.serviceType}-（${order.carModel}）`,
+        order.flightNo ? `※航班編號：${order.flightNo}` : `※航班編號：未填`,
+        `1.日期：${order.rideDate}`,
+        `2.時間：${order.rideTime}${isPickup ? "（班機落地台灣時間）" : ""}`,
+        `3.出發地點：${fromPlace}`,
+        `4.目的地：${toPlace}`,
+        `5.人數：${order.passengers || "未填"}`,
+        `6.是否需兒童安全座椅或增高墊：${seatText}`,
+        `7.行李件數：${order.luggage || "未填"}`,
+        `8.聯絡人姓名與電話：${order.customerName}/${order.customerPhone}`,
+        order.idPrefix ? `9.身分證字號前四碼：${order.idPrefix}` : "",
+        order.notes ? `備註：${order.notes}` : "",
+        `${order.serviceType}單程 ${order.totalAmount} 元（含過路費油資）`
+      ].filter(Boolean).join("\n");
     }
 
     async function executeOrderSubmission() {
-      const agreeCheck = document.getElementById("bookingAgreeCheckbox");
-      if (!agreeCheck || !agreeCheck.checked) {
-        showToast("請先勾選同意「遊俠接送｜服務須知」再送出預約單", "error");
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const address = document.getElementById("pickupAddress").value.trim();
+      const passengers = document.getElementById("passengerCount")?.value.trim() || "";
+      const luggage = document.getElementById("luggageInfo")?.value.trim() || "";
+      if (!name || !phone || !address) {
+        showToast("請填寫聯絡人姓名、電話與地址", "error");
+        document.getElementById(!name ? "customerName" : (!phone ? "customerPhone" : "pickupAddress")).focus();
         return;
       }
-
-      const name = document.getElementById("passengerNameInput").value.trim();
-      const phone = document.getElementById("passengerPhoneInput").value.trim();
-      const rideDate = rideDateInput.value;
-      const rideTime = rideTimeInput.value;
-      const address = document.getElementById("addressInput").value.trim();
-
-      if (!name || !phone || !rideDate || !rideTime || !address) {
-        showToast("請完整填寫：用車日期、上車時間、聯絡人姓名、聯絡電話與詳細地址", "error");
+      if (!document.getElementById("agreeTermsCheck").checked) {
+        showToast("請先勾選同意服務須知", "error");
         return;
       }
 
       const q = calculateQuote();
       const orderNo = "YX" + Date.now().toString().slice(-6);
-      const idPrefix = document.getElementById("身分證前4碼").value.trim().toUpperCase();
-      const flightNo = document.getElementById("flightNoInput").value.trim();
-      const paxCount = Number(document.getElementById("paxCountInput").value || 1);
-      const luggage = document.getElementById("luggageInput").value.trim();
-      const notes = document.getElementById("notesInput").value.trim();
+      const addonsParts = [];
+      if (state.infantSeats > 0) addonsParts.push(`安全座椅${state.infantSeats}張`);
+      if (state.boosterSeats > 0) addonsParts.push(`增高墊${state.boosterSeats}張`);
+      if (state.sameStops > 0) addonsParts.push(`同區增停${state.sameStops}點`);
+      if (state.crossStops > 0) addonsParts.push(`跨區增停${state.crossStops}點`);
+      if (state.placard) addonsParts.push("舉牌接機");
 
-      const orderPayload = {
+      const newOrder = {
         orderNo,
-        serviceType: q.serviceType,
-        airportName: q.airportText,
-        district: `${q.city} ${q.district}`,
-        carModel: q.carType,
-        rideDate,
-        rideTime,
+        serviceType: state.serviceType,
+        airportName: q.airportName,
+        district: `${q.city} ${q.area}`,
+        carModel: state.carModel,
+        rideDate: q.rideDate,
+        rideTime: q.rideTime,
         customerName: name,
         customerPhone: phone,
-        idPrefix,
-        flightNo,
-        paxCount,
-        luggage,
+        idPrefix: "",
         address,
-        addonsSummary: buildAddonSummary(q),
-        notes,
+        flightNo: document.getElementById("flightNo").value.trim().toUpperCase(),
+        passengers,
+        luggage,
+        infantSeats: state.infantSeats,
+        boosterSeats: state.boosterSeats,
+        addonsSummary: addonsParts.join("、") || "無加購",
+        notes: document.getElementById("orderNotes").value.trim(),
         totalAmount: q.total,
         paymentMethod: "待確認",
         status: "待確認",
-        source: "線上預約前台",
+        source: "客戶線上預約",
         createdAt: Date.now()
       };
 
-      ordersList.unshift({ id: orderNo, ...orderPayload });
-      saveLocalOrders();
+      lastCreatedOrderText = buildOrderCopyText(newOrder);
+      document.getElementById("successOrderNo").textContent = orderNo;
+      document.getElementById("successOrderPreview").textContent = lastCreatedOrderText;
+      document.getElementById("bookingSuccessCard").classList.remove("hidden");
+      document.getElementById("bookingForm").classList.add("hidden");
+      document.getElementById("bookingSection").scrollIntoView({ behavior: "smooth", block: "start" });
 
-      lastSubmittedOrderText = buildBookingSummaryText(orderNo);
-      const successCard = document.getElementById("bookingSuccessCard");
-      const successInfo = document.getElementById("bookingSuccessInfo");
-      if (successInfo) {
-        successInfo.innerHTML = `
-          <div><strong>預約單號：</strong>#${escapeHtml(orderNo)}</div>
-          <div><strong>行程路線：</strong>${escapeHtml(q.city)} ${escapeHtml(q.district)} ↔ ${escapeHtml(q.airportText)}（${escapeHtml(q.serviceType)}）</div>
-          <div><strong>用車時間：</strong>${escapeHtml(rideDate)} ${escapeHtml(rideTime)}｜${escapeHtml(q.carType)}</div>
-          <div><strong>預估總車資：</strong><span class="font-black text-emerald-700">${formatCurrency(q.total)}</span></div>
-        `;
-      }
-      if (successCard) {
-        successCard.classList.remove("hidden");
-        successCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      try {
+        const local = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]");
+        local.unshift({ id: orderNo, ...newOrder });
+        localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(local));
+      } catch (_) {}
 
-      if (cloudReady && currentUser && db && fsOps) {
+      if (cloudReady && db && fsOps) {
         try {
           const docRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderNo);
-          await fsOps.setDoc(docRef, orderPayload);
-          showToast(`線上預約單 #${orderNo} 已成功送出並同步至雲端！`, "success");
+          await fsOps.setDoc(docRef, newOrder);
+          showToast("預約單已成功送出並同步至雲端！", "success");
         } catch (err) {
-          console.error("寫入雲端訂單失敗:", err);
-          showToast(`預約單 #${orderNo} 已建立（本機暫存）`, "info");
+          console.warn(err);
+          showToast("已建立預約單，請點擊按鈕通知官方 LINE", "info");
         }
       } else {
-        showToast(`線上預約單 #${orderNo} 已送出！`, "success");
-      }
-    }
-
-    function applyBrandLogo(dataUrl) {
-      const img = document.getElementById("headerLogoImg");
-      const svg = document.getElementById("headerLogoSvg");
-      if (!img || !svg) return;
-      if (dataUrl) {
-        img.src = dataUrl;
-        img.classList.remove("hidden");
-        svg.classList.add("hidden");
-      } else {
-        img.removeAttribute("src");
-        img.classList.add("hidden");
-        svg.classList.remove("hidden");
-      }
-    }
-
-    async function forcePullCloudConfig(notify = false) {
-      if (!cloudReady || !currentUser || !db || !fsOps) return;
-      try {
-        const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
-        const snap = await fsOps.getDoc(configRef);
-        if (snap.exists() && snap.data()?.payload) {
-          appConfig = normalizeConfig(JSON.parse(snap.data().payload));
-          saveLocalConfig();
-          populateCityAndDistricts(true);
-          updateQuoteUI();
-        }
-        if (notify) showToast("已同步最新雲端車資與優惠設定", "success");
-      } catch (err) {
-        console.warn("拉取雲端設定失敗:", err);
+        showToast("已建立預約單，請點擊按鈕通知官方 LINE", "success");
       }
     }
 
     async function initFirebase() {
       const cachedLogo = localStorage.getItem(LOCAL_LOGO_KEY);
-      if (cachedLogo) applyBrandLogo(cachedLogo);
-
+      if (cachedLogo) {
+        const img = document.getElementById("siteLogoImg");
+        const fb = document.getElementById("siteLogoFallback");
+        if (img && fb) { img.src = cachedLogo; img.classList.remove("hidden"); fb.classList.add("hidden"); }
+      }
       try {
         const [{ initializeApp, getApps }, { getAuth, signInAnonymously }, fsMod] = await Promise.all([
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
@@ -1317,150 +890,137 @@
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
         ]);
         fsOps = fsMod;
-        const existing = getApps();
-        const fbApp = existing.length ? existing[0] : initializeApp(EMBEDDED_SITE_FIREBASE_CONFIG);
-        auth = getAuth(fbApp);
-        db = fsMod.getFirestore(fbApp);
-
-        const cred = await signInAnonymously(auth);
-        currentUser = cred.user;
+        const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_SITE_FIREBASE_CONFIG);
+        const auth = getAuth(app);
+        db = fsMod.getFirestore(app);
+        await signInAnonymously(auth);
         cloudReady = true;
-        updateSyncBadge("雲端即時保持連線", true);
+        updateSyncBadge("已連線", true);
 
-        const configRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
-        const unsubCfg = fsOps.onSnapshot(configRef, (snap) => {
+        const cfgRef = fsMod.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
+        fsMod.onSnapshot(cfgRef, (snap) => {
           if (snap.exists() && snap.data()?.payload) {
             try {
+              const prevArea = document.getElementById("districtSelect").value;
               appConfig = normalizeConfig(JSON.parse(snap.data().payload));
-              saveLocalConfig();
-              populateCityAndDistricts(true);
+              localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(appConfig));
+              populateDistricts(prevArea);
               updateQuoteUI();
             } catch (_) {}
           }
         });
-        activeUnsubscribers.push(unsubCfg);
 
-        const brandRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
-        const unsubBrand = fsOps.onSnapshot(brandRef, (snap) => {
+        const brandRef = fsMod.doc(db, "artifacts", appId, "public", "data", "settings", "brand_logo");
+        fsMod.onSnapshot(brandRef, (snap) => {
           const dataUrl = snap.exists() ? (snap.data().dataUrl || "") : "";
-          if (dataUrl) localStorage.setItem(LOCAL_LOGO_KEY, dataUrl);
-          else localStorage.removeItem(LOCAL_LOGO_KEY);
-          applyBrandLogo(dataUrl);
+          const img = document.getElementById("siteLogoImg");
+          const fb = document.getElementById("siteLogoFallback");
+          if (dataUrl && img && fb) {
+            localStorage.setItem(LOCAL_LOGO_KEY, dataUrl);
+            img.src = dataUrl;
+            img.classList.remove("hidden");
+            fb.classList.add("hidden");
+          } else if (img && fb) {
+            localStorage.removeItem(LOCAL_LOGO_KEY);
+            img.classList.add("hidden");
+            fb.classList.remove("hidden");
+          }
         });
-        activeUnsubscribers.push(unsubBrand);
       } catch (err) {
-        console.warn("Firebase 初始化降級至本機模式:", err);
+        console.warn("Firebase 連線異常，使用本機模式:", err);
         cloudReady = false;
-        updateSyncBadge("本機快取模式", false);
+        updateSyncBadge("本機模式", false);
       }
     }
 
-    // 綁定互動事件
-    document.getElementById("cloudSyncBadge").addEventListener("click", () => forcePullCloudConfig(true));
-
-    document.getElementById("applyCnyDemoDateBtn").addEventListener("click", () => {
-      rideDateInput.value = "2027-02-05";
-      updateQuoteUI();
-      document.getElementById("clientBookingForm").scrollIntoView({ behavior: "smooth", block: "start" });
-      showToast("已為您帶入 2027 春節檔期（2027/02/05），系統已自動計算春節加價", "info");
-    });
-
-    citySelect.addEventListener("change", () => {
-      populateDistricts(citySelect.value);
+    document.getElementById("btnServiceDropoff")?.addEventListener("click", () => {
+      state.serviceType = "送機";
+      document.getElementById("btnServiceDropoff").className = "py-2.5 px-3 rounded-xl font-black text-sm bg-slate-900 text-white shadow-xs transition";
+      document.getElementById("btnServicePickup").className = "py-2.5 px-3 rounded-xl font-black text-sm text-slate-600 hover:bg-white/60 transition";
+      const addrLabel = document.getElementById("addressLabel");
+      if (addrLabel) addrLabel.textContent = "上車地址 *";
+      document.getElementById("flightNoWrap")?.classList.add("hidden");
       updateQuoteUI();
     });
 
-    [serviceTypeSelect, airportSelect, districtSelect, placardCheck, rideDateInput].forEach((el) => {
-      el.addEventListener("change", updateQuoteUI);
-    });
-
-    document.querySelectorAll('input[name="carType"]').forEach((radio) => {
-      radio.addEventListener("change", updateQuoteUI);
-    });
-
-    document.getElementById("infantMinusBtn").addEventListener("click", () => {
-      state.infantSeats = Math.max(0, state.infantSeats - 1);
-      updateQuoteUI();
-    });
-    document.getElementById("infantPlusBtn").addEventListener("click", () => {
-      state.infantSeats = Math.min(4, state.infantSeats + 1);
-      updateQuoteUI();
-    });
-    document.getElementById("boosterMinusBtn").addEventListener("click", () => {
-      state.boosterSeats = Math.max(0, state.boosterSeats - 1);
-      updateQuoteUI();
-    });
-    document.getElementById("boosterPlusBtn").addEventListener("click", () => {
-      state.boosterSeats = Math.min(4, state.boosterSeats + 1);
+    document.getElementById("btnServicePickup")?.addEventListener("click", () => {
+      state.serviceType = "接機";
+      document.getElementById("btnServicePickup").className = "py-2.5 px-3 rounded-xl font-black text-sm bg-slate-900 text-white shadow-xs transition";
+      document.getElementById("btnServiceDropoff").className = "py-2.5 px-3 rounded-xl font-black text-sm text-slate-600 hover:bg-white/60 transition";
+      const addrLabel = document.getElementById("addressLabel");
+      if (addrLabel) addrLabel.textContent = "下車地址 *";
+      document.getElementById("flightNoWrap")?.classList.remove("hidden");
       updateQuoteUI();
     });
 
-    document.getElementById("sameStopMinusBtn").addEventListener("click", () => {
-      state.sameStops = Math.max(0, state.sameStops - 1);
+    document.getElementById("btnCar5")?.addEventListener("click", () => {
+      state.carModel = "五人座";
+      document.getElementById("btnCar5").className = "rounded-2xl border-2 border-amber-500 bg-amber-50/70 p-3.5 text-center transition";
+      document.getElementById("btnCar9").className = "rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-center transition";
       updateQuoteUI();
     });
-    document.getElementById("sameStopPlusBtn").addEventListener("click", () => {
-      if (state.sameStops + state.crossStops >= 2) {
-        showToast("沿途增停點合計最多 2 點", "info");
-        return;
-      }
+
+    document.getElementById("btnCar9").addEventListener("click", () => {
+      state.carModel = "九人座";
+      document.getElementById("btnCar9").className = "rounded-2xl border-2 border-amber-500 bg-amber-50/70 p-3.5 text-center transition";
+      document.getElementById("btnCar5").className = "rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-center transition";
+      updateQuoteUI();
+    });
+
+    document.getElementById("citySelect")?.addEventListener("change", () => { populateDistricts(); updateQuoteUI(); });
+    ["districtSelect", "airportSelect", "rideDate", "rideHour", "rideMinute"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("change", updateQuoteUI);
+    });
+
+    document.getElementById("toggleAddonsBtn")?.addEventListener("click", () => {
+      const panel = document.getElementById("addonsPanel");
+      const arrow = document.getElementById("toggleAddonsArrow");
+      if (!panel || !arrow) return;
+      const hidden = panel.classList.toggle("hidden");
+      arrow.textContent = hidden ? "展開 ▾" : "收合 ▴";
+    });
+
+    document.getElementById("infantMinus")?.addEventListener("click", () => { state.infantSeats = Math.max(0, state.infantSeats - 1); updateQuoteUI(); });
+    document.getElementById("infantPlus")?.addEventListener("click", () => { state.infantSeats = Math.min(4, state.infantSeats + 1); updateQuoteUI(); });
+    document.getElementById("boosterMinus")?.addEventListener("click", () => { state.boosterSeats = Math.max(0, state.boosterSeats - 1); updateQuoteUI(); });
+    document.getElementById("boosterPlus")?.addEventListener("click", () => { state.boosterSeats = Math.min(4, state.boosterSeats + 1); updateQuoteUI(); });
+    document.getElementById("sameStopMinus")?.addEventListener("click", () => { state.sameStops = Math.max(0, state.sameStops - 1); updateQuoteUI(); });
+    document.getElementById("sameStopPlus")?.addEventListener("click", () => {
+      if (state.sameStops + state.crossStops >= 2) { showToast("沿途增停點合計最多 2 點", "info"); return; }
       state.sameStops += 1;
       updateQuoteUI();
     });
-    document.getElementById("crossStopMinusBtn").addEventListener("click", () => {
-      state.crossStops = Math.max(0, state.crossStops - 1);
-      updateQuoteUI();
-    });
-    document.getElementById("crossStopPlusBtn").addEventListener("click", () => {
-      if (state.sameStops + state.crossStops >= 2) {
-        showToast("沿途增停點合計最多 2 點", "info");
-        return;
-      }
+    document.getElementById("crossStopMinus")?.addEventListener("click", () => { state.crossStops = Math.max(0, state.crossStops - 1); updateQuoteUI(); });
+    document.getElementById("crossStopPlus")?.addEventListener("click", () => {
+      if (state.sameStops + state.crossStops >= 2) { showToast("沿途增停點合計最多 2 點", "info"); return; }
       state.crossStops += 1;
       updateQuoteUI();
     });
+    document.getElementById("placardCheck")?.addEventListener("change", (e) => { state.placard = e.target.checked; updateQuoteUI(); });
 
-    // 服務須知 Modal 控制
-    const serviceTermsModal = document.getElementById("serviceTermsModal");
-    const modalTermsAgreeCheck = document.getElementById("modalTermsAgreeCheck");
-    const confirmServiceTermsSubmitBtn = document.getElementById("confirmServiceTermsSubmitBtn");
-
-    document.getElementById("openServiceTermsLinkBtn").addEventListener("click", () => {
-      modalTermsAgreeCheck.checked = document.getElementById("bookingAgreeCheckbox").checked;
-      confirmServiceTermsSubmitBtn.disabled = !modalTermsAgreeCheck.checked;
-      serviceTermsModal.classList.remove("hidden");
+    document.getElementById("openTermsBtn")?.addEventListener("click", () => document.getElementById("termsModal")?.classList.remove("hidden"));
+    document.getElementById("closeTermsBtn")?.addEventListener("click", () => document.getElementById("termsModal")?.classList.add("hidden"));
+    document.getElementById("agreeTermsBtn")?.addEventListener("click", () => {
+      const chk = document.getElementById("agreeTermsCheck");
+      if (chk) chk.checked = true;
+      document.getElementById("termsModal")?.classList.add("hidden");
     });
 
-    modalTermsAgreeCheck.addEventListener("change", () => {
-      confirmServiceTermsSubmitBtn.disabled = !modalTermsAgreeCheck.checked;
+    document.getElementById("submitOrderBtn")?.addEventListener("click", executeOrderSubmission);
+    document.getElementById("stickyMobileSubmitBtn")?.addEventListener("click", executeOrderSubmission);
+
+    document.getElementById("copyAndNotifyLineBtn")?.addEventListener("click", () => {
+      if (lastCreatedOrderText) copyTextFallback(lastCreatedOrderText);
+      window.open(LINE_OA_URL, "_blank", "noopener,noreferrer");
     });
 
-    const closeTermsModal = () => serviceTermsModal.classList.add("hidden");
-    document.getElementById("closeServiceTermsBtn").addEventListener("click", closeTermsModal);
-    document.getElementById("cancelServiceTermsBtn").addEventListener("click", closeTermsModal);
-
-    confirmServiceTermsSubmitBtn.addEventListener("click", async () => {
-      document.getElementById("bookingAgreeCheckbox").checked = true;
-      closeTermsModal();
-      await executeOrderSubmission();
+    document.getElementById("newOrderResetBtn")?.addEventListener("click", () => {
+      document.getElementById("bookingSuccessCard")?.classList.add("hidden");
+      document.getElementById("bookingForm")?.classList.remove("hidden");
     });
 
-    document.getElementById("submitOrderBtn").addEventListener("click", executeOrderSubmission);
-
-    document.getElementById("copyQuoteBtn").addEventListener("click", () => {
-      const ok = copyTextToClipboard(buildBookingSummaryText());
-      showToast(ok ? "已複製行程與車資試算明細！" : "複製失敗，請手動選取文字", ok ? "success" : "error");
-    });
-
-    document.getElementById("copyAndNotifyLineBtn").addEventListener("click", () => {
-      const text = lastSubmittedOrderText || buildBookingSummaryText();
-      const ok = copyTextToClipboard(text);
-      showToast(ok ? "已複製預約明細，正在開啟官方 LINE 客服..." : "正在開啟官方 LINE 客服...", "success");
-      window.open("https://lin.ee/6LxJBnB", "_blank", "noopener,noreferrer");
-    });
-
-    initTimeSelectors();
-    populateCityAndDistricts(false);
+    initTimeSelects();
+    populateDistricts();
     updateQuoteUI();
     initFirebase();
   </script>
