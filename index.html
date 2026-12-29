@@ -12,8 +12,8 @@
     html { scroll-behavior: smooth; }
     body {
       font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+      background-color: #F4F7FB;
+      color: #0A2A4A;
     }
     .line-btn {
       background-color: #06C755;
@@ -28,29 +28,29 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-24 sm:pb-0">
+<body class="min-h-screen flex flex-col bg-[#F4F7FB] text-[#0A2A4A] pb-24 sm:pb-0">
 
   <!-- ==================== 頂部品牌導覽列（手機極簡單行） ==================== -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#0A2A4A]/10 shadow-xs">
     <div class="max-w-3xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <!-- 自訂 Logo（若後台未上傳則顯示預設 YX 標誌） -->
         <img id="siteLogoImg" alt="遊俠親子機場接送" class="h-9 w-auto rounded-lg object-contain hidden shrink-0" />
-        <div id="siteLogoFallback" class="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 font-black text-sm flex items-center justify-center shrink-0">
+        <div id="siteLogoFallback" class="w-9 h-9 rounded-xl bg-[#0A2A4A] text-[#FF6B35] font-black text-sm flex items-center justify-center shrink-0">
           YX
         </div>
         <div class="min-w-0">
-          <div class="text-sm sm:text-base font-black tracking-tight text-slate-900 leading-tight truncate">
+          <div class="text-sm sm:text-base font-black tracking-tight text-[#0A2A4A] leading-tight truncate">
             <span class="sm:hidden">遊俠接送</span>
             <span class="hidden sm:inline">遊俠親子機場接送 Youxia</span>
           </div>
-          <div class="hidden sm:block text-[11px] text-slate-500 font-semibold">桃竹苗專業車隊・合法租賃車・首張座椅免費</div>
+          <div class="hidden sm:block text-[11px] text-[#0A2A4A]/60 font-semibold">桃竹苗專業車隊・合法租賃車・首張座椅免費</div>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span id="cloudSyncBadge" class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold border border-slate-200">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>連線中</span>
+        <span id="cloudSyncBadge" class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-[#0A2A4A]/70 font-bold border border-slate-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#FF6B35]"></span><span>連線中</span>
         </span>
         <a href="https://lin.ee/6LxJBnB" target="_blank" rel="noopener noreferrer" class="line-btn inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-white font-extrabold text-xs sm:text-sm shadow-xs transition">
           <span>LINE 詢價</span>
@@ -62,129 +62,210 @@
   <!-- ==================== 全域通知 Toast ==================== -->
   <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
-  <!-- ==================== 服務須知 Modal ==================== -->
-  <div id="termsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-lg font-black text-slate-900">遊俠接送｜服務須知與安心保證</h3>
-        <button type="button" id="closeTermsBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
-      </div>
-      <div class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
-        <p><strong>1. 費用透明：</strong>車資已含過路費與油資，無隱藏加價。接機加收 NT$ 100、夜間時段（23:00–06:00）加收 NT$ 150。</p>
-        <p><strong>2. 兒童安全座椅：</strong>第 1 張安全座椅或增高墊免費提供，第 2 張起每張加收 NT$ 200（首乘客人可選擇「第二張免費」禮遇）。</p>
-        <p><strong>3. 準時保證與航班追蹤：</strong>約定時間未到，車資直接折 200 元；接機班機延誤我們主動追蹤，落地後免費等候 60 分鐘。</p>
-        <p><strong>4. 增停點說明：</strong>同行政區或順路增停點，首乘客人可享「免費增停一點」禮遇；跨行政區增停則另行計費。</p>
-        <p><strong>5. 2027 春節加價：</strong>2027/02/02–2027/02/12 期間，5 人座每趟加收 NT$ 400、9 人座每趟加收 NT$ 600，系統會自動帶入。</p>
-      </div>
-      <button type="button" id="agreeTermsBtn" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">
-        我已了解並同意
-      </button>
-    </div>
-  </div>
+  <!-- ==================== 主內容 ==================== -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3.5 py-4 sm:py-6 space-y-4 sm:space-y-5">
 
-  <!-- ==================== 主內容區（首頁心動版） ==================== -->
-  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 sm:py-7 space-y-5 sm:space-y-6">
-
-    <!-- 1. 主視覺（實拍照片背景＋核心價值） -->
-    <section class="relative overflow-hidden rounded-3xl shadow-md border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 text-white">
-      <!-- 實拍背景圖：上傳至 GitHub 後，將您的 9 人座＋安全座椅實拍命名為 hero.jpg 放在同資料夾即可自動顯示 -->
+    <!-- 1. 主視覺（白底清新品牌風：呼應新 Logo 深藍 #0A2A4A、活力橘 #FF6B35 與彩虹圓點） -->
+    <section class="relative overflow-hidden rounded-3xl shadow-sm border border-slate-200/90 bg-white">
       <img
         src="./hero.jpg"
         onerror="this.style.display='none'"
         alt="遊俠 9 人座車內兒童安全座椅實拍"
-        class="absolute inset-0 w-full h-full object-cover opacity-55"
+        class="absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none"
       />
-      <div class="relative z-10 w-full p-6 sm:p-10 bg-gradient-to-t from-slate-950/90 via-slate-900/60 to-slate-900/35">
-        <div class="space-y-2.5 max-w-2xl">
-          <div class="text-xs sm:text-sm font-extrabold text-amber-300 tracking-wide">
-            桃園・新竹・苗栗 親子機場接送
-          </div>
-          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
-            帶小孩出國，車子我們幫你準備好
-          </h1>
+      <div class="relative z-10 h-1.5 w-full bg-gradient-to-r from-[#FACC15] via-[#38BDF8] via-[#A855F7] to-[#FF6B35]"></div>
+
+      <div class="relative z-10 w-full px-6 py-7 sm:px-10 sm:py-9 text-center space-y-3">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FF6B35]/10 border border-[#FF6B35]/25 text-xs sm:text-sm font-extrabold tracking-wide" style="color:#FF6B35">
+          <span>桃園・新竹・苗栗 親子機場接送</span>
         </div>
 
-        <!-- 首乘禮遇三選一（整合於主視覺區內） -->
-        <div class="mt-6 pt-5 border-t border-white/15 space-y-3">
-          <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-            <h2 class="text-base sm:text-lg font-black text-amber-300">第一次訂車？首乘禮遇三選一</h2>
-          </div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight" style="color:#0A2A4A">
+          帶小孩出國，<br class="sm:hidden" />車子我們<span style="color:#FF6B35">幫你準備好</span>
+        </h1>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div class="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-3 flex items-start gap-2.5">
-              <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
-              <div>
-                <div class="text-xs sm:text-sm font-black text-white">免費增停同區一點</div>
-                <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">順路接家人朋友，不加價</div>
-              </div>
-            </div>
-            <div class="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-3 flex items-start gap-2.5">
-              <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
-              <div>
-                <div class="text-xs sm:text-sm font-black text-white">第二張兒童安全座椅免費</div>
-                <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">第一張本來就免費，雙寶家庭最划算</div>
-              </div>
-            </div>
-            <div class="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-3 flex items-start gap-2.5">
-              <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
-              <div>
-                <div class="text-xs sm:text-sm font-black text-white">有空位免費升級 9 人座</div>
-                <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">大空間放推車行李，坐起來更舒服</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-            <span class="text-emerald-300">準時保證：遲到車資直接折 200</span>
-            <span class="text-amber-300">訂車時在 LINE 說「首乘」即可</span>
-          </div>
+        <div class="flex items-center justify-center gap-1.5 pt-1" aria-hidden="true">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#0A2A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 15V9a2 2 0 0 1 2-2h10l3.5 3.5L21 12v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" />
+            <circle cx="7.5" cy="16.5" r="1.5" fill="#0A2A4A" />
+            <circle cx="16.5" cy="16.5" r="1.5" fill="#0A2A4A" />
+          </svg>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#FACC15]"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#4ADE80]"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#2DD4BF]"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#38BDF8]"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#818CF8]"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#EC4899]"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#FB7185]"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#FF6B35]"></span>
+          <svg class="w-5 h-5 shrink-0 rotate-90" viewBox="0 0 24 24" fill="#FF6B35">
+            <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+          </svg>
         </div>
       </div>
     </section>
 
-    <!-- 2. 好評兩則（淺綠底卡片） -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-2 shadow-xs">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-amber-500 text-sm tracking-widest leading-none">★★★★★</div>
-          <div class="text-xs font-black text-emerald-800">金玲兒</div>
+    <!-- 1.5 首乘禮遇三選一（白底設計：深藍 #0A2A4A ＋ 橘 #FF6B35） -->
+    <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center justify-center flex-wrap gap-x-1 gap-y-1 text-2xl sm:text-3xl font-black tracking-tight">
+          <span style="color:#0A2A4A">首乘</span>
+          <span style="color:#FF6B35">三選一</span>
+          <span class="inline-block px-2.5 py-0.5 rounded-xl text-white -rotate-2 shadow-xs" style="background-color:#FF6B35">免費</span>
         </div>
-        <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+        <div class="flex items-center justify-center gap-2.5 text-xs sm:text-sm font-extrabold" style="color:#0A2A4A">
+          <span class="h-[1.5px] w-7 sm:w-10 rounded-full bg-[#0A2A4A]/25"></span>
+          <span>第一次搭遊俠・好禮自己挑</span>
+          <span class="h-[1.5px] w-7 sm:w-10 rounded-full bg-[#0A2A4A]/25"></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 sm:gap-5 items-start">
+        <div class="flex flex-col items-center text-center">
+          <div class="relative mb-2.5">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-50 border-2 border-[#0A2A4A]/20 flex items-center justify-center shadow-xs">
+              <svg class="w-8 h-8 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="#0A2A4A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z" />
+                <circle cx="12" cy="11" r="2.2" stroke="#FF6B35" stroke-width="2" />
+                <path d="M4 19c2-1 4-1 5 0" stroke-dasharray="2 2" stroke="#0A2A4A" />
+              </svg>
+            </div>
+            <span class="absolute -top-1 -left-1 w-6 h-6 rounded-full text-white text-xs font-black flex items-center justify-center shadow-xs" style="background-color:#FF6B35">1</span>
+          </div>
+          <div class="text-xs sm:text-sm font-black leading-snug" style="color:#0A2A4A">
+            順路增停<br />
+            <span style="color:#FF6B35">免費</span>
+          </div>
+          <div class="text-[10px] sm:text-xs text-slate-500 font-semibold mt-0.5 leading-tight">多個地點 更便利</div>
+        </div>
+
+        <div class="flex flex-col items-center text-center">
+          <div class="relative mb-2.5">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-50 border-2 border-[#0A2A4A]/20 flex items-center justify-center shadow-xs">
+              <svg class="w-8 h-8 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="#0A2A4A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="7" y="4" width="10" height="11" rx="3" />
+                <path d="M5 15h14v3a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-3Z" />
+                <path d="M10 8v5M14 8v5" stroke="#FF6B35" stroke-width="1.8" />
+                <circle cx="12" cy="14" r="1" fill="#FF6B35" stroke="none" />
+              </svg>
+            </div>
+            <span class="absolute -top-1 -left-1 w-6 h-6 rounded-full text-white text-xs font-black flex items-center justify-center shadow-xs" style="background-color:#FF6B35">2</span>
+          </div>
+          <div class="text-xs sm:text-sm font-black leading-snug" style="color:#0A2A4A">
+            第二張<br />
+            安全座椅<span style="color:#FF6B35">免費</span>
+          </div>
+          <div class="text-[10px] sm:text-xs text-slate-500 font-semibold mt-0.5 leading-tight">寶貝安心坐</div>
+        </div>
+
+        <div class="flex flex-col items-center text-center">
+          <div class="relative mb-2.5">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-50 border-2 border-[#0A2A4A]/20 flex items-center justify-center shadow-xs">
+              <svg class="w-8 h-8 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="#0A2A4A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 15V9a2 2 0 0 1 2-2h10l3.5 3.5L21 12v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" />
+                <path d="M7 10h3M12 10h3" stroke="#0A2A4A" stroke-width="1.5" />
+                <circle cx="7.5" cy="16.5" r="1.8" stroke="#FF6B35" stroke-width="2" fill="white" />
+                <circle cx="16.5" cy="16.5" r="1.8" stroke="#FF6B35" stroke-width="2" fill="white" />
+              </svg>
+            </div>
+            <span class="absolute -top-1 -left-1 w-6 h-6 rounded-full text-white text-xs font-black flex items-center justify-center shadow-xs" style="background-color:#FF6B35">3</span>
+          </div>
+          <div class="text-xs sm:text-sm font-black leading-snug" style="color:#0A2A4A">
+            升級<span style="color:#FF6B35">9</span>人座<br />
+            <span style="color:#FF6B35">免費</span>
+          </div>
+          <div class="text-[10px] sm:text-xs text-slate-500 font-semibold mt-0.5 leading-tight">同行人數多也 OK</div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-extrabold">
+        <span style="color:#0A2A4A">準時保證：遲到車資直接折 <span style="color:#FF6B35">200</span></span>
+        <span style="color:#FF6B35">訂車時在 LINE 說「首乘」即可</span>
+      </div>
+
+      <p class="text-[11px] text-slate-500 text-center leading-relaxed">
+        ※首乘限第一次預約，三選一擇一。順路增停限同區順路，升級9人座視空位安排。
+      </p>
+    </section>
+
+    <!-- 2. 擬真好評卡片兩則（含圓形頭像、Google 評論／LINE 真實回饋標籤與星等） -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+      <!-- 評價 1：金玲兒 -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-[#0A2A4A] text-white font-black text-sm flex items-center justify-center shrink-0">
+              金
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-black text-[#0A2A4A]">金玲兒</span>
+                <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#38BDF8] text-white text-[9px] font-black" title="已驗證乘客">✓</span>
+              </div>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-xs tracking-tight leading-none text-[#FF6B35]">★★★★★</span>
+                <span class="text-[10px] text-slate-400 font-semibold">真實乘客回饋</span>
+              </div>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F4F7FB] text-[#0A2A4A]/70 border border-slate-200 shrink-0">
+            5.0 評論
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm font-medium text-slate-700 leading-relaxed">
           「價格合理、司機很準時，還會幫忙搬行李、車子乾淨無異味、開車也很穩，孩子一路睡得很安穩。出發前還會貼心提醒護照、手機有沒有帶，推薦給爸爸媽媽們」
         </p>
       </div>
-      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-2 shadow-xs">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-amber-500 text-sm tracking-widest leading-none">★★★★★</div>
-          <div class="text-xs font-black text-emerald-800">極光</div>
+
+      <!-- 評價 2：極光 -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-[#FF6B35] text-white font-black text-sm flex items-center justify-center shrink-0">
+              極
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-black text-[#0A2A4A]">極光</span>
+                <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#38BDF8] text-white text-[9px] font-black" title="已驗證乘客">✓</span>
+              </div>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-xs tracking-tight leading-none text-[#FF6B35]">★★★★★</span>
+                <span class="text-[10px] text-slate-400 font-semibold">真實乘客回饋</span>
+              </div>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F4F7FB] text-[#0A2A4A]/70 border border-slate-200 shrink-0">
+            5.0 評論
+          </span>
         </div>
-        <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+        <p class="text-xs sm:text-sm font-medium text-slate-700 leading-relaxed">
           「第一次的接送服務、司機的問候、提醒、聯繫及車內外的整潔、味道，尤其是無菸車，我非常滿意，物超所值。下一次出國仍會繼續搭乘遊俠機場接送」
         </p>
       </div>
     </section>
 
-    <!-- 3. 價格卡兩張並排 -->
+    <!-- 3. 價格卡兩張並排（深藍 #0A2A4A ＋ 活力橘 #FF6B35） -->
     <section class="max-w-xl mx-auto w-full space-y-2">
       <div class="grid grid-cols-2 gap-3 sm:gap-4">
-        <div class="rounded-2xl bg-white border border-slate-200 p-4 text-center shadow-xs">
-          <div class="text-xs sm:text-sm font-bold text-slate-600">新竹地區 → 桃園機場・5 人座</div>
-          <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1">1,100 <span class="text-sm font-bold text-slate-500">起</span></div>
+        <div class="rounded-2xl bg-white border border-[#0A2A4A]/15 p-4 text-center shadow-xs">
+          <div class="text-xs sm:text-sm font-bold text-[#0A2A4A]/70">新竹地區 → 桃園機場・5 人座</div>
+          <div class="text-xl sm:text-2xl font-black mt-1" style="color:#0A2A4A">1,200 <span class="text-sm font-bold text-[#0A2A4A]/50">起</span></div>
         </div>
-        <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-4 text-center shadow-xs">
-          <div class="text-xs sm:text-sm font-bold text-amber-900">新竹地區 → 桃園機場・9 人座</div>
-          <div class="text-xl sm:text-2xl font-black text-amber-700 mt-1">1,600 <span class="text-sm font-bold text-amber-800/70">起</span></div>
+        <div class="rounded-2xl bg-[#FFF5F0] border border-[#FF6B35]/30 p-4 text-center shadow-xs">
+          <div class="text-xs sm:text-sm font-bold" style="color:#0A2A4A">新竹地區 → 桃園機場・9 人座</div>
+          <div class="text-xl sm:text-2xl font-black mt-1" style="color:#FF6B35">1,700 <span class="text-sm font-bold text-[#FF6B35]/70">起</span></div>
         </div>
       </div>
-      <p class="text-center text-xs font-bold text-slate-500">
-        依上車地區試算，竹北 5 人座 1,200／9 人座 1,700
+      <p class="text-center text-xs font-bold text-[#0A2A4A]/60">
+        依上車地區試算，竹北 5 人座 1,300／9 人座 1,800
       </p>
     </section>
 
     <!-- 6. 核心單欄：唯一極簡一屏訂車區 -->
-    <section id="bookingSection" class="max-w-2xl mx-auto w-full bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200 space-y-4">
+    <section id="bookingSection" class="max-w-2xl mx-auto w-full bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-[#0A2A4A]/10 space-y-4">
       <div>
-        <h2 class="text-lg sm:text-xl font-black text-slate-900">機場接送訂車</h2>
+        <h2 class="text-lg sm:text-xl font-black" style="color:#0A2A4A">機場接送訂車</h2>
       </div>
 
       <!-- 預約成功卡片（送出後顯示） -->
@@ -204,12 +285,12 @@
 
       <form id="bookingForm" class="space-y-4">
         <!-- 送機 / 接機 切換 -->
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 border border-slate-200">
-          <button type="button" id="btnServiceDropoff" class="py-2.5 px-3 rounded-xl font-black text-sm bg-slate-900 text-white shadow-xs transition">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#F4F7FB] border border-[#0A2A4A]/10">
+          <button type="button" id="btnServiceDropoff" class="py-2.5 px-3 rounded-xl font-black text-sm bg-white text-[#FF6B35] border border-[#FF6B35]/40 shadow-xs transition">
             送機
           </button>
-          <button type="button" id="btnServicePickup" class="py-2.5 px-3 rounded-xl font-black text-sm text-slate-600 hover:bg-white/60 transition">
-            接機 (+100)
+          <button type="button" id="btnServicePickup" class="py-2.5 px-3 rounded-xl font-black text-sm text-[#0A2A4A]/70 hover:bg-white/80 transition">
+            接機
           </button>
         </div>
 
@@ -241,13 +322,13 @@
 
         <!-- 車型兩張卡並排 -->
         <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" id="btnCar5" class="rounded-2xl border-2 border-amber-500 bg-amber-50/70 p-3.5 text-center transition">
-            <div class="text-xs font-bold text-slate-600">5 人座</div>
-            <div id="cardPrice5" class="text-lg sm:text-xl font-black text-amber-700 mt-0.5">NT$ 1,200</div>
+          <button type="button" id="btnCar5" class="rounded-2xl border-2 border-[#FF6B35] bg-[#FFF5F0] p-3.5 text-center transition">
+            <div class="text-xs font-bold text-[#0A2A4A]/70">5 人座</div>
+            <div id="cardPrice5" class="text-lg sm:text-xl font-black text-[#FF6B35] mt-0.5">NT$ 1,200</div>
           </button>
           <button type="button" id="btnCar9" class="rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-center transition">
-            <div class="text-xs font-bold text-slate-600">9 人座</div>
-            <div id="cardPrice9" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">NT$ 1,700</div>
+            <div class="text-xs font-bold text-[#0A2A4A]/70">9 人座</div>
+            <div id="cardPrice9" class="text-lg sm:text-xl font-black text-[#0A2A4A] mt-0.5">NT$ 1,700</div>
           </button>
         </div>
 
@@ -382,23 +463,23 @@
 
         <!-- 同意服務須知 -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-            <input type="checkbox" id="agreeTermsCheck" checked class="w-4 h-4 accent-amber-500 rounded shrink-0" />
-            <span>我已閱讀並同意 <button type="button" id="openTermsBtn" class="text-amber-700 underline font-extrabold">遊俠接送｜服務須知</button></span>
+          <label class="flex items-center gap-2 text-xs font-bold text-[#0A2A4A]/80 cursor-pointer">
+            <input type="checkbox" id="agreeTermsCheck" checked class="w-4 h-4 accent-[#FF6B35] rounded shrink-0" />
+            <span>我已閱讀並同意 <button type="button" id="openTermsBtn" class="text-[#FF6B35] underline font-extrabold">遊俠接送｜服務須知</button></span>
           </label>
-          <span class="text-xs font-bold text-emerald-700">第一次訂車時在 LINE 說「首乘」即可</span>
+          <span class="text-xs font-bold text-[#FF6B35]">第一次訂車時在 LINE 說「首乘」即可</span>
         </div>
 
-        <!-- 總價條（固定顯示） -->
-        <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-1.5">
+        <!-- 總價條（清爽淺藍白底：深藍 #0A2A4A 文字 ＋ 活力橘 #FF6B35 金額） -->
+        <div class="rounded-2xl bg-[#F4F7FB] border border-[#0A2A4A]/15 text-[#0A2A4A] p-4 space-y-2 overflow-hidden relative shadow-xs">
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-300 whitespace-nowrap">總車資</div>
-              <div id="quoteBreakdownLine" class="text-[11px] text-slate-400 truncate mt-0.5">基本車資 NT$ 1,200</div>
+              <div class="text-xs font-extrabold text-[#0A2A4A]/80 whitespace-nowrap">總車資</div>
+              <div id="quoteBreakdownLine" class="text-[11px] font-semibold text-[#0A2A4A]/60 truncate mt-0.5">基本車資 NT$ 1,200</div>
             </div>
-            <div id="quoteTotalPrice" class="text-2xl font-black text-amber-400 whitespace-nowrap shrink-0">NT$ 1,200</div>
+            <div id="quoteTotalPrice" class="text-2xl font-black text-[#FF6B35] whitespace-nowrap shrink-0">NT$ 1,200</div>
           </div>
-          <div class="pt-1.5 border-t border-white/10 text-[11px] font-bold text-emerald-300 text-center sm:text-left">
+          <div class="pt-2 border-t border-[#0A2A4A]/10 text-[11px] font-bold text-[#0284C7] text-center sm:text-left">
             含過路費油資・無隱藏加價・合法租賃車＋乘客險
           </div>
         </div>
@@ -422,14 +503,15 @@
   </main>
 
   <!-- ==================== 頁尾 ==================== -->
-  <footer class="bg-slate-900 text-slate-300 mt-8">
+  <footer class="bg-[#0A2A4A] text-white/80 mt-8">
+    <div class="h-1 w-full bg-gradient-to-r from-[#FACC15] via-[#38BDF8] via-[#A855F7] to-[#FF6B35]"></div>
     <div class="max-w-3xl mx-auto px-4 py-6 text-center space-y-2">
       <div class="text-sm font-black text-white">遊俠親子機場接送 Youxia｜桃竹苗專業車隊</div>
       <div class="text-xs">
-        官方 LINE 客服：<a href="https://lin.ee/6LxJBnB" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline font-bold">@096zsktj</a>
+        官方 LINE 客服：<a href="https://lin.ee/6LxJBnB" target="_blank" rel="noopener noreferrer" class="text-[#FF8C5A] underline font-bold">@096zsktj</a>
       </div>
       <div class="pt-2">
-        <a href="#" class="inline-block px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs transition">
+        <a href="#" class="inline-block px-4 py-2 rounded-xl bg-[#FF6B35] hover:bg-[#e85d2a] text-white font-black text-xs transition">
           回到頂部預約估價 ↑
         </a>
       </div>
@@ -437,11 +519,11 @@
   </footer>
 
   <!-- ==================== 手機版固定底部送出列 ==================== -->
-  <div class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-3.5 py-2.5 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+  <div class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-[#0A2A4A]/10 px-3.5 py-2.5 shadow-[0_-4px_16px_rgba(10,42,74,0.08)]">
     <div class="flex items-center justify-between gap-3">
       <div class="shrink-0">
-        <div class="text-[10px] font-bold text-slate-500">總車資</div>
-        <div id="stickyMobilePrice" class="text-lg font-black text-slate-900 leading-tight">NT$ 1,200</div>
+        <div class="text-[10px] font-bold text-[#0A2A4A]/60">總車資</div>
+        <div id="stickyMobilePrice" class="text-lg font-black text-[#0A2A4A] leading-tight">NT$ 1,200</div>
       </div>
       <button type="button" id="stickyMobileSubmitBtn" class="line-btn flex-1 py-3 px-4 rounded-xl text-white font-black text-sm shadow-sm whitespace-nowrap transition active:scale-[0.98]">
         送出預約・LINE 確認
@@ -936,8 +1018,8 @@
 
     document.getElementById("btnServiceDropoff")?.addEventListener("click", () => {
       state.serviceType = "送機";
-      document.getElementById("btnServiceDropoff").className = "py-2.5 px-3 rounded-xl font-black text-sm bg-slate-900 text-white shadow-xs transition";
-      document.getElementById("btnServicePickup").className = "py-2.5 px-3 rounded-xl font-black text-sm text-slate-600 hover:bg-white/60 transition";
+      document.getElementById("btnServiceDropoff").className = "py-2.5 px-3 rounded-xl font-black text-sm bg-white text-[#FF6B35] border border-[#FF6B35]/40 shadow-xs transition";
+      document.getElementById("btnServicePickup").className = "py-2.5 px-3 rounded-xl font-black text-sm text-[#0A2A4A]/70 hover:bg-white/80 transition";
       const addrLabel = document.getElementById("addressLabel");
       if (addrLabel) addrLabel.textContent = "上車地址 *";
       document.getElementById("flightNoWrap")?.classList.add("hidden");
@@ -946,8 +1028,8 @@
 
     document.getElementById("btnServicePickup")?.addEventListener("click", () => {
       state.serviceType = "接機";
-      document.getElementById("btnServicePickup").className = "py-2.5 px-3 rounded-xl font-black text-sm bg-slate-900 text-white shadow-xs transition";
-      document.getElementById("btnServiceDropoff").className = "py-2.5 px-3 rounded-xl font-black text-sm text-slate-600 hover:bg-white/60 transition";
+      document.getElementById("btnServicePickup").className = "py-2.5 px-3 rounded-xl font-black text-sm bg-white text-[#FF6B35] border border-[#FF6B35]/40 shadow-xs transition";
+      document.getElementById("btnServiceDropoff").className = "py-2.5 px-3 rounded-xl font-black text-sm text-[#0A2A4A]/70 hover:bg-white/80 transition";
       const addrLabel = document.getElementById("addressLabel");
       if (addrLabel) addrLabel.textContent = "下車地址 *";
       document.getElementById("flightNoWrap")?.classList.remove("hidden");
@@ -956,14 +1038,14 @@
 
     document.getElementById("btnCar5")?.addEventListener("click", () => {
       state.carModel = "五人座";
-      document.getElementById("btnCar5").className = "rounded-2xl border-2 border-amber-500 bg-amber-50/70 p-3.5 text-center transition";
+      document.getElementById("btnCar5").className = "rounded-2xl border-2 border-[#FF6B35] bg-[#FFF5F0] p-3.5 text-center transition";
       document.getElementById("btnCar9").className = "rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-center transition";
       updateQuoteUI();
     });
 
-    document.getElementById("btnCar9").addEventListener("click", () => {
+    document.getElementById("btnCar9")?.addEventListener("click", () => {
       state.carModel = "九人座";
-      document.getElementById("btnCar9").className = "rounded-2xl border-2 border-amber-500 bg-amber-50/70 p-3.5 text-center transition";
+      document.getElementById("btnCar9").className = "rounded-2xl border-2 border-[#FF6B35] bg-[#FFF5F0] p-3.5 text-center transition";
       document.getElementById("btnCar5").className = "rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-center transition";
       updateQuoteUI();
     });
