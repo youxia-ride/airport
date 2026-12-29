@@ -105,13 +105,13 @@
       </div>
     </section>
 
-    <!-- 1.5 首乘禮遇三選一（白底設計：深藍 #0A2A4A ＋ 橘 #FF6B35） -->
+    <!-- 1.5 首乘禮遇三選一（新版：1來回折200 / 2第二張安全座椅免費 / 3升級大車免費） -->
     <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80 space-y-5">
       <div class="text-center space-y-2">
         <div class="inline-flex items-center justify-center flex-wrap gap-x-1 gap-y-1 text-2xl sm:text-3xl font-black tracking-tight">
           <span style="color:#0A2A4A">首乘</span>
           <span style="color:#FF6B35">三選一</span>
-          <span class="inline-block px-2.5 py-0.5 rounded-xl text-white -rotate-2 shadow-xs" style="background-color:#FF6B35">免費</span>
+          <span class="inline-block px-2.5 py-0.5 rounded-xl text-white -rotate-2 shadow-xs" style="background-color:#FF6B35">優惠</span>
         </div>
         <div class="flex items-center justify-center gap-2.5 text-xs sm:text-sm font-extrabold" style="color:#0A2A4A">
           <span class="h-[1.5px] w-7 sm:w-10 rounded-full bg-[#0A2A4A]/25"></span>
@@ -121,24 +121,27 @@
       </div>
 
       <div class="grid grid-cols-3 gap-2 sm:gap-5 items-start">
+        <!-- 1. 來回折200 -->
         <div class="flex flex-col items-center text-center">
           <div class="relative mb-2.5">
             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-50 border-2 border-[#0A2A4A]/20 flex items-center justify-center shadow-xs">
               <svg class="w-8 h-8 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="#0A2A4A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z" />
-                <circle cx="12" cy="11" r="2.2" stroke="#FF6B35" stroke-width="2" />
-                <path d="M4 19c2-1 4-1 5 0" stroke-dasharray="2 2" stroke="#0A2A4A" />
+                <path d="m17 2 4 4-4 4" stroke="#FF6B35" stroke-width="2" />
+                <path d="M3 11V9a3 3 0 0 1 3-3h15" />
+                <path d="m7 22-4-4 4-4" stroke="#FF6B35" stroke-width="2" />
+                <path d="M21 13v2a3 3 0 0 1-3 3H3" />
               </svg>
             </div>
             <span class="absolute -top-1 -left-1 w-6 h-6 rounded-full text-white text-xs font-black flex items-center justify-center shadow-xs" style="background-color:#FF6B35">1</span>
           </div>
           <div class="text-xs sm:text-sm font-black leading-snug" style="color:#0A2A4A">
-            順路增停<br />
-            <span style="color:#FF6B35">免費</span>
+            來回<br />
+            <span style="color:#FF6B35">折 200</span>
           </div>
-          <div class="text-[10px] sm:text-xs text-slate-500 font-semibold mt-0.5 leading-tight">多個地點 更便利</div>
+          <div class="text-[10px] sm:text-xs text-slate-500 font-semibold mt-0.5 leading-tight">一次預約最划算</div>
         </div>
 
+        <!-- 2. 第二張安全座椅免費 -->
         <div class="flex flex-col items-center text-center">
           <div class="relative mb-2.5">
             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-50 border-2 border-[#0A2A4A]/20 flex items-center justify-center shadow-xs">
@@ -158,6 +161,7 @@
           <div class="text-[10px] sm:text-xs text-slate-500 font-semibold mt-0.5 leading-tight">寶貝安心坐</div>
         </div>
 
+        <!-- 3. 升級大車免費 -->
         <div class="flex flex-col items-center text-center">
           <div class="relative mb-2.5">
             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-50 border-2 border-[#0A2A4A]/20 flex items-center justify-center shadow-xs">
@@ -171,10 +175,10 @@
             <span class="absolute -top-1 -left-1 w-6 h-6 rounded-full text-white text-xs font-black flex items-center justify-center shadow-xs" style="background-color:#FF6B35">3</span>
           </div>
           <div class="text-xs sm:text-sm font-black leading-snug" style="color:#0A2A4A">
-            升級<span style="color:#FF6B35">9</span>人座<br />
+            升級大車<br />
             <span style="color:#FF6B35">免費</span>
           </div>
-          <div class="text-[10px] sm:text-xs text-slate-500 font-semibold mt-0.5 leading-tight">同行人數多也 OK</div>
+          <div class="text-[10px] sm:text-xs text-slate-500 font-semibold mt-0.5 leading-tight">空間更寬敞舒適</div>
         </div>
       </div>
 
@@ -184,7 +188,7 @@
       </div>
 
       <p class="text-[11px] text-slate-500 text-center leading-relaxed">
-        ※首乘限第一次預約，三選一擇一。順路增停限同區順路，升級9人座視空位安排。
+        ※限首次預約擇一。來回折 200 須一次同時預約去程與回程；升級大車限 4 人 3 行李內，依出發前車況安排，無空位則為原訂 5 人座。
       </p>
     </section>
 
@@ -527,6 +531,30 @@
       </div>
       <button type="button" id="stickyMobileSubmitBtn" class="line-btn flex-1 py-3 px-4 rounded-xl text-white font-black text-sm shadow-sm whitespace-nowrap transition active:scale-[0.98]">
         送出預約・LINE 確認
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 服務須知與安心保證彈窗 ==================== -->
+  <div id="termsModal" class="hidden fixed inset-0 z-50 bg-[#0A2A4A]/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-lg font-black text-[#0A2A4A]">遊俠接送｜服務須知與安心保證</h3>
+        <button type="button" id="closeTermsBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center shrink-0 transition" aria-label="關閉">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <p><span class="font-black text-[#0A2A4A]">1. 費用透明：</span>車資已含過路費、油資以及乘客險，如產生其他費用需由乘客負擔實報實銷。</p>
+        <p><span class="font-black text-[#0A2A4A]">2. 兒童安全座椅：</span>第 1 張安全座椅或增高墊免費提供，第 2 張起每張加收 NT$ 200（首乘客人可選擇「第二張安全座椅免費」優惠）。</p>
+        <p><span class="font-black text-[#0A2A4A]">3. 準時保證與航班追蹤：</span>約定時間未到，車資直接折 200 元；接機班機延誤我們主動追蹤，落地後免費等候 60 分鐘。</p>
+        <p><span class="font-black text-[#0A2A4A]">4. 增停點說明：</span>同行政區或跨行政區沿途增停點皆可加購（合計最多 2 點），費用依系統試算顯示為主。</p>
+        <p><span class="font-black text-[#0A2A4A]">5. 2027 春節加價：</span>2027/02/02–2027/02/12 期間，5 人座每趟加收 NT$ 400、9 人座每趟加收 NT$ 600，系統會自動帶入。</p>
+      </div>
+
+      <button type="button" id="agreeTermsBtn" class="w-full py-3.5 rounded-2xl bg-[#0A2A4A] hover:bg-[#0d355c] text-white font-black text-sm shadow-sm transition">
+        我已了解並同意
       </button>
     </div>
   </div>
