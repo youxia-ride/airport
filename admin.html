@@ -180,4 +180,503 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <label class="block text-xs font-bold text-slate-600">
               接機加價
-              <input type="number" id="cfgPickupFee" class="mt-1
+              <input type="number" id="cfgPickupFee" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+            </label>
+            <label class="block text-xs font-bold text-slate-600">
+              夜間加價
+              <input type="number" id="cfgNightFee" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+            </label>
+            <label class="block text-xs font-bold text-slate-600">
+              第2張起安全座椅
+              <input type="number" id="cfgExtraSeatFee" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+            </label>
+            <label class="block text-xs font-bold text-slate-600">
+              同區增停費
+              <input type="number" id="cfgSameStopFee" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+            </label>
+            <label class="block text-xs font-bold text-slate-600">
+              跨區增停費
+              <input type="number" id="cfgCrossStopFee" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+            </label>
+            <label class="block text-xs font-bold text-slate-600">
+              舉牌接機費
+              <input type="number" id="cfgPlacardFee" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+            </label>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 mb-2">
+              檢視縣市：
+              <select id="adminRateCitySelect" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold text-[#0A2A4A]">
+                <option value="桃園市">桃園市</option>
+                <option value="新竹縣市" selected>新竹縣市</option>
+                <option value="苗栗縣">苗栗縣</option>
+              </select>
+            </label>
+            <div id="rateEditorContainer" class="overflow-x-auto"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== 後台應用程式邏輯 ==================== -->
+  <script>
+    const appId = typeof __app_id !== "undefined" ? __app_id : "youxia-airport-shuttle";
+    const ADMIN_EMAIL = "blackjun77@gmail.com";
+
+    const EMBEDDED_SITE_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAhYPb0fYBVXWzp4TvRXzEoblrOptNKHn4",
+      authDomain: "youxia-airport-shuttle.firebaseapp.com",
+      databaseURL: "https://youxia-airport-shuttle-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "youxia-airport-shuttle",
+      storageBucket: "youxia-airport-shuttle.firebasestorage.app",
+      messagingSenderId: "853001804080",
+      appId: "1:853001804080:web:638194e0599236cacbd0f5",
+      measurementId: "G-RJZXW490YY"
+    };
+
+    const STATUS_OPTIONS = ["待確認", "已確認", "已派單", "已結帳", "已完成", "已取消"];
+
+    const DEFAULT_CONFIG = {
+      surcharges: {
+        pickupFee: 100,
+        nightFee: 150,
+        extraSeatFee: 200,
+        sameStopFee: 150,
+        crossStopFee: 300,
+        placardFee: 200
+      },
+      rates: {
+        "桃園市": [
+          { area: "大園、蘆竹", tpe5: 700, tpe9: 1100, tsa5: 1000, tsa9: 1500 },
+          { area: "桃園、龜山", tpe5: 800, tpe9: 1200, tsa5: 1000, tsa9: 1500 },
+          { area: "中壢、平鎮、八德", tpe5: 850, tpe9: 1250, tsa5: 1100, tsa9: 1600 }
+        ],
+        "新竹縣市": [
+          { area: "竹北市", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2200 },
+          { area: "新竹市東區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250 },
+          { area: "新竹市北區", tpe5: 1200, tpe9: 1700, tsa5: 1700, tsa9: 2250 }
+        ],
+        "苗栗縣": [
+          { area: "竹南鎮", tpe5: 1450, tpe9: 1950, tsa5: 2200, tsa9: 2800 },
+          { area: "頭份市", tpe5: 1450, tpe9: 1950, tsa5: 2200, tsa9: 2800 }
+        ]
+      }
+    };
+
+    let appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    let ordersList = [];
+    let auth = null;
+    let authOps = null;
+    let googleProvider = null;
+    let db = null;
+    let fsOps = null;
+    let unsubOrders = null;
+    let unsubConfig = null;
+
+    function fmtMoney(n) {
+      return "NT$ " + Number(n || 0).toLocaleString("zh-TW");
+    }
+
+    function getStatusStyle(status) {
+      switch (status) {
+        case "已確認":
+          return "bg-sky-50 text-sky-700 border-sky-200";
+        case "已派單":
+          return "bg-indigo-50 text-indigo-700 border-indigo-200";
+        case "已結帳":
+        case "已完成":
+          return "bg-emerald-50 text-emerald-700 border-emerald-200";
+        case "已取消":
+          return "bg-slate-100 text-slate-500 border-slate-300";
+        default:
+          return "bg-amber-50 text-amber-700 border-amber-200";
+      }
+    }
+
+    function showToast(msg, type = "info") {
+      const c = document.getElementById("toastContainer");
+      if (!c) return;
+      const el = document.createElement("div");
+      const bg = type === "error" ? "bg-rose-600" : (type === "success" ? "bg-emerald-700" : "bg-[#0A2A4A]");
+      el.className = `${bg} text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg pointer-events-auto transition`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 2800);
+    }
+
+    function showLoginScreen(errMsg = "") {
+      document.getElementById("adminDashboardBox")?.classList.add("hidden");
+      document.getElementById("adminLoginBox")?.classList.remove("hidden");
+      const errEl = document.getElementById("adminAuthError");
+      if (errEl) {
+        if (errMsg) {
+          errEl.textContent = errMsg;
+          errEl.classList.remove("hidden");
+        } else {
+          errEl.textContent = "";
+          errEl.classList.add("hidden");
+        }
+      }
+    }
+
+    function clearDbListeners() {
+      if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+      if (unsubConfig) { unsubConfig(); unsubConfig = null; }
+    }
+
+    function renderStatusSelectHtml(order) {
+      const currentStatus = order.status || "待確認";
+      const styleClass = getStatusStyle(currentStatus);
+      const optionsHtml = STATUS_OPTIONS.map(
+        (st) => `<option value="${st}" ${st === currentStatus ? "selected" : ""}>${st}</option>`
+      ).join("");
+      return `<select onchange="window.updateOrderStatus('${order.id}', this.value)" class="px-2.5 py-1.5 rounded-full text-xs font-bold border outline-none cursor-pointer transition ${styleClass}">${optionsHtml}</select>`;
+    }
+
+    window.updateOrderStatus = async (orderId, newStatus) => {
+      if (!db || !fsOps) {
+        showToast("尚未連線至資料庫", "error");
+        return;
+      }
+      try {
+        const orderRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderId);
+        await fsOps.updateDoc(orderRef, { status: newStatus, updatedAt: Date.now() });
+        showToast(`狀態已更新為「${newStatus}」`, "success");
+      } catch (err) {
+        console.warn("更新狀態失敗:", err);
+        showToast("更新狀態失敗，請確認網路或權限", "error");
+        renderOrdersTable();
+      }
+    };
+
+    window.deleteOrder = async (orderId, orderNo) => {
+      if (!confirm(`確定要刪除訂單 #${orderNo || orderId} 嗎？刪除後無法復原。`)) return;
+      if (!db || !fsOps) {
+        showToast("尚未連線至資料庫", "error");
+        return;
+      }
+      try {
+        const orderRef = fsOps.doc(db, "artifacts", appId, "public", "data", "orders", orderId);
+        await fsOps.deleteDoc(orderRef);
+        showToast(`已刪除訂單 #${orderNo || orderId}`, "info");
+      } catch (err) {
+        console.warn("刪除訂單失敗:", err);
+        showToast("刪除失敗，請稍後再試", "error");
+      }
+    };
+
+    function renderOrdersTable() {
+      const keyword = (document.getElementById("adminOrderSearch")?.value || "").trim().toLowerCase();
+      const filtered = ordersList.filter((o) => {
+        if (!keyword) return true;
+        return [o.orderNo, o.customerName, o.customerPhone, o.district, o.airportName, o.status]
+          .some((v) => String(v || "").toLowerCase().includes(keyword));
+      });
+
+      const activeOrders = ordersList.filter((o) => o.status !== "已取消");
+      const totalRev = activeOrders.reduce((acc, o) => acc + Number(o.totalAmount || 0), 0);
+      const pendingCnt = ordersList.filter((o) => (o.status || "待確認") === "待確認").length;
+      const doneCnt = ordersList.filter((o) => ["已確認", "已派單", "已結帳", "已完成"].includes(o.status)).length;
+
+      document.getElementById("statTotalOrders").textContent = ordersList.length;
+      document.getElementById("statPendingOrders").textContent = pendingCnt;
+      document.getElementById("statConfirmedOrders").textContent = doneCnt;
+      document.getElementById("statTotalRevenue").textContent = fmtMoney(totalRev);
+
+      const cardList = document.getElementById("ordersCardList");
+      const tbody = document.getElementById("ordersTableBody");
+
+      if (filtered.length === 0) {
+        if (cardList) cardList.innerHTML = `<div class="py-8 text-center text-slate-400 font-bold text-sm">查無符合條件的訂單</div>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-bold">查無符合條件的訂單</td></tr>`;
+        return;
+      }
+
+      if (cardList) {
+        cardList.innerHTML = filtered.map((o) => {
+          const orderNo = o.orderNo || o.id;
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-black text-sm text-[#0A2A4A]">#${orderNo}</span>
+                ${renderStatusSelectHtml(o)}
+              </div>
+              <div class="space-y-1 text-xs text-slate-700 font-semibold">
+                <div><span class="text-slate-400">用車時間：</span>${o.rideDate || ""} ${o.rideTime || ""}</div>
+                <div><span class="text-slate-400">類型車型：</span>${o.serviceType || ""}・${o.carModel || ""}</div>
+                <div><span class="text-slate-400">聯絡人：</span>${o.customerName || ""}（<a href="tel:${o.customerPhone || ""}" class="text-[#0A2A4A] underline">${o.customerPhone || ""}</a>）</div>
+                ${o.address ? `<div><span class="text-slate-400">地址：</span>${o.address}</div>` : ""}
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-200/80">
+                <span class="font-black text-base text-[#FF6B35]">${fmtMoney(o.totalAmount)}</span>
+                <button type="button" onclick="window.deleteOrder('${o.id}', '${orderNo}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">
+                  刪除
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (tbody) {
+        tbody.innerHTML = filtered.map((o) => {
+          const orderNo = o.orderNo || o.id;
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-2 font-black text-[#0A2A4A] whitespace-nowrap">#${orderNo}</td>
+              <td class="py-3 px-2 font-semibold text-slate-700 whitespace-nowrap">${o.rideDate || ""} ${o.rideTime || ""}</td>
+              <td class="py-3 px-2 font-semibold text-slate-700 whitespace-nowrap">${o.serviceType || ""}・${o.carModel || ""}</td>
+              <td class="py-3 px-2 whitespace-nowrap">
+                <div class="font-bold text-[#0A2A4A]">${o.customerName || ""}</div>
+                <div class="text-[11px] text-slate-500">${o.customerPhone || ""}</div>
+              </td>
+              <td class="py-3 px-2 font-black text-[#FF6B35] whitespace-nowrap">${fmtMoney(o.totalAmount)}</td>
+              <td class="py-3 px-2 whitespace-nowrap">${renderStatusSelectHtml(o)}</td>
+              <td class="py-3 px-2 text-right whitespace-nowrap">
+                <button type="button" onclick="window.deleteOrder('${o.id}', '${orderNo}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">
+                  刪除
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderDailyRevenue() {
+      const container = document.getElementById("dailyRevenueContainer");
+      if (!container) return;
+      const map = {};
+      ordersList.filter((o) => o.status !== "已取消").forEach((o) => {
+        const d = o.rideDate || "未填日期";
+        if (!map[d]) map[d] = { count: 0, total: 0 };
+        map[d].count += 1;
+        map[d].total += Number(o.totalAmount || 0);
+      });
+      const dates = Object.keys(map).sort().reverse();
+      if (dates.length === 0) {
+        container.innerHTML = `<div class="text-slate-400">目前尚無營收紀錄</div>`;
+        return;
+      }
+      container.innerHTML = dates.map((d) => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-[#0A2A4A]">${d} <span class="text-xs text-slate-500">(${map[d].count} 筆)</span></div>
+          <div class="font-black text-[#FF6B35]">${fmtMoney(map[d].total)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderRateEditor() {
+      const sur = appConfig.surcharges || DEFAULT_CONFIG.surcharges;
+      document.getElementById("cfgPickupFee").value = sur.pickupFee ?? 0;
+      document.getElementById("cfgNightFee").value = sur.nightFee ?? 0;
+      document.getElementById("cfgExtraSeatFee").value = sur.extraSeatFee ?? 200;
+      document.getElementById("cfgSameStopFee").value = sur.sameStopFee ?? 150;
+      document.getElementById("cfgCrossStopFee").value = sur.crossStopFee ?? 300;
+      document.getElementById("cfgPlacardFee").value = sur.placardFee ?? 200;
+
+      const city = document.getElementById("adminRateCitySelect")?.value || "新竹縣市";
+      const list = appConfig.rates?.[city] || [];
+      const container = document.getElementById("rateEditorContainer");
+      if (!container) return;
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="py-2 px-2">地區</th>
+              <th class="py-2 px-2">桃機 5人座</th>
+              <th class="py-2 px-2">桃機 9人座</th>
+              <th class="py-2 px-2">松機 5人座</th>
+              <th class="py-2 px-2">松機 9人座</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${list.map((r, i) => `
+              <tr>
+                <td class="py-2 px-2 font-bold text-[#0A2A4A]">${r.area}</td>
+                <td class="py-2 px-2"><input type="number" data-city="${city}" data-idx="${i}" data-field="tpe5" value="${r.tpe5}" class="w-24 rounded-lg border border-slate-300 px-2 py-1 font-bold" /></td>
+                <td class="py-2 px-2"><input type="number" data-city="${city}" data-idx="${i}" data-field="tpe9" value="${r.tpe9}" class="w-24 rounded-lg border border-slate-300 px-2 py-1 font-bold" /></td>
+                <td class="py-2 px-2"><input type="number" data-city="${city}" data-idx="${i}" data-field="tsa5" value="${r.tsa5}" class="w-24 rounded-lg border border-slate-300 px-2 py-1 font-bold" /></td>
+                <td class="py-2 px-2"><input type="number" data-city="${city}" data-idx="${i}" data-field="tsa9" value="${r.tsa9}" class="w-24 rounded-lg border border-slate-300 px-2 py-1 font-bold" /></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function attachDbListeners() {
+      if (!db || !fsOps) return;
+      clearDbListeners();
+
+      const ordersCol = fsOps.collection(db, "artifacts", appId, "public", "data", "orders");
+      unsubOrders = fsOps.onSnapshot(ordersCol, (snap) => {
+        ordersList = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        renderOrdersTable();
+        renderDailyRevenue();
+      }, (err) => {
+        console.warn("讀取訂單失敗:", err);
+        showToast("讀取訂單權限不足或網路異常", "error");
+      });
+
+      const cfgRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
+      unsubConfig = fsOps.onSnapshot(cfgRef, (snap) => {
+        if (snap.exists() && snap.data()?.payload) {
+          try {
+            appConfig = JSON.parse(snap.data().payload);
+            renderRateEditor();
+          } catch (_) {}
+        }
+      });
+    }
+
+    async function saveAllRatesAndPromos() {
+      appConfig.surcharges = {
+        pickupFee: Number(document.getElementById("cfgPickupFee").value || 0),
+        nightFee: Number(document.getElementById("cfgNightFee").value || 0),
+        extraSeatFee: Number(document.getElementById("cfgExtraSeatFee").value || 0),
+        sameStopFee: Number(document.getElementById("cfgSameStopFee").value || 0),
+        crossStopFee: Number(document.getElementById("cfgCrossStopFee").value || 0),
+        placardFee: Number(document.getElementById("cfgPlacardFee").value || 0)
+      };
+
+      document.querySelectorAll("#rateEditorContainer input[data-field]").forEach((inp) => {
+        const city = inp.dataset.city;
+        const idx = Number(inp.dataset.idx);
+        const field = inp.dataset.field;
+        if (appConfig.rates?.[city]?.[idx]) {
+          appConfig.rates[city][idx][field] = Number(inp.value || 0);
+        }
+      });
+
+      if (db && fsOps) {
+        try {
+          const cfgRef = fsOps.doc(db, "artifacts", appId, "public", "data", "settings", "fare_config");
+          await fsOps.setDoc(cfgRef, { payload: JSON.stringify(appConfig), updatedAt: Date.now() });
+          showToast("車資設定已同步至雲端！", "success");
+        } catch (err) {
+          console.warn(err);
+          showToast("儲存失敗，請確認管理員權限", "error");
+        }
+      }
+    }
+
+    async function initFirebase() {
+      try {
+        const [{ initializeApp, getApps }, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+        authOps = authMod;
+        fsOps = fsMod;
+        const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_SITE_FIREBASE_CONFIG);
+        auth = authMod.getAuth(app);
+        googleProvider = new authMod.GoogleAuthProvider();
+        db = fsMod.getFirestore(app);
+
+        authMod.getRedirectResult(auth).catch((err) => {
+          console.warn("Redirect 登入結果錯誤:", err);
+          showLoginScreen(`登入失敗：${err?.message || err?.code || "未知錯誤"}`);
+        });
+
+        authMod.onAuthStateChanged(auth, (user) => {
+          if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+            clearDbListeners();
+            const msg = user && user.email ? `此帳號（${user.email}）無管理員權限，請切換帳號。` : "";
+            showLoginScreen(msg);
+            return;
+          }
+          document.getElementById("adminUserEmail").textContent = user.email;
+          document.getElementById("adminLoginBox")?.classList.add("hidden");
+          document.getElementById("adminDashboardBox")?.classList.remove("hidden");
+          renderRateEditor();
+          attachDbListeners();
+        });
+      } catch (err) {
+        console.warn("Firebase 初始化失敗:", err);
+        showLoginScreen("無法連線至驗證服務，請稍後再試。");
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.className = "tab-btn flex-1 min-w-[100px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:bg-slate-100 transition";
+        });
+        btn.className = "tab-btn flex-1 min-w-[100px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black bg-[#0A2A4A] text-white transition";
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+        document.getElementById(`tab-${target}`)?.classList.remove("hidden");
+      });
+    });
+
+    document.getElementById("googleSignInBtn")?.addEventListener("click", async () => {
+      if (!auth || !authOps || !googleProvider) {
+        showToast("驗證服務尚未準備完成，請稍候再點", "error");
+        return;
+      }
+      try {
+        await authOps.signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        console.warn("Popup 登入失敗，嘗試改用 Redirect:", err);
+        if (
+          err?.code === "auth/popup-blocked" ||
+          err?.code === "auth/cancelled-popup-request" ||
+          err?.code === "auth/popup-closed-by-user"
+        ) {
+          try {
+            await authOps.signInWithRedirect(auth, googleProvider);
+          } catch (redirectErr) {
+            console.warn("Redirect 登入失敗:", redirectErr);
+            showToast(`登入失敗：${redirectErr?.message || redirectErr?.code || "未知錯誤"}`, "error");
+          }
+        } else {
+          showToast(`登入失敗：${err?.message || err?.code || "未知錯誤"}`, "error");
+        }
+      }
+    });
+
+    document.getElementById("adminLogoutBtn")?.addEventListener("click", async () => {
+      clearDbListeners();
+      if (auth && authOps) {
+        try {
+          await authOps.signOut(auth);
+          showToast("已安全登出管理員帳號", "info");
+        } catch (err) {
+          console.warn("登出失敗:", err);
+        }
+      } else {
+        showLoginScreen("");
+      }
+    });
+
+    document.getElementById("adminOrderSearch")?.addEventListener("input", renderOrdersTable);
+    document.getElementById("forceSyncBtn")?.addEventListener("click", () => {
+      attachDbListeners();
+      showToast("已重新同步雲端資料", "success");
+    });
+    document.getElementById("adminRateCitySelect")?.addEventListener("change", renderRateEditor);
+    document.getElementById("saveAllRatesBtn")?.addEventListener("click", saveAllRatesAndPromos);
+
+    document.getElementById("exportRevenueCsvBtn")?.addEventListener("click", () => {
+      const rows = [["單號", "日期", "時間", "類型", "車型", "姓名", "電話", "金額", "狀態"]];
+      ordersList.forEach((o) => {
+        rows.push([o.orderNo || o.id, o.rideDate || "", o.rideTime || "", o.serviceType || "", o.carModel || "", o.customerName || "", o.customerPhone || "", o.totalAmount || 0, o.status || "待確認"]);
+      });
+      const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `youxia_orders_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    });
+
+    initFirebase();
+  </script>
+</body>
+</html>
